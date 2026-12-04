@@ -1,0 +1,78 @@
+/* =====================================================================
+   Selected case studies — after madeinevolve.com's homepage section, in black.
+   Measured at 1470px: 11px gutters, 3 × 475×552 cards, a 962×919 wide card beside a
+   475 card, 54px serif title, 16/12px serif captions, a 364×201 hover preview.
+   ===================================================================== */
+.cs{--cs-acc:#FF4F8B;--cs-serif:var(--font-lusitana),Georgia,"Times New Roman",serif;
+  position:relative;z-index:2;background:var(--cs-bg);color:var(--cs-fg);font-family:var(--cs-serif);
+  padding:83px 11px 120px}
+.cs a{color:inherit;text-decoration:none}
+.cs ::selection{background:var(--cs-acc);color:#f8f8f6}
+.cs [data-lines] .cs-li,.cs-title .cs-li{display:inline-block;will-change:transform}
+.cs-title,.cs-n,.cs-sb,.cs-info li,.cs-all{overflow:hidden}
+.cs-title{margin:0 0 84px;text-align:center;font:400 54px/1.04 var(--cs-serif);letter-spacing:-.04em;text-transform:uppercase;color:var(--cs-fg)}
+
+.cs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:11.5px;row-gap:59px}
+.cs-w3{grid-column:span 2}
+.cs-w4 .cs-stick{position:sticky;top:96px}
+
+.cs-card{position:relative;display:block;overflow:hidden;aspect-ratio:475/552;cursor:pointer}
+.cs-w3 .cs-card{aspect-ratio:962/919}
+.cs-ph{position:absolute;max-width:none;object-fit:fill;display:block;will-change:transform;transition:filter .5s ease}
+.cs.is-js .cs-card:not(.rv) .cs-ph{visibility:hidden}
+.cs-px{position:absolute;left:-1px;top:-1px;width:calc(100% + 2px);height:calc(100% + 2px);image-rendering:pixelated;pointer-events:none;transform:translateZ(0)}
+.cs-card.in .cs-px{display:none}
+
+/* hover preview: one window onto the live site, drawn by every card and clipped by each,
+   opening from its centre, with a sparse frame of pink dots */
+.cs-fl{position:absolute;left:0;top:0;z-index:3;width:364px;height:201px;pointer-events:none;visibility:hidden;will-change:transform}
+.cs.hov .cs-fl{visibility:visible}
+.cs-prev{position:absolute;inset:0;overflow:hidden;background:#111;clip-path:inset(50%);transition:clip-path .35s cubic-bezier(1,0,0,1)}
+.cs.hov .cs-prev{clip-path:inset(0)}
+.cs-site{position:absolute;left:0;top:0;width:100%;height:auto;display:block;max-width:none;will-change:transform}
+.cs-dots{position:absolute;left:-15px;top:-8px;width:394px;height:217px;opacity:0;transition:opacity .2s cubic-bezier(1,0,0,1)}
+.cs.hov .cs-dots{opacity:1;transition-delay:.15s}
+.cs-dots i{position:absolute;width:3px;height:3px;background:var(--cs-acc)}
+
+.cs-info{display:grid;grid-template-columns:144px 1fr;margin-top:12px;min-height:110px}
+.cs-info p{margin:0}
+.cs-n{font-size:16px;line-height:15.68px;margin-bottom:4px!important}
+.cs-sb{font-size:12px;line-height:16px}
+.cs-info ul{list-style:none;margin:0;padding:0;font-size:12px;line-height:16px}
+.cs-info li:nth-child(n+3){opacity:.55}
+
+.cs-all{margin:70px 0 0;text-align:center;font-size:16px}
+.cs-all a{border-bottom:1px solid currentColor;padding-bottom:2px;transition:color .25s}
+.cs-all a:hover{color:var(--cs-acc)}
+
+@media (max-width:900px){
+  .cs{padding:64px 11px 90px}
+  .cs-title{font-size:clamp(30px,8.4vw,54px);margin-bottom:48px}
+  .cs-grid{grid-template-columns:1fr;row-gap:44px}
+  .cs-w3{grid-column:auto}
+  .cs-w3 .cs-card{aspect-ratio:962/919}
+  .cs-w4 .cs-stick{position:static}
+  .cs-fl{display:none}
+  .cs-info{grid-template-columns:42% 1fr;min-height:0}
+}
+@media (prefers-reduced-motion:reduce){.cs-px{display:none}}
+
+/* ---------- type, after asapiece.com: Helvetica throughout ----------
+   statements 700 32/32 -0.6px uppercase · names 400 24/24 -0.5px uppercase
+   descriptions 400 12/12 -0.2px uppercase in [brackets] · labels 400 10px -0.2px uppercase */
+.cs{--cs-sans:"Helvetica Neue",Helvetica,Arial,sans-serif;font-family:var(--cs-sans)}
+.cs-title{font:700 32px/32px var(--cs-sans);letter-spacing:-.6px;color:var(--cs-hd);margin-bottom:64px}
+.cs-info{display:block;margin-top:14px;min-height:0}
+.cs-info>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:12px}
+.cs-n{font:400 24px/24px var(--cs-sans);letter-spacing:-.5px;text-transform:uppercase;color:var(--cs-hd);margin:0!important}
+.cs-sb{flex-shrink:0;font:400 10px/normal var(--cs-sans);letter-spacing:-.2px;text-transform:uppercase;color:#A5A5A5}
+.cs-sb .cs-li::before,.cs-info li .cs-li::before,.cs-all .cs-li a::before{content:"["}
+.cs-sb .cs-li::after,.cs-info li .cs-li::after,.cs-all .cs-li a::after{content:"]"}
+.cs-info ul{display:flex;flex-wrap:wrap;gap:6px 12px;font:400 12px/12px var(--cs-sans);letter-spacing:-.2px;text-transform:uppercase;color:var(--cs-fg)}
+.cs-info li:nth-child(n+3){opacity:1}
+.cs-all{font:400 12px/12px var(--cs-sans);letter-spacing:-.2px;text-transform:uppercase;color:var(--cs-fg)}
+.cs-all a{border:0;padding:0}
+@media (max-width:900px){
+  .cs-title{font-size:26px;line-height:26px;letter-spacing:-.5px;margin-bottom:40px}
+  .cs-n{font-size:20px;line-height:20px;letter-spacing:-.4px}
+}

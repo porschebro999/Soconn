@@ -1,0 +1,55 @@
+/* =====================================================================
+   HEADER — after madeinevolve.com: a fixed 34px bar, 12px Helvetica Neue,
+   no background over the hero, a band in the section's colour elsewhere.
+   ===================================================================== */
+.hd{
+  --bt:34px; --hd-band:#000; --hd-c:#f8f8f6;
+  position:fixed;inset:0 0 auto 0;z-index:60;height:var(--bt);
+  font:400 12px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.44px;
+  color:var(--hd-c);pointer-events:none;transition:color .4s cubic-bezier(1,0,0,1)}
+.hd a,.hd button{pointer-events:auto;color:inherit;text-decoration:none}
+/* the band drops in from the top */
+.hd::before{content:"";position:absolute;inset:0 0 auto 0;height:var(--bt);background:var(--hd-band);
+  clip-path:inset(0 0 100%);transition:clip-path .4s cubic-bezier(1,0,0,1);pointer-events:none}
+.hd.hb::before{clip-path:inset(0)}
+.hd.hb{--hd-c:#BEBEBE}
+.hd.hb.on-light{--hd-c:#111}
+
+/* logo: the wordmark */
+.hd-logo{position:absolute;left:10px;top:8px;display:flex;align-items:center;gap:8px;height:18px;white-space:nowrap}
+.hd-logo:hover.hd-word{font:700 17px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.06em}
+
+/* compact nav */
+.hd-nav{position:absolute;left:218px;top:10.5px;display:flex;gap:34px}
+.hd-nav a,.hd-cta{opacity:.96;transition:opacity .25s}
+.hd-nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.hd-cta:hover{opacity:1}
+/* right-hand group: mode switch, contact, menu */
+.hd-r{position:absolute;right:10px;top:10.5px;display:flex;align-items:center;gap:26px}
+.hd-r>*{pointer-events:auto}
+.hd-menu{background:none;border:0;padding:0;cursor:pointer;color:inherit;
+  font:400 12px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.44px;opacity:.96;transition:opacity .25s}
+.hd-menu::before{content:"";display:inline-block;width:5px;height:5px;margin:0 6px 1px 0;background:#FF4F8B;vertical-align:middle}
+.hd-menu:hover{opacity:1;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+
+/* loading screen: dark text on the light loader, then the bar settles */
+body.loading .hd{--hd-c:#17153A}
+body.loading .hd-nav,body.loading .hd-r{opacity:0}
+.hd-nav,.hd-r{transition:opacity .8s cubic-bezier(.16,1,.3,1) .2s}
+
+/* full-screen menu open: plain white text, no band */
+body.menu-open .hd{--hd-c:#f8f8f6}
+body.menu-open .hd::before{clip-path:inset(0 0 100%)}
+body.menu-open .hd-nav,body.menu-open .hd-cta,body.menu-open .hd-mode{opacity:0;pointer-events:none}
+
+@media (max-width:1023px){
+  .hd{--bt:44px}
+  .hd-logo{left:16px;top:13px}
+  .hd-word{font-size:15px}
+  .hd-nav,.hd-cta{display:none}
+  .hd-r{right:16px;top:50%;transform:translateY(-50%);gap:20px;font-size:11px;letter-spacing:-.2px}
+  .hd-menu{padding:6px 0;font-size:11px;letter-spacing:-.2px}
+}
+@media (prefers-reduced-motion:reduce){
+  .hd,.hd *,.hd::before{transition-duration:.01ms!important}
+}

@@ -1,0 +1,128 @@
+/* =====================================================================
+   /work — layout after asapiece.com/work: an index of project names,
+   12px Helvetica chrome, a preview at the bottom right, a full-screen case view.
+   Light or dark with the site's mode switch (ui.css); Soconn pink is the one accent.
+   ===================================================================== */
+.wk{
+  --wk-bg:#f8f8f6; --wk-fg:#0a0a0a; --wk-dim:rgba(10,10,10,.28); --wk-faint:rgba(10,10,10,.24); --wk-acc:#FF4F8B;
+  --wk-panel:#f1f1f1; --wk-line:rgba(10,10,10,.1); --wk-veil:248,248,246;
+  --wk-sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  position:fixed;inset:0;background:var(--wk-bg);color:var(--wk-fg);font:400 12px/1 var(--wk-sans);
+  letter-spacing:-.02em;text-transform:uppercase;overflow:hidden}
+body:has(.wk){background:#f8f8f6;overflow:hidden}
+.wk .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wk a,.wk button{color:inherit;text-decoration:none;font:inherit;letter-spacing:inherit;text-transform:inherit;background:none;border:0;padding:0;cursor:pointer}
+.wk ::selection{background:var(--wk-acc);color:#f8f8f6}
+.wk :focus-visible{outline:1px solid var(--wk-acc);outline-offset:3px}
+
+/* ---------- header ---------- */
+.wk-head{position:absolute;z-index:30;inset:0 0 auto 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;
+  padding:20px 24px 0 18px;pointer-events:none}
+.wk-head > *{pointer-events:auto}
+.wk-head > .wk-title{pointer-events:none}
+.wk-title .wk-logo{pointer-events:auto}
+.wk-title{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap}
+.wk-logo i{font-style:normal;font-size:9px;letter-spacing:2px;color:var(--wk-acc);position:relative;top:-3px}
+.wk-x{font-size:20px;line-height:1}
+.wk-cur{font-size:22px;line-height:1;letter-spacing:-.03em}
+.wk-cur-sub{font-size:8px;letter-spacing:.02em;color:var(--wk-dim);overflow:hidden;text-overflow:ellipsis}
+.wk-filters{display:flex;gap:14px;padding-top:6px}
+.wk-filters button{color:var(--wk-fg);transition:opacity .25s}
+.wk-filters button span{padding:1px 3px}
+.wk-filters button[aria-pressed="true"] span{background:var(--wk-fg);color:var(--wk-bg)}
+.wk-filters button:hover span{background:var(--wk-acc);color:#f8f8f6}
+.wk-nav{justify-self:end;display:flex;gap:14px;padding-top:6px}
+.wk-nav a{transition:color .25s}
+.wk-nav a:hover{color:var(--wk-acc)}
+.wk-nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--wk-acc);text-underline-offset:3px;text-decoration-thickness:1.5px}
+
+/* ---------- endless index ---------- */
+.wk-list{position:absolute;z-index:2;left:0;top:0;bottom:0;width:52%;overflow:hidden;touch-action:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 9px,#000 15px,#000 calc(100% - 110px),transparent 100%);
+          mask-image:linear-gradient(180deg,transparent 0,transparent 9px,#000 15px,#000 calc(100% - 110px),transparent 100%)}
+.wk-track{padding-left:78px;will-change:transform}
+/* on desktop the row in the top slot is the title (after the reference) */
+.wk:not(.is-open) .wk-cur,.wk:not(.is-open) .wk-cur-sub{visibility:hidden}
+.wk.is-open .wk-list{visibility:hidden}
+.wk .wk-row{display:flex;align-items:center;gap:10px;height:36px;max-width:100%;text-align:left;color:var(--wk-dim);white-space:nowrap}
+.wk-row b{font-weight:400;font-size:24px;line-height:24px;letter-spacing:-.02em;transition:color .2s}
+.wk-row span{font-size:8px;letter-spacing:.02em;color:var(--wk-faint);transition:color .2s;overflow:hidden;text-overflow:ellipsis}
+.wk-row:hover b,.wk-row.is-slot b{color:var(--wk-fg)}
+.wk-row:hover span,.wk-row.is-slot span{color:var(--wk-fg)}
+.wk-row.is-slot b::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--wk-acc);margin-left:8px;vertical-align:middle;position:relative;top:-3px}
+
+/* ---------- preview ---------- */
+.wk-preview{position:absolute;z-index:3;right:24px;bottom:24px;width:47.55vw;display:flex;flex-direction:column;align-items:flex-end;gap:11px}
+.wk-vcs{transition:color .25s}
+.wk-vcs:hover{color:var(--wk-acc)}
+.wk-frame{position:relative;width:100%;aspect-ratio:699/453;background:var(--wk-panel);overflow:hidden;cursor:pointer}
+.wk-frame img,.wk-frame .wk-private{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease}
+.wk-frame .is-on{opacity:1}
+.wk-private{display:grid;place-items:center;background:var(--wk-panel);color:var(--wk-dim);font-size:12px;border:1px solid var(--wk-line)}
+
+/* ---------- case view ---------- */
+.wk-case{position:absolute;inset:0;z-index:20;background:var(--wk-bg)}
+.wk.is-open .wk-filters{visibility:hidden}
+.wk.is-open .wk-cur-sub{display:block;position:absolute;left:36px;top:46px;font-size:10px;color:var(--wk-fg)}
+.wk-hero{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:3;overflow:hidden;cursor:s-resize;background:var(--wk-bg)}
+.wk-hero img,.wk-hero .wk-private{width:100%;height:100%;object-fit:cover;display:block;animation:wkIn .7s ease both}
+@keyframes wkIn{from{opacity:0}to{opacity:1}}
+.wk-hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(var(--wk-veil),.6) 0,rgba(var(--wk-veil),0) 22%,rgba(var(--wk-veil),0) 70%,rgba(var(--wk-veil),.65) 100%);transition:opacity .5s}
+.wk.is-detail .wk-hero{cursor:default;pointer-events:none}
+.wk.is-detail .wk-hero::after{opacity:0}
+
+.wk-strip{position:absolute;z-index:2;left:0;right:0;top:19vh;height:47vh;display:flex;gap:16px;padding:0 24px;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;visibility:hidden;overscroll-behavior:contain}
+.wk-strip::-webkit-scrollbar{display:none}
+.wk.is-detail .wk-strip{visibility:visible}
+.wk-shot{flex:none;height:100%;margin:0;overflow:hidden;background:var(--wk-panel)}
+.wk-shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+
+.wk-info{position:absolute;z-index:2;left:37.5%;right:24px;bottom:62px;display:flex;justify-content:space-between;gap:40px;align-items:flex-end;visibility:hidden}
+.wk.is-detail .wk-info{visibility:visible}
+.wk-about{max-width:430px}
+.wk-about h2,.wk-meta dt{font:inherit;margin:0 0 10px;color:var(--wk-fg)}
+.wk-about p{margin:0;text-transform:none;font-size:12px;line-height:15px;letter-spacing:-.01em;font-weight:500}
+.wk-meta{display:flex;gap:28px;margin:0}
+.wk-meta dt{margin-bottom:6px;color:var(--wk-dim)}
+.wk-meta dd{margin:0;text-transform:none}
+
+.wk-bar{position:absolute;z-index:4;left:24px;right:24px;bottom:22px;display:flex;gap:18px;align-items:center}
+.wk-bar a,.wk-bar button{transition:color .25s}
+.wk-bar a:hover,.wk-bar button:hover{color:var(--wk-acc)}
+.wk-count{margin-left:auto;color:var(--wk-dim)}
+
+/* ---------- phones ---------- */
+@media (max-width:760px){
+  .wk-head{grid-template-columns:1fr auto;padding:16px 14px 0}
+  .wk-filters{grid-column:1 / -1;grid-row:2;padding-top:14px;gap:10px}
+  .wk-nav{gap:10px}
+  .wk-nav a:nth-child(n+4){display:none}
+  .wk-title{overflow:hidden}
+  .wk-x,.wk-cur{display:none}
+  .wk.is-open .wk-x,.wk.is-open .wk-cur{display:inline;font-size:18px;overflow:hidden;text-overflow:ellipsis}
+  .wk.is-open .wk-nav{display:none}
+  .wk-cur-sub{display:none}
+  .wk-list{width:100%;z-index:2;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 86px,#000 94px,#000 52%,transparent 66%);
+            mask-image:linear-gradient(180deg,transparent 0,transparent 86px,#000 94px,#000 52%,transparent 66%)}
+  .wk-track{padding:0 14px}
+  .wk .wk-row{height:58px;width:100%;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;white-space:nowrap}
+  .wk-row b{font-size:22px;line-height:24px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .wk-row span{font-size:9px;max-width:100%}
+  .wk-preview{left:14px;right:14px;bottom:14px;width:auto}
+  .wk-frame{aspect-ratio:16/10}
+  .wk-vcs{display:none}
+  .wk.is-open .wk-cur-sub{display:block;left:14px;top:42px}
+  .wk-hero img{object-fit:contain}
+  .wk-strip{top:16vh;height:38vh;gap:10px;padding:0 14px}
+  .wk-info{left:14px;right:14px;bottom:70px;flex-direction:column;align-items:flex-start;gap:18px}
+  .wk-meta{gap:18px;flex-wrap:wrap}
+  .wk-bar{left:14px;right:14px;bottom:18px;gap:12px;flex-wrap:wrap}
+}
+
+/* the wordmark leads the nav (the list's active row sits where a left-hand logo would) */
+.wk-nav .wk-logo{font-weight:700;letter-spacing:-.04em;margin-right:6px}
+.wk:not(.is-open) .wk-x{visibility:hidden}
+@media (max-width:760px){.wk-nav .mode-tg-l{display:none}}
