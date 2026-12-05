@@ -31,6 +31,7 @@ export const POSITIONING = {
 export const NAV = [
   { label: "What We Do", href: "/services" },
   { label: "Our Work", href: "/work" },
+  { label: "About", href: "/about" },
 ];
 export const CTA_LABEL = "Let\u2019s Talk";
 

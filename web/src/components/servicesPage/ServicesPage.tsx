@@ -10,13 +10,10 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { PROJECTS, PILLARS, SERVICE_PAGE, CTA_LABEL, STRATEGY } from "@/lib/content";
+import { PROJECTS, PILLARS, SERVICE_PAGE, STRATEGY } from "@/lib/content";
 import Footer from "@/components/Footer";
+import PageHeader from "@/components/PageHeader";
 import { createStage, type Stage } from "./dissolve";
-import ThemeToggle from "@/components/ui/ThemeToggle";
-import ContactPop from "@/components/ui/ContactPop";
-import SiteMenu from "@/components/SiteMenu";
-import NavLinks from "@/components/NavLinks";
 
 const AREAS = SERVICE_PAGE.areas.map((a) => ({ ...a, svc: PILLARS.find((p) => p.key === a.key)! }));
 const ROMAN = ["I", "II", "III", "IV"];
@@ -159,19 +156,7 @@ export default function ServicesPage() {
 
   return (
     <div className="svp" ref={root}>
-      <header className="svp-head">
-        <Link href="/" className="svp-logo" aria-label="Soconn Media, home">
-          <span className="brand-logo" aria-hidden="true" />
-        </Link>
-        <nav aria-label="Main">
-          <NavLinks />
-        </nav>
-        <div className="svp-r">
-          <ThemeToggle />
-          <ContactPop className="svp-contact" label={CTA_LABEL} />
-          <SiteMenu className="svp-menu" />
-        </div>
-      </header>
+      <PageHeader />
 
       <main>
         <h1 className="sr-only">What Soconn Media does: brand and creative, marketing and growth, digital and search, AI and automation</h1>

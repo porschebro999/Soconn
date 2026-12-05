@@ -246,3 +246,23 @@ body.menu-open .hd,body.menu-open .svp-head,body.menu-open .wk-head{visibility:h
 .hm-m{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em;margin-bottom:-.06em}
 .hm-li{display:inline-block}
 .is-js:not(.is-static) .hm-li{will-change:transform}
+
+/* contact form: optional pillar chips and message (ContactForm) */
+.cp{overflow-y:auto;overscroll-behavior:contain}
+.cp-form{gap:var(--s-3)}
+.cp-f input{height:48px}
+.cp-interest{border:0;padding:0;margin:0;min-width:0}
+.cp-interest legend{display:flex;gap:12px;padding:0;margin-bottom:12px;color:var(--c-muted-d)}
+.cp-opt{text-transform:none;opacity:.7}
+.cp-f label .cp-opt{margin-left:-4px}
+.cp-chips{display:flex;flex-wrap:wrap;gap:8px}
+.cp-chip{height:36px;padding:0 14px;border:1px solid rgba(248,248,246,.28);border-radius:var(--pill);color:var(--c-paper);
+  font:400 12px/1 var(--ui-font);letter-spacing:-.2px;text-transform:uppercase;transition:background var(--t-fast),border-color var(--t-fast),color var(--t-fast)}
+.cp-chip:hover{border-color:var(--c-paper)}
+.cp-chip[aria-pressed="true"]{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-paper)}
+.cp-chip:focus-visible{border-radius:var(--pill)}
+.cp-f textarea{appearance:none;width:100%;min-height:72px;resize:vertical;background:transparent;border:0;border-bottom:1px solid rgba(248,248,246,.28);border-radius:0;
+  color:var(--c-paper);font:400 clamp(16px,1.4vw,20px)/1.35 var(--ui-font);letter-spacing:-.01em;text-transform:none;padding:8px 0}
+.cp-f textarea::placeholder{color:rgba(248,248,246,.3)}
+.cp-f textarea:focus{outline:none;border-bottom:2px solid var(--c-accent)}
+.cp-title{margin-bottom:var(--s-6)}

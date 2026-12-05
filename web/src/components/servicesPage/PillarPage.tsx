@@ -8,13 +8,10 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { PILLARS, PROJECTS, STRATEGY, CTA_LABEL, type Pillar, type Project } from "@/lib/content";
+import { PILLARS, PROJECTS, STRATEGY, type Pillar, type Project } from "@/lib/content";
 import { useRise, Li } from "@/lib/useRise";
 import Footer from "@/components/Footer";
-import ThemeToggle from "@/components/ui/ThemeToggle";
-import ContactPop from "@/components/ui/ContactPop";
-import SiteMenu from "@/components/SiteMenu";
-import NavLinks from "@/components/NavLinks";
+import PageHeader from "@/components/PageHeader";
 
 export default function PillarPage({ pillar }: { pillar: Pillar }) {
   const root = useRef<HTMLDivElement>(null);
@@ -32,19 +29,7 @@ export default function PillarPage({ pillar }: { pillar: Pillar }) {
 
   return (
     <div className="svp pl" ref={root}>
-      <header className="svp-head">
-        <Link href="/" className="svp-logo" aria-label="Soconn Media, home">
-          <span className="brand-logo" aria-hidden="true" />
-        </Link>
-        <nav aria-label="Main">
-          <NavLinks />
-        </nav>
-        <div className="svp-r">
-          <ThemeToggle />
-          <ContactPop className="svp-contact" label={CTA_LABEL} />
-          <SiteMenu className="svp-menu" />
-        </div>
-      </header>
+      <PageHeader />
 
       <main>
         {/* what it is */}

@@ -19,7 +19,8 @@ const ITEMS = [
   { label: "Home", href: "/", meta: ["Soconn", "Media"], set: [...reels.slice(0, 6), ...shots.slice(0, 6)] },
   { label: "What We Do", href: "/services", meta: ["Strategy +", `${pad2(PILLARS.length)} pillars`], set: reels },
   { label: "Our Work", href: "/work", meta: ["Selected", `${pad2(PROJECTS.length)} projects`], set: shots },
-  { label: CTA_LABEL, href: "#contact", meta: ["Mumbai", "India"], set: [...reels.slice(5), ...shots.slice(6)] },
+  { label: "About", href: "/about", meta: ["The studio", "Mumbai"], set: [...shots].reverse() },
+  { label: CTA_LABEL, href: "#contact", meta: ["Start", "a project"], set: [...reels.slice(5), ...shots.slice(6)] },
 ];
 const N = 28;
 

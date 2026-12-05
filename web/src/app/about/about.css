@@ -1,0 +1,41 @@
+/* =====================================================================
+   ABOUT + CONTACT — built on the pillar pages' classes (pillar.css); only what is particular to them.
+   ===================================================================== */
+.ab-hero .pl-title em{font-style:italic;text-transform:none;color:var(--svp-acc);display:inline-block;padding-right:.12em}
+/* the hero's dusk sky as a full-bleed band, the logo laid over it */
+.ab-band{position:relative;height:clamp(240px,42vw,620px);background:url(/hero/sky.jpg) center 35%/cover no-repeat;display:grid;place-items:center;color:var(--c-paper)}
+.ab-band::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.25))}
+.ab-band .brand-logo{position:relative;z-index:1;height:clamp(40px,7vw,104px)}
+.ab-who{grid-column:2 / span 3}
+.ab-p{margin-top:var(--s-4);max-width:36em;font:400 16px/1.55 var(--svp-sans);color:var(--pl-dim)}
+.ab-founders{grid-column:2 / span 3;display:flex;flex-direction:column;font:400 clamp(36px,5.4vw,88px)/1 var(--svp-serif);text-transform:uppercase;letter-spacing:-.045em}
+.ab-founders li{padding:10px 0;border-bottom:1px solid var(--pl-line)}
+.ab-founders li:first-child{border-top:1px solid var(--pl-line)}
+.ab-pillars{margin-top:0}
+.ab-why{grid-column:2 / span 3}
+.ab-why li{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:var(--s-2);align-items:baseline;padding:18px 0;border-bottom:1px solid var(--pl-line)}
+.ab-why li:first-child{border-top:1px solid var(--pl-line)}
+.ab-why h3{font:400 clamp(20px,1.8vw,28px)/1.1 var(--svp-serif);letter-spacing:-.02em}
+.ab-why p{font:400 14px/1.5 var(--svp-sans);color:var(--pl-dim)}
+.ab-steps{grid-column:2 / span 3}
+.ab-steps b{font-weight:400;text-transform:uppercase;letter-spacing:-.02em}
+.ab-studio{grid-column:2 / span 3;display:flex;flex-direction:column;gap:6px}
+.ab-big{font:400 clamp(22px,2.4vw,38px)/1.15 var(--svp-serif);letter-spacing:-.02em;width:fit-content;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+.ab-big:hover{color:var(--svp-acc);border-bottom-color:currentColor}
+@media (max-width:900px){
+  .ab-why li{grid-template-columns:36px 1fr}
+  .ab-why p{grid-column:2}
+}
+
+/* /contact: the panel's dark layout, in the page */
+.cp-inline{background:var(--c-ink);color:var(--c-paper);min-height:100svh;padding:calc(36px + var(--s-8)) var(--edge) var(--s-12);
+  font:400 12px/1 var(--ui-font);letter-spacing:-.2px;text-transform:uppercase}
+.cp-inline a{color:inherit;text-decoration:none}
+.cp-inline .cp-grid{padding-top:var(--s-4)}
+.cp-inline .b-pri{background:var(--c-paper);color:var(--c-ink);border-color:var(--c-paper);height:56px;padding:0 28px;gap:12px}
+.cp-inline .b-pri:hover{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-paper)}
+.ct-lede{margin:calc(var(--s-4) * -1) 0 var(--s-6);max-width:34em;font:400 16px/1.5 var(--ui-font);letter-spacing:-.01em;text-transform:none;color:rgba(248,248,246,.7)}
+/* the header sits on the dark form: light text */
+.ct .svp-head{color:var(--c-paper)}
+.ct .svp-head::before{opacity:0}
+.ct .svp-head::after{opacity:1}
