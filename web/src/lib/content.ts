@@ -218,7 +218,7 @@ export const PROJECTS: Project[] = [
     id: "runbhumi",
     disciplines: ["social"],
     name: "Runbhumi",
-    category: "Brand reels",
+    category: "Cricket",
     status: "Delivered",
     url: "",
     urlLabel: "",
@@ -662,12 +662,12 @@ export const SOCIAL: Record<string, { about: string; cover: SocialItem; items: S
   ccb: {
     about: "Reels for Choti Choti Baatein: short pieces to camera with bold on-screen captions, cut for Instagram.",
     cover: reel("ccb", 2),
-    items: [reel("ccb", 2), reel("ccb", 1)],
+    items: [reel("ccb", 2), reel("ccb", 3), reel("ccb", 5), reel("ccb", 1), reel("ccb", 4), reel("ccb", 6)],
   },
   runbhumi: {
-    about: "A reel for Runbhumi, filmed across Delhi’s landmarks at golden hour, with Hindi lines on screen.",
-    cover: reel("runbhumi", 1),
-    items: [reel("runbhumi", 1)],
+    about: "Reels for Runbhumi, in cricket: a film shot at the crease with the Runbhumi name on the bat, and a reel filmed across Delhi’s landmarks at golden hour with Hindi lines on screen.",
+    cover: reel("runbhumi", 2),
+    items: [reel("runbhumi", 2), reel("runbhumi", 1)],
   },
 };
 

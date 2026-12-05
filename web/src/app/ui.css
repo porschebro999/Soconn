@@ -266,3 +266,24 @@ body.menu-open .hd,body.menu-open .svp-head,body.menu-open .wk-head{visibility:h
 .cp-f textarea::placeholder{color:rgba(248,248,246,.3)}
 .cp-f textarea:focus{outline:none;border-bottom:2px solid var(--c-accent)}
 .cp-title{margin-bottom:var(--s-6)}
+
+/* desktop: the whole contact panel (and /contact) fits one screen, no scrolling.
+   Title on one line sized by the window's height, name + phone side by side, details beside the form. */
+@media (min-width:1024px){
+  .cp{padding-bottom:var(--s-4)}
+  .cp-grid{align-content:center;padding-top:var(--s-2);row-gap:0}
+  .cp-side{align-self:end;gap:var(--s-4);padding-bottom:6px}
+  .cp-title{font-size:clamp(40px,min(6vw,10vh),104px);white-space:nowrap;margin-bottom:clamp(16px,3vh,40px)}
+  .cp-form{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--s-3);row-gap:clamp(8px,1.6vh,20px);max-width:760px}
+  .cp-form>:nth-child(n+3){grid-column:1 / -1}
+  .cp-f{gap:6px}
+  .cp-f input{height:clamp(38px,5vh,48px);font-size:clamp(18px,1.5vw,24px)}
+  .cp-err{min-height:12px;font-size:12px}
+  .cp-interest legend{margin-bottom:8px}
+  .cp-f textarea{min-height:44px;height:clamp(44px,7vh,72px);resize:none}
+  .cp-actions{margin-top:0}
+  .cp .b-pri{height:clamp(44px,6vh,56px)}
+  .cp-inline{min-height:100svh;display:flex;flex-direction:column;padding-top:calc(36px + var(--s-3));padding-bottom:var(--s-4)}
+  .cp-inline .cp-grid{flex:1}
+  .ct-lede{margin:-4px 0 clamp(14px,2.4vh,28px)}
+}

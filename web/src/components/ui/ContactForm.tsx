@@ -102,7 +102,7 @@ const ContactForm = forwardRef<HTMLInputElement, { idPrefix?: string }>(function
 
       <div className="cp-f">
         <label htmlFor={id("msg")}><span className="cp-n">05</span>Tell us a little about the project <span className="cp-opt">(optional)</span></label>
-        <textarea id={id("msg")} name="message" rows={3} maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Your business, what you need and any timing" />
+        <textarea id={id("msg")} name="message" rows={2} maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Your business, what you need and any timing" />
       </div>
 
       <div className="cp-actions">
