@@ -3,9 +3,9 @@
    no background over the hero, a band in the section's colour elsewhere.
    ===================================================================== */
 .hd{
-  --bt:34px; --hd-band:#000; --hd-c:#f8f8f6;
+  --bt:34px; --hd-band:#000; --hd-c:var(--c-paper);
   position:fixed;inset:0 0 auto 0;z-index:60;height:var(--bt);
-  font:400 12px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.44px;
+  font:400 12px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.2px;
   color:var(--hd-c);pointer-events:none;transition:color .4s cubic-bezier(1,0,0,1)}
 .hd a,.hd button{pointer-events:auto;color:inherit;text-decoration:none}
 /* the band drops in from the top */
@@ -16,38 +16,37 @@
 .hd.hb.on-light{--hd-c:#111}
 
 /* logo: the wordmark */
-.hd-logo{position:absolute;left:10px;top:8px;display:flex;align-items:center;gap:8px;height:18px;white-space:nowrap}
-.hd-logo:hover.hd-word{font:700 17px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.06em}
+.hd-logo{position:absolute;left:var(--edge);top:8px;display:flex;align-items:center;gap:8px;height:18px;white-space:nowrap}
 
 /* compact nav */
-.hd-nav{position:absolute;left:218px;top:10.5px;display:flex;gap:34px}
-.hd-nav a,.hd-cta{opacity:.96;transition:opacity .25s}
-.hd-nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+/* nav starts on the second column of the page grid (the case-study grid below: 3 columns, 16px gaps) */
+.hd-nav{position:absolute;left:calc(var(--edge) + (100% - 2 * var(--edge) - 2 * var(--s-2)) / 3 + var(--s-2));top:10.5px;display:flex;gap:var(--s-3)}
+.hd-nav a,.hd-cta{opacity:.96}
+.hd-nav a:hover{opacity:1}
 .hd-cta:hover{opacity:1}
 /* right-hand group: mode switch, contact, menu */
-.hd-r{position:absolute;right:10px;top:10.5px;display:flex;align-items:center;gap:26px}
+.hd-r{position:absolute;right:var(--edge);top:10.5px;display:flex;align-items:center;gap:var(--s-3)}
 .hd-r>*{pointer-events:auto}
-.hd-menu{background:none;border:0;padding:0;cursor:pointer;color:inherit;
-  font:400 12px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.44px;opacity:.96;transition:opacity .25s}
-.hd-menu::before{content:"";display:inline-block;width:5px;height:5px;margin:0 6px 1px 0;background:#FF4F8B;vertical-align:middle}
-.hd-menu:hover{opacity:1;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.hd-menu{background-color:transparent;border:0;padding:0;cursor:pointer;color:inherit;
+  font:inherit;letter-spacing:inherit;text-transform:inherit;opacity:.96}
+.hd-menu::before{content:"";display:inline-block;width:5px;height:5px;margin:0 6px 1px 0;background:var(--c-accent);vertical-align:middle}
+.hd-menu:hover{opacity:1}
 
 /* loading screen: dark text on the light loader, then the bar settles */
-body.loading .hd{--hd-c:#17153A}
+body.loading .hd{--hd-c:var(--c-night)}
 body.loading .hd-nav,body.loading .hd-r{opacity:0}
 .hd-nav,.hd-r{transition:opacity .8s cubic-bezier(.16,1,.3,1) .2s}
 
 /* full-screen menu open: plain white text, no band */
-body.menu-open .hd{--hd-c:#f8f8f6}
+body.menu-open .hd{--hd-c:var(--c-paper)}
 body.menu-open .hd::before{clip-path:inset(0 0 100%)}
 body.menu-open .hd-nav,body.menu-open .hd-cta,body.menu-open .hd-mode{opacity:0;pointer-events:none}
 
 @media (max-width:1023px){
   .hd{--bt:44px}
-  .hd-logo{left:16px;top:13px}
-  .hd-word{font-size:15px}
+  .hd-logo{left:var(--edge);top:13px}
   .hd-nav,.hd-cta{display:none}
-  .hd-r{right:16px;top:50%;transform:translateY(-50%);gap:20px;font-size:11px;letter-spacing:-.2px}
+  .hd-r{right:var(--edge);top:50%;transform:translateY(-50%);gap:var(--s-3);font-size:11px;letter-spacing:-.2px}
   .hd-menu{padding:6px 0;font-size:11px;letter-spacing:-.2px}
 }
 @media (prefers-reduced-motion:reduce){

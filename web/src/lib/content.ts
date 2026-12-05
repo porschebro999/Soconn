@@ -70,7 +70,7 @@ export const PROJECTS: Project[] = [
     url: "https://teddyeyewear.com",
     urlLabel: "teddyeyewear.com",
     device: "desktop",
-    main: { src: "/work/teddy.jpg", w: 1600, h: 1000 },
+    main: { src: "/work/teddy.webp", w: 1600, h: 1000 },
   },
   {
     id: "aurica",
@@ -91,7 +91,7 @@ export const PROJECTS: Project[] = [
     url: "https://smitsbathline.in",
     urlLabel: "smitsbathline.in",
     device: "desktop",
-    main: { src: "/work/smits.jpg", w: 1600, h: 1000 },
+    main: { src: "/work/smits.webp", w: 1600, h: 1000 },
   },
   {
     id: "hifab",
@@ -334,13 +334,13 @@ export const SERVICE_PAGE = {
    Each shot is [src, width, height]; tall full-page captures are cropped from the top. */
 export type GalleryShot = [string, number, number];
 export const WORK_GALLERY: Record<string, GalleryShot[]> = {
-  niyant: [["/work/niyant_d_00.webp", 1600, 1000], ["/work/niyant_d_01-s.webp", 800, 500], ["/work/niyant_d_02-s.webp", 800, 500]],
+  niyant: [["/work/niyant_d_00.webp", 1600, 1000], ["/work/niyant_d_01-s.webp", 800, 500], ["/work/niyant_d_02-s.webp", 800, 500], ["/work/niyant_03.webp", 1600, 1000]],
   moi: [["/work/moi2_hero.webp", 1600, 1000], ["/work/moi2_m1.webp", 585, 1266], ["/work/moi2_m2.webp", 585, 1266], ["/work/moi2_m3.webp", 585, 1266], ["/work/moi2_m4.webp", 585, 1266]],
-  teddy: [["/work/teddy.jpg", 1600, 1000]],
-  aurica: [["/work/aurica_d_00.webp", 1600, 1000], ["/work/aurica_full.webp", 720, 960]],
-  smits: [["/work/smits.jpg", 1600, 1000]],
-  hifab: [["/work/hifab2_hero-s.webp", 800, 500], ["/work/hifab2_tower.webp", 920, 1227]],
-  prashant: [["/work/prashant_d_00.webp", 1600, 1000], ["/work/prashant_d_02.webp", 1600, 1000], ["/work/prashant_d_03.webp", 1600, 1000]],
+  teddy: [["/work/teddy.webp", 1600, 1000], ["/work/teddy_01.webp", 1600, 1000], ["/work/teddy_02.webp", 1600, 1000], ["/work/teddy_03.webp", 1600, 1000]],
+  aurica: [["/work/aurica_d_00.webp", 1600, 1000], ["/work/aurica_01.webp", 1600, 1000], ["/work/aurica_02.webp", 1600, 1000], ["/work/aurica_03.webp", 1600, 1000], ["/work/aurica_full.webp", 720, 960]],
+  smits: [["/work/smits.webp", 1600, 1000], ["/work/smits_01.webp", 1600, 1000], ["/work/smits_02.webp", 1600, 1000], ["/work/smits_03.webp", 1600, 1000]],
+  hifab: [["/work/hifab2_hero-s.webp", 800, 500], ["/work/hifab_01.webp", 1600, 1000], ["/work/hifab_02.webp", 1600, 1000], ["/work/hifab_03.webp", 1600, 1000], ["/work/hifab2_tower.webp", 920, 1227]],
+  prashant: [["/work/prashant_d_00.webp", 1600, 1000], ["/work/prashant_d_02.webp", 1600, 1000], ["/work/prashant_d_03.webp", 1600, 1000], ["/work/prashant_04.webp", 1600, 1000]],
   terra: [["/work/terra2_00.webp", 1600, 1000], ["/work/terra2_02-s.webp", 800, 500], ["/work/terra2_08.webp", 1600, 1000], ["/work/terra2_16.webp", 1600, 1000]],
   forme: [],
 };

@@ -58,7 +58,7 @@ export default function Hero() {
             <a className="btn btn-solid" href="#work">
               Explore our work <ArrowUpRight size={16} strokeWidth={1.6} aria-hidden />
             </a>
-            <a className="btn btn-line" href="#contact">
+            <a className="btn btn-line" href="#contact" data-contact>
               Start a project
             </a>
           </div>

@@ -2,10 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import "./hero.css";
-import "./sections.css";
 import "./theme.css";
 import "./ui.css";
 import { MODE_SCRIPT } from "@/lib/modeScript";
+import ContactPanel from "@/components/ui/ContactPanel";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
@@ -44,7 +44,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* light / dark before first paint, so the page never flashes the wrong mode */}
         <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
       </head>
-      <body className="loading">{children}</body>
+      <body className="loading">
+        {children}
+        <ContactPanel />
+      </body>
     </html>
   );
 }

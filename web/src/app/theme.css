@@ -1,190 +1,27 @@
 /* =====================================================================
-   SOCONN THEME — "dusk to night", pulled straight from the hero sky.
-   One family of colours runs through every section: the same glowing
-   blobs, the same pink → violet → aqua gradient for anything that
-   matters, warm creams and lavenders by day, indigo by night.
-   Loaded last so it can retune earlier section styles in one place.
+   SOCONN THEME — colour tokens and the light pages.
+   The hero keeps its own sky and lavender loading screen (hero.css); every section
+   below it sits on var(--c-paper) in black, white and the pink accent.
+   The earlier purple "dusk to night" section styles were removed with those sections.
    ===================================================================== */
 :root{
-  --pink:#FF4F8B; --violet:#7357FF; --peri:#8EA2FF; --apricot:#FFB36B; --aqua:#3FE0D0;
-  --lav:#F1EEFF; --peach:#FFF1E9; --cream:#FFF8F2;
-  --ink:#17153A; --night:#0F0D2A; --night-2:#1C1650; --muted:#6B6890; --muted-2:#55527A;
-  --grad:linear-gradient(100deg,#FF4F8B 0%,#A34CFF 45%,#7357FF 62%,#3FE0D0 100%);
-  --grad-warm:linear-gradient(100deg,#FF4F8B,#FF7D7D 45%,#FFB36B);
+  --pink:var(--c-accent); --violet:#7357FF; --peri:#8EA2FF; --apricot:#FFB36B; --aqua:#3FE0D0;
+  --lav:var(--c-lavender); --peach:#FFF1E9; --cream:#FFF8F2;
+  --ink:var(--c-night); --night:#0F0D2A; --night-2:#1C1650; --muted:#6B6890; --muted-2:#55527A;
+  --grad:linear-gradient(100deg,var(--c-accent) 0%,#A34CFF 45%,#7357FF 62%,#3FE0D0 100%);
+  --grad-warm:linear-gradient(100deg,var(--c-accent),#FF7D7D 45%,#FFB36B);
   /* legacy token names used across the sections */
-  --gold:var(--pink); --gold-d:var(--violet); --gold-l:#FFC2D6;
+  --gold:var(--pink); --gold-d:var(--violet); --gold-l:var(--c-accent-soft);
   --ivory:var(--lav); --bone:#EEEAFF; --sand:var(--peach); --espresso:var(--night); --taupe:var(--muted); --taupe-2:var(--muted-2);
   --bg:var(--lav); --paper:var(--lav); --paper-2:#EEEAFF; --ink-2:var(--night);
 }
-body{background:var(--lav);color:var(--ink)}
-::selection{background:#FFC2D6;color:var(--ink)}
-:focus-visible{outline-color:var(--violet)}
+body{background:var(--c-paper);color:var(--ink)}
+::selection{background:var(--c-accent-soft);color:var(--ink)}
 
-/* soft grain keeps colour fields from looking flat */
-body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.07;mix-blend-mode:soft-light;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-
-/* the shared gradient for emphasis words */
-.mf-title em,.ct-title em,.wk3-title em,.ap2-title em,.sv2-count i{
-  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent!important;padding-right:.06em}
-.why-title em{background:linear-gradient(100deg,#17153A,#3A2A9E);-webkit-background-clip:text;background-clip:text;color:transparent!important;padding-right:.06em}
-
-/* statement headings in the serif */
-.mf-title,.why-title,.ct-title{font-family:var(--serif)!important;font-weight:400!important;text-transform:none!important;letter-spacing:-.035em!important;line-height:.98!important}
-.mf-title em,.why-title em,.ct-title em{font-style:italic}
-
-/* buttons: one gradient language everywhere */
-.mn-cta,.talk,.sv2-pill,.wk3-visit{background:var(--grad-warm)!important;color:var(--ink)!important;border:0}
-.mn-cta:hover,.sv2-pill:hover,.wk3-visit:hover,.talk:hover{background:var(--grad)!important;color:#f8f8f6!important}
-.cursor-label{background:var(--grad)!important;color:#f8f8f6!important}
-.btn-solid:hover,.menu-btn:hover{background:var(--pink)!important;border-color:var(--pink)!important;color:#f8f8f6!important}
-.status.is-live{color:var(--ink);background:rgba(63,224,208,.22)}
-.status.is-dev{color:var(--violet);background:rgba(115,87,255,.12)}
-
-/* ---- 01 manifesto: peach → lavender, continuing the sunset clouds ---- */
-.manifesto{color:var(--ink);background:
-  radial-gradient(40% 50% at 92% 8%,rgba(255,79,139,.20),transparent 70%),
-  radial-gradient(45% 55% at 5% 95%,rgba(142,162,255,.32),transparent 70%),
-  radial-gradient(30% 40% at 60% 55%,rgba(255,179,107,.18),transparent 70%),
-  linear-gradient(180deg,#FFE9E4 0%,#FFF1E9 40%,#F1EEFF 100%)}
-.mf-top,.mf-founders{color:var(--muted)}
-.mf-title{font-size:clamp(46px,7.4vw,134px)!important}
-.mf-lede{color:var(--muted-2)}
-.mf-founders ul{color:var(--ink)}
-.mf-rail{border-color:rgba(23,21,58,.12)}
-.mf-rail-track{color:var(--ink);font-weight:400}
-.mf-rail-track i{color:var(--pink)}
-
-/* ---- 02 work: night falls — indigo with neon glow ---- */
-.wk3{color:#f8f8f6;background:
-  radial-gradient(45% 50% at 50% 52%,rgba(115,87,255,.42),transparent 70%),
-  radial-gradient(35% 40% at 15% 85%,rgba(255,79,139,.30),transparent 70%),
-  radial-gradient(30% 35% at 88% 18%,rgba(63,224,208,.18),transparent 70%),
-  linear-gradient(180deg,#F1EEFF 0%,#2A2170 7%,#17153A 22%,#0F0D2A 100%)}
-
-/* ---- 03 services: lavender daylight with the same glows ---- */
-.sv2{background:
-  radial-gradient(40% 45% at 90% 15%,rgba(255,179,107,.28),transparent 70%),
-  radial-gradient(40% 45% at 8% 70%,rgba(63,224,208,.18),transparent 70%),
-  radial-gradient(35% 40% at 55% 95%,rgba(255,79,139,.16),transparent 70%),
-  var(--lav)}
-.sv2-title{font-weight:600}
-.sv2-tab.is-active span{color:var(--pink)}
-.sv2-bar i{background:var(--grad)}
-
-/* ---- 04 approach: electric violet ---- */
-.ap2{background:
-  radial-gradient(40% 45% at 85% 20%,rgba(255,79,139,.35),transparent 70%),
-  radial-gradient(40% 45% at 10% 85%,rgba(63,224,208,.25),transparent 70%),
-  linear-gradient(160deg,#2A1E8C 0%,#4B32E0 55%,#7357FF 100%)}
-.ap2-head-row .eyebrow,.ap2-block li{color:rgba(248,248,246,.65)}
-.ap2-block .eyebrow{color:#FFC2D6}
-.ap2-block li::before{color:var(--aqua)}
-.ap2-tile.v0{background:var(--pink);color:#f8f8f6}
-.ap2-tile.v1{background:#f8f8f6;color:var(--violet)}
-.ap2-tile.v2{background:var(--ink);color:var(--aqua)}
-.ap2-tile.v3{background:var(--apricot);color:var(--ink)}
-.ap2-tile.v4{background:var(--aqua);color:var(--ink)}
-.ap2-head{background:var(--pink)}
-.ap2-fly.is-on .ap2-tile{box-shadow:0 0 0 4px #F4F1FF,0 0 0 7px var(--pink),0 30px 50px -20px rgba(255,79,139,.6)!important}
-
-/* ---- 05 why: sunset ---- */
-.why{color:var(--ink);background:
-  radial-gradient(45% 55% at 90% 10%,rgba(248,248,246,.35),transparent 70%),
-  radial-gradient(40% 50% at 5% 90%,rgba(115,87,255,.25),transparent 70%),
-  linear-gradient(135deg,#FF7AA2 0%,#FF9A7B 50%,#FFC37A 100%)}
-.why-top,.why-n{color:rgba(23,21,58,.62)}
-.why-title{font-size:clamp(52px,9vw,170px)!important}
-.why-list,.why-row{border-color:rgba(23,21,58,.18)!important}
-.why-d>p{color:rgba(23,21,58,.78)}
-
-/* ---- 06 contact, footer, menu: night with the glow ---- */
-.contact{background:
-  radial-gradient(50% 60% at 80% 60%,rgba(255,79,139,.32),transparent 70%),
-  radial-gradient(45% 55% at 15% 30%,rgba(115,87,255,.38),transparent 70%),
-  linear-gradient(180deg,#FFC37A 0%,#2A2170 6%,#0F0D2A 30%)}
-.footer{background:var(--night)}
-.site-menu{background:radial-gradient(45% 50% at 70% 50%,rgba(115,87,255,.35),transparent 70%),radial-gradient(35% 40% at 10% 90%,rgba(255,79,139,.25),transparent 70%),var(--night)}
-.ct-title{font-size:clamp(58px,10.5vw,196px)!important}
-.ct-marquee-track{font-weight:400}
-.ft-mark span{color:var(--pink)}
-.ft-col a:hover{color:#FFC2D6}
-
-
-/* split-text headings animate each word/letter, which breaks background-clip text: use solid accents */
-.ct-title em{background:none!important;color:#FF8FB3!important}
-.why-title em{background:none!important;color:#3A1FB8!important}
-
-/* =====================================================================
-   WHITE PAGES — every section below the hero sits on plain white.
-   The hero keeps its sky; accents (gradient words, buttons, tiles) stay.
-   ===================================================================== */
-:root{--lav:#f8f8f6;--bg:#f8f8f6;--paper:#f8f8f6;--ivory:#f8f8f6}
-body{background:#f8f8f6}
-body::after{display:none} /* no grain on white */
-.manifesto,.wk3,.sv2,.ap2,.why,.contact,.footer{background:#f8f8f6!important;color:var(--ink)!important}
-
-/* 01 manifesto */
-.mf-founders ul{color:var(--ink)}
-
-/* 02 work: dark text on white */
-.wk3-top .eyebrow,.wk3-index .eyebrow{color:var(--muted)}
-.wk3-hint{color:var(--muted)}
-.wk3-hint b,.wk3-word span:last-child{color:var(--ink)}
-.wk3-index a{color:var(--muted)}
-.wk3-index a:hover,.wk3-index a.is-active,.wk3-index a:focus-visible{color:var(--ink)}
-.wk3-card{box-shadow:0 18px 30px -16px rgba(23,21,58,.35)}
-.wk3-ring.has-active .wk3-card{filter:grayscale(.6)}
-.wk3-private{background:var(--ink);color:#f8f8f6}
-.wk3-sheet{box-shadow:0 30px 60px -20px rgba(23,21,58,.35),0 0 0 1px rgba(23,21,58,.08)}
-.wk3-close{background:#F2F1F7}
-
-/* 03 services */
-.sv2{background:#f8f8f6!important}
-
-/* 04 how we work */
-.ap2-head-row .eyebrow,.ap2-block li{color:var(--muted)!important}
-.ap2-block{border-top-color:rgba(23,21,58,.12)}
-.ap2-block p{color:var(--muted-2)}
-.ap2-block ul{border-top-color:rgba(23,21,58,.12)}
-.ap2-block li{border-bottom-color:rgba(23,21,58,.12)}
-.ap2-block .eyebrow{color:var(--pink)}
-.ap2-tile.v1{box-shadow:inset 0 0 0 1px rgba(23,21,58,.14)}
-.ap2-panel{background:#F7F6FB;box-shadow:0 50px 100px -40px rgba(23,21,58,.35),0 0 0 1px rgba(23,21,58,.08)}
-.ap2-fly.is-on .ap2-tile{box-shadow:0 0 0 4px #f8f8f6,0 0 0 7px var(--pink),0 30px 50px -20px rgba(255,79,139,.45)!important}
-
-/* 05 why */
-.why-top,.why-n{color:var(--muted)}
-.why-d>p{color:var(--muted-2)}
-.why-list,.why-row{border-color:rgba(23,21,58,.12)!important}
-.why :focus-visible{outline-color:var(--violet)}
-
-/* 06 contact */
-.ct-inner>.eyebrow{color:var(--muted)}
-.ct-row p{color:var(--muted-2)}
-.ct-title em{color:var(--pink)!important}
-.ct-mail{border-bottom-color:rgba(23,21,58,.25)}
-.ct-mail:hover{border-color:var(--ink)}
-.talk:hover{color:#f8f8f6!important}
-
-/* 07 footer */
-.footer{border-top:1px solid rgba(23,21,58,.1)}
-.ft-about p:last-child,.ft-col h3,.ft-col small,.ft-bottom{color:var(--muted)}
-.ft-col li{color:var(--ink)}
-.ft-col a:hover,.ft-bottom a:hover{color:var(--pink)}
-.ft-big{color:#F1F0F6}
-.ft-bottom{border-top-color:rgba(23,21,58,.1)}
+/* white pages */
+:root{--lav:var(--c-paper);--bg:var(--c-paper);--paper:var(--c-paper);--ivory:var(--c-paper)}
 
 /* the loading screen keeps its original lavender backdrop (unchanged) */
-.hero{background:#F1EEFF}
+.hero{background:var(--c-lavender)}
 
 /* ===== footer type, after asapiece.com (on white: greys darkened for contrast) ===== */
-.footer{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
-.ft-mark{font:700 32px/32px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.6px;text-transform:uppercase}
-.ft-about p:last-child{font-size:12px;line-height:14px;letter-spacing:-.2px;text-transform:uppercase;color:#6b6b6b}
-.ft-col h3{font:400 10px/normal "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.2px;text-transform:uppercase;color:#7a7a7a}
-.ft-col h3::before{content:"["}
-.ft-col h3::after{content:"]"}
-.ft-col li{font-size:12px;line-height:12px;letter-spacing:-.2px;text-transform:uppercase;padding:5px 0}
-.ft-big{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700}
-.ft-bottom{font:400 10px/normal "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.2px;text-transform:uppercase}

@@ -67,6 +67,7 @@ export function initHero(root: HTMLElement): () => void {
   const mod = (a: number, n: number) => ((a % n) + n) % n;
   type Card = { el: HTMLElement; img: HTMLImageElement; v: HTMLVideoElement; tag: HTMLElement; lb: HTMLElement; lt: HTMLElement; reel: number; playing: boolean; cache: Record<string, string> };
   const setReel = (c: Card, r: number) => {
+    if (c.reel === r) return; // same reel: keep the already-buffered video
     const [id, cat, title] = REELS[r];
     c.reel = r;
     c.el.style.setProperty("--c", C[cat]);
@@ -82,13 +83,16 @@ export function initHero(root: HTMLElement): () => void {
     el.setAttribute("aria-hidden", "true");
     el.innerHTML = `<span class="face">
         <img alt="" draggable="false" loading="eager" decoding="async">
-        <video muted loop playsinline preload="none"></video>
+        <video muted loop playsinline preload="metadata"></video>
         <span class="tag"></span>
         <span class="label"><b></b><span></span></span>
       </span>`;
     center.appendChild(el);
     const v = el.querySelector("video") as HTMLVideoElement;
     v.addEventListener("playing", () => v.classList.add("live"));
+    // a stall shows the poster instead of a frozen frame, and playback resumes as soon as data arrives
+    v.addEventListener("waiting", () => v.classList.remove("live"));
+    v.addEventListener("canplay", () => { if (c.playing && v.paused) v.play().catch(() => { c.playing = false; }); });
     const c: Card = {
       el, v, img: el.querySelector("img")!, tag: el.querySelector(".tag")!, lb: el.querySelector(".label b")!, lt: el.querySelector(".label span")!,
       reel: -1, playing: false, cache: {},
@@ -118,6 +122,13 @@ export function initHero(root: HTMLElement): () => void {
      GSAP owns the timing; one GSAP ticker callback renders every frame. */
   const state = { formation: 0, expansion: 0 };
   let formed = false, opening = false, settledAt = 0;
+  /* once the ring lands, every card buffers its reel ahead of time so playback starts instantly;
+     data-saver connections and phones keep buffering on demand */
+  const warm = () => {
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (nav.connection?.saveData || matchMedia("(max-width: 600px)").matches) return;
+    cards.forEach((c) => { if (c.v.preload !== "auto") c.v.preload = "auto"; });
+  };
   let spin = 0, vel = 0, dragging = false;
   let mx = 0, my = 0, tmx = 0, tmy = 0;
   let shown = 0, chromeDone = false;
@@ -149,7 +160,7 @@ export function initHero(root: HTMLElement): () => void {
     if (opening) return;
     opening = true;
     body.classList.add("sky-on");
-    tweens.push(gsap.to(state, { expansion: 1, duration: 2.4, ease: "reelOpen", onComplete: () => { settledAt = performance.now(); } }));
+    tweens.push(gsap.to(state, { expansion: 1, duration: 2.4, ease: "reelOpen", onComplete: () => { settledAt = performance.now(); warm(); } }));
     tweens.push(gsap.delayedCall(1.33, chrome) as unknown as gsap.core.Tween); // header + headline overlap the opening
   }
   const tryOpen = () => { if (formed && !opening) { if (assetsReady()) open(); else timers.push(window.setTimeout(tryOpen, 80)); } };
@@ -165,6 +176,7 @@ export function initHero(root: HTMLElement): () => void {
     shown = 100; setCount(100);
     body.classList.add("sky-on");
     chrome();
+    warm();
   }
   if (reduce) skip();
 
@@ -187,6 +199,17 @@ export function initHero(root: HTMLElement): () => void {
   const wallScale = (w: number, h: number) =>
     h <= 520 ? 0.28 : w <= 600 && h <= 760 ? 0.4 : h <= 760 ? 0.48 : w <= 900 ? 0.5 : 0.62;
 
+  /* the landed ring sits in the band between the header and the headline, so the copy never covers it:
+     textTop = where the headline starts (measured on resize); RING_H = the arc's on-screen height per unit of
+     wall scale, tallest side tiles included (measured at 1928×852: 440px at 0.62) */
+  const HEAD = 52, RING_H = 710;
+  const h1 = frame.closest(".hero")?.querySelector<HTMLElement>(".copy h1") ?? document.querySelector<HTMLElement>(".copy h1");
+  let textTop = 0;
+  const measure = () => { if (h1) textTop = h1.getBoundingClientRect().top - frame.getBoundingClientRect().top; };
+  const ro = new ResizeObserver(measure);
+  ro.observe(frame); if (h1) ro.observe(h1);
+  measure();
+
   const tick = () => {
     if (!alive) return;
     const now = performance.now();
@@ -200,7 +223,12 @@ export function initHero(root: HTMLElement): () => void {
 
     const F = state.formation, E = state.expansion;
     const vw = frame.offsetWidth, vh = frame.offsetHeight;
-    const ws = wallScale(vw, vh);
+    const band = Math.max(120, (textTop || vh * 0.62) - HEAD - 16); // free height above the headline
+    const base = wallScale(vw, vh);
+    const fit = Math.min(1, (band * 0.94) / (RING_H * base));
+    const land = E * E;
+    const ws = base * lerp(1, fit, land);
+    const lift = (HEAD + band / 2 - vh / 2) * land; // move the ring's centre into the band
     /* E = 0 (the loading screen) is untouched; only where the opening lands changed:
        - tiles 10% bigger with radius grown by the same 10%, so the gaps stay in proportion
        - camera pulled back (perspective 450 → 1400) for a flatter, less wide-angle carousel;
@@ -230,7 +258,7 @@ export function initHero(root: HTMLElement): () => void {
 
     const pStr = (P * s).toFixed(2) + "px";
     if (lens.style.perspective !== pStr) lens.style.perspective = pStr;
-    const ringTf = `translate(${ax.toFixed(2)}px,${ay.toFixed(2)}px) rotateZ(${roll.toFixed(3)}deg) rotateX(${(tilt + my * 3 * look).toFixed(3)}deg) scale3d(${s.toFixed(5)},${s.toFixed(5)},${s.toFixed(5)})`;
+    const ringTf = `translate(${ax.toFixed(2)}px,${(ay + lift).toFixed(2)}px) rotateZ(${roll.toFixed(3)}deg) rotateX(${(tilt + my * 3 * look).toFixed(3)}deg) scale3d(${s.toFixed(5)},${s.toFixed(5)},${s.toFixed(5)})`;
     if (center.style.transform !== ringTf) center.style.transform = ringTf;
 
     const sc = { radius, perspective: P, tilt, roll, scale: cardScale };
@@ -278,7 +306,11 @@ export function initHero(root: HTMLElement): () => void {
       // videos wait until the ring has landed, then start centre-out; only the 4 centre tiles play
       const settled = E >= 1 && now - settledAt > 200 + (Math.abs(a) / 78) * 900;
       const playIt = settled && Math.abs(a) < playCut && vis > 0.9 && !reduce;
-      if (playIt && !c.playing) { c.playing = true; c.v.play().catch(() => {}); }
+      if (playIt && !c.playing) {
+        c.playing = true;
+        if (c.v.preload !== "auto") c.v.preload = "auto";
+        c.v.play().catch(() => { c.playing = false; }); // a rejected start retries on the next frame
+      }
       else if (!playIt && c.playing && !c.el.matches(":hover")) { c.playing = false; c.v.pause(); c.v.classList.remove("live"); }
     });
   };
@@ -408,6 +440,7 @@ export function initHero(root: HTMLElement): () => void {
 
   return () => {
     alive = false;
+    ro.disconnect();
     io.disconnect();
     timers.forEach(clearTimeout);
     offs.forEach((f) => f());

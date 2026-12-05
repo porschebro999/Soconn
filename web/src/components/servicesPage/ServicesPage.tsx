@@ -191,7 +191,7 @@ export default function ServicesPage() {
                 <span className="svp-name-t">{a.name}<sup>{i + 1}</sup></span>
                 <div className="svp-sub">
                   <ul>{a.svc.deliver.map((d) => <li key={d}>{d}</li>)}</ul>
-                  <Link href="/#contact" className="svp-explore">Start a project</Link>
+                  <Link href="/#contact" className="svp-explore" data-contact>Start a project</Link>
                 </div>
               </div>
             ))}

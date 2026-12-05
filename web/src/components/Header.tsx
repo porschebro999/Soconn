@@ -80,7 +80,17 @@ export default function Header() {
     if (open) window.__lenis?.stop();
     else if (window.__heroReady) window.__lenis?.start();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setOpen(false); btnRef.current?.focus(); }
+      if (!open) return;
+      if (e.key === "Escape") { setOpen(false); btnRef.current?.focus(); return; }
+      // keep Tab inside the open menu (plus the Menu/Close button, so it can always be closed)
+      if (e.key !== "Tab") return;
+      const items = [btnRef.current, ...Array.from(menuRef.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled])") ?? [])]
+        .filter((el): el is HTMLElement => !!el && el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      const i = items.indexOf(document.activeElement as HTMLElement);
+      if (e.shiftKey && (i <= 0)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (i === -1 || i === items.length - 1)) { e.preventDefault(); first.focus(); }
     };
     window.addEventListener("keydown", onKey);
 
@@ -208,7 +218,7 @@ export default function Header() {
           <a href={CONTACT.mailto}>{CONTACT.email}</a>
           {CONTACT.phones.map((p) => <a key={p} href={`tel:+91${p}`}>{p}</a>)}
           <span>{CONTACT.address}</span>
-          <a href="#contact" className="mn-cta" onClick={() => setOpen(false)}>Start a project</a>
+          <a href="#contact" className="mn-cta" onClick={(e) => { e.preventDefault(); setOpen(false); window.dispatchEvent(new CustomEvent("soconn:contact", { detail: { from: btnRef.current } })); }}>Start a project</a>
         </div>
       </div>
 

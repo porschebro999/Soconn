@@ -18,10 +18,10 @@ import { PROJECTS } from "@/lib/content";
 // each crop already has its card's shape (1.6·w/h ≈ 0.86, the wide card ≈ 1.05), so no UI text shows
 type Crop = [number, number, number, number];
 const PICKS: [string, string, Crop][] = [
-  ["teddy", "/work/teddy.jpg", [0.08, 0.15, 0.37, 0.69]],
+  ["teddy", "/work/teddy.webp", [0.08, 0.15, 0.37, 0.69]],
   ["moi", "/work/moi2_hero.webp", [0.55, 0.13, 0.43, 0.8]],
   ["aurica", "/work/aurica_d_00.webp", [0.58, 0.15, 0.41, 0.76]],
-  ["smits", "/work/smits.jpg", [0.36, 0.19, 0.52, 0.79]],
+  ["smits", "/work/smits.webp", [0.36, 0.19, 0.52, 0.79]],
   ["prashant", "/work/prashant_d_00.webp", [0.2, 0.19, 0.18, 0.335]],
 ];
 const cropStyle = ([x, y, w, h]: Crop) => ({
@@ -34,7 +34,7 @@ const CASES = PICKS.map(([id, cover, crop]) => {
     id, cover, crop, name: p.name, status: p.status,
     list: ["Website design", "Website development", p.category, p.place].filter(Boolean) as string[],
     // full-page capture of the live site, scrolled inside the preview
-    site: `/work/scroll/${id}.jpg`,
+    site: `/work/scroll/${id}.webp`,
   };
 });
 // the reference's sparse dot frame (px inside a 394 × 217 box around the 364 × 201 preview)

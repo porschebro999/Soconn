@@ -9,9 +9,9 @@
      the copy sits on the sky in white. Brand palette: black, white, cherry.
    ===================================================================== */
 :root{
-  --bg:#F4F1FF; --ink:#17153A; --mute:#8A86AC; --line:#DCD6F5;
-  --gold:#FF4F8B; --gold-d:#7357FF;
-  --social:var(--gold); --perf:#f8f8f6; --web:var(--gold); --talk:#17153A;
+  --bg:#F4F1FF; --ink:var(--c-night); --mute:#8A86AC; --line:#DCD6F5;
+  --gold:var(--c-accent); --gold-d:#7357FF;
+  --social:var(--gold); --perf:var(--c-paper); --web:var(--gold); --talk:var(--c-night);
   --serif:var(--font-serif),"Instrument Serif",Georgia,"Times New Roman",serif;
   --sans:var(--font-geist),"Geist",ui-sans-serif,system-ui,sans-serif;
   --mono:var(--font-geist-mono),"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -49,16 +49,16 @@ body.sky-on .confetti{opacity:1}
 .face video{opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
 .face video.live{opacity:1;visibility:visible;transition:opacity .5s}
 .face::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 22%,transparent 55%,rgba(0,0,0,.6));pointer-events:none}
-.label{position:absolute;left:6%;right:6%;bottom:5%;z-index:2;color:#f8f8f6;display:grid;grid-template-columns:1fr;gap:.25em .6em;align-items:end;
+.label{position:absolute;left:6%;right:6%;bottom:5%;z-index:2;color:var(--c-paper);display:grid;grid-template-columns:1fr;gap:.25em .6em;align-items:end;
   opacity:0;transform:translateY(8px);transition:opacity .35s var(--out),transform .35s var(--out)}
 .label b{font:500 calc(11px * var(--k,1))/1 var(--mono);letter-spacing:.12em;color:var(--c)}
 .label span{font:calc(20px * var(--k,1))/1.05 var(--serif)}
 .card:hover .label{opacity:1;transform:none}
-.tag{position:absolute;top:5%;left:6%;z-index:2;font:500 calc(10px * var(--k,1))/1 var(--mono);letter-spacing:.14em;color:#f8f8f6;padding:.5em .7em;border-radius:99px;background:rgba(248,248,246,.16);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;gap:.5em}
+.tag{position:absolute;top:5%;left:6%;z-index:2;font:500 calc(10px * var(--k,1))/1 var(--mono);letter-spacing:.14em;color:var(--c-paper);padding:.5em .7em;border-radius:99px;background:rgba(248,248,246,.16);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;gap:.5em}
 .tag::before{content:"";width:.6em;height:.6em;border-radius:50%;background:var(--c)}
 
 /* hover pill that follows the cursor */
-.pill{position:fixed;left:0;top:0;z-index:70;pointer-events:none;font:500 11px/1 var(--mono);letter-spacing:.14em;color:#f8f8f6;background:rgba(23,21,58,.82);
+.pill{position:fixed;left:0;top:0;z-index:70;pointer-events:none;font:400 12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.2px;color:var(--c-paper);background:rgba(10,10,10,.82);
   padding:9px 12px;border-radius:99px;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:opacity .2s,transform .25s var(--out)}
 .pill.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
@@ -73,7 +73,7 @@ body.sky-on .confetti{opacity:1}
 body.ready .loader{opacity:0;transform:translateY(30px);pointer-events:none}
 
 /* ---------- bottom copy ---------- */
-.copy{position:absolute;left:0;right:0;bottom:0;min-height:var(--bottom);display:flex;align-items:flex-end;justify-content:space-between;gap:32px;padding:20px calc(var(--gutter) + 12px) 34px;z-index:10;color:#f8f8f6;pointer-events:none}
+.copy{position:absolute;left:0;right:0;bottom:0;min-height:var(--bottom);display:flex;align-items:flex-end;justify-content:space-between;gap:32px;padding:20px calc(var(--gutter) + 12px) 34px;z-index:10;color:var(--c-paper);pointer-events:none}
 .copy>*{pointer-events:auto}
 .copy::before{content:"";position:absolute;left:0;right:0;bottom:0;height:150%;z-index:-1;pointer-events:none;background:linear-gradient(0deg,rgba(10,6,12,.62),rgba(10,6,12,.28) 45%,rgba(10,6,12,0));opacity:0;transition:opacity 1.4s ease}
 body.sky-on .copy::before{opacity:1}
@@ -89,10 +89,10 @@ body.ready .w>span{transform:none}
   opacity:0;transform:translateY(14px);transition:opacity .8s var(--out),transform .8s var(--out),color .35s,background-color .35s,border-color .35s}
 .btn:nth-child(1){transition-delay:.55s,.55s,0s,0s,0s}.btn:nth-child(2){transition-delay:.65s,.65s,0s,0s,0s}
 body.ready .btn{opacity:1;transform:none}
-.btn-solid{background:#f8f8f6;color:var(--ink)}
-.btn-solid:hover{background:var(--gold);color:#f8f8f6}
-.btn-line{border:1px solid rgba(248,248,246,.7);color:#f8f8f6;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:rgba(248,248,246,.06)}
-.btn-line:hover{border-color:#f8f8f6;background:#f8f8f6;color:var(--ink)}
+.btn-solid{background:var(--c-paper);color:var(--ink)}
+.btn-solid:hover{background:var(--gold);color:var(--c-paper)}
+.btn-line{border:1px solid rgba(248,248,246,.7);color:var(--c-paper);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:rgba(248,248,246,.06)}
+.btn-line:hover{border-color:var(--c-paper);background:var(--c-paper);color:var(--ink)}
 .btn svg{transition:transform .35s var(--out)}
 .btn:hover svg{transform:translate(2px,-2px)}
 
@@ -117,7 +117,7 @@ body.ready .btn{opacity:1;transform:none}
 }
 
 /* skip the entrance (also Esc / Tab) */
-.skip-intro{position:absolute;left:calc(var(--gutter) + 12px);bottom:18px;z-index:26;font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute,#8a86ac);background:none;border:1px solid currentColor;border-radius:99px;padding:9px 13px;cursor:pointer;transition:opacity .5s,color .3s}
+.skip-intro{position:absolute;left:calc(var(--gutter) + 12px);bottom:18px;z-index:26;font:400 12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.2px;display:inline-flex;align-items:center;height:44px;text-transform:uppercase;color:var(--mute,#8a86ac);background:none;border:1px solid currentColor;border-radius:999px;padding:0 20px;cursor:pointer;transition:opacity .5s,color .3s}
 .skip-intro:hover{color:var(--ink)}
 body.ready .skip-intro{opacity:0;pointer-events:none}
 /* the deal: cards are placed by the engine every frame, so no CSS transitions on them */
@@ -144,13 +144,14 @@ body.sky-on .cloud-front img{opacity:.92;transform:none}
 .cloud-front::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(90,150,255,.42),rgba(130,175,255,.14) 38%,rgba(255,200,160,0) 60%,rgba(255,190,140,.18))}
 
 /* ===== type, after asapiece.com: Helvetica statement + small bracketed descriptions ===== */
-.copy h1{font:700 clamp(28px,3.1vw,46px)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.019em;text-transform:uppercase;max-width:15em}
-.copy h1 em{font-style:normal;color:#FFC2D6}
-.copy .sub{margin-top:16px;font:400 12px/14px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.2px;text-transform:uppercase;color:rgba(248,248,246,.78);max-width:30em}
+.copy h1{font:700 clamp(34px,min(5.2vw,7vh),96px)/.94 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.019em;text-transform:uppercase;max-width:16em}
+.copy h1 em{font-style:normal;color:var(--c-accent-soft)}
+.copy .sub{margin-top:20px;font:400 14px/18px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.2px;text-transform:uppercase;color:rgba(248,248,246,.78);max-width:30em}
 .copy .sub::before{content:"["}
 .copy .sub::after{content:"]"}
 .btn{font:400 12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.2px;text-transform:uppercase;height:44px;padding:0 18px}
 @media (max-width:600px){
-  .copy h1{font-size:clamp(26px,8vw,34px)}
+  .copy h1{font-size:clamp(32px,9.6vw,44px)}
+  .copy .sub{font-size:13px;line-height:17px}
   .btn{height:44px;font-size:11px;letter-spacing:-.2px}
 }
