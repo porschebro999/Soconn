@@ -7,7 +7,11 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { CONTACT, FOUNDERS, PILLARS, POSITIONING, PROCESS, WHY, clientList } from "@/lib/content";
+import { CONTACT, FOUNDERS, PILLARS, POSITIONING, PROCESS, PROJECTS, SOCIAL, WHY, clientList } from "@/lib/content";
+
+/* a cross-section of the social work: [client id, index into its SOCIAL items] */
+const WALL: [string, number][] = [["hifab", 0], ["moi", 0], ["teddy", 1], ["twf", 0], ["niyant", 0], ["moi", 3], ["hifab", 3], ["twf", 3]];
+const wall = WALL.map(([id, k]) => ({ id, name: PROJECTS.find((p) => p.id === id)!.name, ...SOCIAL[id].items[k] }));
 import { useRise, Li } from "@/lib/useRise";
 import Footer from "@/components/Footer";
 import PageHeader from "@/components/PageHeader";
@@ -76,6 +80,31 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="pl-sec" aria-labelledby="ab-soc">
+          <p className="pl-k" id="ab-soc">[Social &amp; campaigns]</p>
+          <div className="ab-soc">
+            <p className="pl-big">Posts, carousels and reels we make for the brands we work with, planned around what each business needs to say.</p>
+            <ul className="ab-wall">
+              {wall.map((x) => (
+                <li key={x.src}>
+                  <Link href={`/work?f=social&p=${x.id}`} aria-label={`${x.name}: social work`}>
+                    <span className="ab-wall-m">
+                      {x.video ? (
+                        <video src={x.video} poster={x.src} muted loop playsInline autoPlay preload="none" aria-hidden="true" />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={x.src} alt="" loading="lazy" />
+                      )}
+                    </span>
+                    <span className="ab-wall-n">{x.name}{x.video ? " · Reel" : ""}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link href="/work?f=social" className="pl-next">See all social work →</Link>
+          </div>
         </section>
 
         <section className="pl-sec" aria-labelledby="ab-think">

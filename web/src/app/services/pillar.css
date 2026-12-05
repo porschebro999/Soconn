@@ -88,3 +88,4 @@ html[data-mode="dark"] .pl .b-pri:hover{background:var(--c-accent);border-color:
 .pl-names ul{display:flex;flex-wrap:wrap;gap:.1em .5em;font:400 clamp(26px,3vw,46px)/1.1 var(--svp-serif);text-transform:uppercase;letter-spacing:-.03em;margin-bottom:var(--s-4)}
 .pl-names li:not(:last-child)::after{content:"/";margin-left:.5em;color:var(--svp-acc)}
 .pl-names a:hover{color:var(--svp-acc)}
+.pl-work-soc{grid-template-columns:repeat(5,minmax(0,1fr))}.pl-work-soc .pl-card-img{aspect-ratio:4/5}.pl-work-soc .pl-card-img img{object-position:center}@media (max-width:900px){.pl-work-soc{grid-template-columns:1fr 1fr}}

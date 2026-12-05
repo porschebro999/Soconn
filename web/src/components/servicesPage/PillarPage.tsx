@@ -8,7 +8,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { PILLARS, PROJECTS, STRATEGY, type Pillar, type Project } from "@/lib/content";
+import { PILLARS, PROJECTS, SOCIAL, STRATEGY, type Pillar, type Project } from "@/lib/content";
 import { useRise, Li } from "@/lib/useRise";
 import Footer from "@/components/Footer";
 import PageHeader from "@/components/PageHeader";
@@ -25,7 +25,7 @@ export default function PillarPage({ pillar }: { pillar: Pillar }) {
   const i = PILLARS.findIndex((p) => p.key === pillar.key);
   const next = PILLARS[(i + 1) % PILLARS.length];
   const others = PILLARS.filter((p) => p.key !== pillar.key);
-  const work = pillar.work.map((id) => PROJECTS.find((p) => p.id === id)).filter((p): p is Project => !!p && (!!p.main || !!p.phones));
+  const work = pillar.work.map((id) => PROJECTS.find((p) => p.id === id)).filter((p): p is Project => !!p && (!!p.main || !!p.phones || !!SOCIAL[p.id]));
 
   return (
     <div className="svp pl" ref={root}>
@@ -113,14 +113,30 @@ export default function PillarPage({ pillar }: { pillar: Pillar }) {
                 </li>
               ))}
             </ul>
+          ) : work.length && pillar.key === "marketing" ? (
+            // social work: each client's posts and reels, opened in the Work page's social view
+            <ul className="pl-work-grid pl-work-soc">
+              {work.filter((p) => SOCIAL[p.id]).map((p) => {
+                const it = SOCIAL[p.id].items.find((x) => !x.video) ?? SOCIAL[p.id].items[0];
+                return (
+                  <li key={p.id}>
+                    <Link href={`/work?f=social&p=${p.id}`} className="pl-card">
+                      <span className="pl-card-img">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={it.src} alt="" loading="lazy" />
+                      </span>
+                      <span className="pl-card-n">{p.name}</span>
+                      <span className="pl-card-s">[Social &amp; content]</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           ) : work.length ? (
-            // the only images we hold for these clients are their websites, so name the clients here
-            // rather than show a website as if it were social or brand work
             <div className="pl-names">
               <ul>
                 {work.map((p) => <li key={p.id}><Link href={`/work?p=${p.id}`}>{p.name}</Link></li>)}
               </ul>
-              <p className="pl-empty">Full {pillar.title} case studies, with the posts, reels and campaigns themselves, are being added.</p>
             </div>
           ) : (
             <p className="pl-empty">

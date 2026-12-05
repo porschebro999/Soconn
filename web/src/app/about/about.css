@@ -39,3 +39,14 @@
 .ct .svp-head{color:var(--c-paper)}
 .ct .svp-head::before{opacity:0}
 .ct .svp-head::after{opacity:1}
+
+/* social wall: a cross-section of posts and reels */
+.ab-soc{grid-column:2 / span 3}
+.ab-wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-4) var(--s-2);margin:var(--s-6) 0}
+.ab-wall a{display:block}
+.ab-wall-m{display:block;aspect-ratio:4/5;overflow:hidden;background:var(--pl-line)}
+.ab-wall-m img,.ab-wall-m video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s var(--out)}
+.ab-wall a:hover .ab-wall-m img,.ab-wall a:hover .ab-wall-m video{transform:scale(1.03)}
+.ab-wall-n{display:block;margin-top:10px;font:400 11px/1.2 var(--svp-sans);letter-spacing:-.2px;text-transform:uppercase;color:var(--pl-dim)}
+.ab-wall a:hover .ab-wall-n{color:var(--svp-acc)}
+@media (max-width:900px){.ab-wall{grid-template-columns:repeat(2,minmax(0,1fr))}}

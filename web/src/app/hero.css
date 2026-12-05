@@ -10,7 +10,7 @@
    ===================================================================== */
 :root{
   --bg:#F4F1FF; --ink:var(--c-night); --mute:#8A86AC; --line:#DCD6F5;
-  --gold:var(--c-accent); --gold-d:var(--c-accent-ink);
+  --gold:var(--c-accent); --gold-d:#7357FF;
   --social:var(--gold); --perf:var(--c-paper); --web:var(--gold); --talk:var(--c-night);
   --serif:var(--font-serif),"Instrument Serif",Georgia,"Times New Roman",serif;
   --sans:var(--font-geist),"Geist",ui-sans-serif,system-ui,sans-serif;
@@ -155,6 +155,3 @@ body.sky-on .cloud-front img{opacity:.92;transform:none}
   .copy .sub{font-size:13px;line-height:17px}
   .btn{height:44px;font-size:11px;letter-spacing:-.2px}
 }
-
-/* positioning line above the supporting copy: the four pillars at a glance */
-.copy .sub-line{display:block;margin-bottom:6px;font:500 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--c-paper)}

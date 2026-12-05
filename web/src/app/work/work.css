@@ -147,3 +147,11 @@ body:has(.wk){background:var(--c-paper);overflow:hidden}
   .wk-filters{overflow-x:auto;scrollbar-width:none;white-space:nowrap;margin-right:calc(var(--edge) * -1);padding-right:var(--edge)}
   .wk-filters::-webkit-scrollbar{display:none}
 }
+
+/* Social & Campaigns: posts and reels in the same strip */
+.wk-frame img.is-post{object-position:center 35%}
+.wk-hero img.is-post{object-fit:contain;background:var(--c-ink)}
+.wk-shot{position:relative}
+.wk-shot video{width:100%;height:100%;object-fit:cover;display:block}
+.wk-shot figcaption{position:absolute;left:10px;top:10px;font:400 11px/1 var(--ui-font,inherit);letter-spacing:-.2px;text-transform:uppercase;color:var(--c-paper);mix-blend-mode:difference}
+

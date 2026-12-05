@@ -12,7 +12,7 @@ import ContactPop from "@/components/ui/ContactPop";
 import SiteMenu from "@/components/SiteMenu";
 import NavLinks from "@/components/NavLinks";
 import { gsap } from "@/lib/gsap";
-import { PROJECTS, WORK_GALLERY, CTA_LABEL, DISCIPLINES, type GalleryShot, type Discipline } from "@/lib/content";
+import { PROJECTS, WORK_GALLERY, SOCIAL, CTA_LABEL, DISCIPLINES, type Discipline } from "@/lib/content";
 
 /* filters by discipline; a discipline appears only once there is real work behind it */
 type Filter = "all" | Discipline;
@@ -31,23 +31,33 @@ const aboutOf = (p: (typeof PROJECTS)[number]) => {
     parts.push(p.status === "Delivered"
       ? "Soconn designed and built the website in-house, from first layout to launch."
       : "Soconn is designing and building the website in-house; the link shows the work in progress.");
-  if (p.disciplines.includes("social"))
-    parts.push("We also create social media content for the brand. That work is being added to this case study.");
+  if (p.disciplines.includes("social") && p.disciplines.includes("websites"))
+    parts.push("We also create the brand’s social content: see it under Social & Campaigns.");
   return parts.join(" ");
 };
 
+/* one shot in a case strip: a website screen, a post, or a reel (video + poster) */
+type Shot = { src: string; w: number; h: number; video?: string };
+type View = { shots: Shot[]; cover: string | null; about: string; social: boolean };
+
 const ITEMS = PROJECTS.map((p) => {
-  const shots: GalleryShot[] = WORK_GALLERY[p.id] ?? [];
+  const shots: Shot[] = (WORK_GALLERY[p.id] ?? []).map(([src, w, h]) => ({ src, w, h }));
+  const social = SOCIAL[p.id];
+  const web: View = { shots, cover: shots[0]?.src ?? null, about: aboutOf(p), social: false };
+  const soc: View | null = social
+    ? { shots: social.items, cover: social.items.find((x) => !x.video)?.src ?? social.items[0].src, about: social.about, social: true }
+    : null;
   return {
     ...p,
     sub: [p.category, p.place].filter(Boolean).join(", "),
-    shots,
-    cover: shots[0]?.[0] ?? null,
-    about: aboutOf(p),
+    web,
+    soc,
     services: p.disciplines.map(label).join(", "),
   };
 });
 type Item = (typeof ITEMS)[number];
+/* under Social & Campaigns a case shows its posts and reels; elsewhere its website, or its social work if it has no site */
+const viewOf = (p: Item, f: Filter): View => ((f === "social" || !p.web.shots.length) && p.soc ? p.soc : p.web);
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -73,7 +83,10 @@ export default function WorkPage() {
   /* page chrome: this page owns its scroll; drop the homepage's loading lock */
   useEffect(() => {
     document.body.classList.remove("loading");
-    const id = new URLSearchParams(location.search).get("p");
+    const q = new URLSearchParams(location.search);
+    const f = q.get("f") as Filter | null;
+    if (f && FILTERS.some(([k]) => k === f)) setFilter(f);
+    const id = q.get("p");
     const i = ITEMS.findIndex((p) => p.id === id);
     if (i >= 0) { setCur(i); setOpen(i); }
   }, []);
@@ -234,7 +247,7 @@ export default function WorkPage() {
 
   // hero → strip: the full-screen image settles into the first slot of the strip
   const toDetail = useCallback(() => {
-    if (phase === "detail" || open === null || !ITEMS[open].shots.length) return;
+    if (phase === "detail" || open === null || !viewOf(ITEMS[open], filter).shots.length) return;
     const hero = heroRef.current!, strip = stripRef.current!;
     strip.scrollLeft = 0;
     setPhase("detail");
@@ -252,7 +265,7 @@ export default function WorkPage() {
       gsap.fromTo(root.current!.querySelectorAll(".wk-info > *"), { opacity: 0, y: 14 },
         { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.06, delay: 0.55 });
     });
-  }, [phase, open]);
+  }, [phase, open, filter]);
 
   const toHero = useCallback(() => {
     if (phase !== "detail") return;
@@ -312,6 +325,7 @@ export default function WorkPage() {
 
   const head: Item = ITEMS[open ?? cur];
   const shown = open !== null ? ITEMS[open] : null;
+  const sv = shown ? viewOf(shown, filter) : null;
   const pos = shown ? (items.findIndex((p) => p.id === shown.id) + 1 || ITEMS.indexOf(shown) + 1) : 0;
   const total = shown && items.some((p) => p.id === shown.id) ? items.length : ITEMS.length;
 
@@ -375,9 +389,9 @@ export default function WorkPage() {
           <button type="button" className="wk-vcs" onClick={() => openCase(cur)}>[View case study]</button>
           <div className="wk-frame" ref={frame} onClick={() => openCase(cur)}>
             {ITEMS.map((p, i) =>
-              p.cover ? (
+              viewOf(p, filter).cover ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={p.id} src={p.cover} alt="" className={i === cur ? "is-on" : ""} />
+                <img key={p.id} src={viewOf(p, filter).cover!} alt="" className={`${i === cur ? "is-on" : ""} ${viewOf(p, filter).social ? "is-post" : ""}`} />
               ) : (
                 <div key={p.id} className={`wk-private ${i === cur ? "is-on" : ""}`}>Private preview</div>
               ),
@@ -387,22 +401,27 @@ export default function WorkPage() {
       </main>
 
       {/* ---------- case view ---------- */}
-      {shown && (
+      {shown && sv && (
         <section className="wk-case" aria-label={`${shown.name} case study`}>
           <div className="wk-hero" ref={heroRef} onClick={toDetail}>
-            {shown.cover ? (
+            {sv.cover ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={shown.id} src={shown.cover} alt={`${shown.name} website`} />
+              <img key={shown.id + sv.social} src={sv.cover} alt={`${shown.name} ${sv.social ? "social post" : "website"}`} className={sv.social ? "is-post" : ""} />
             ) : (
               <div className="wk-private is-on">Private preview</div>
             )}
           </div>
 
-          <div className="wk-strip" ref={stripRef}>
-            {shown.shots.map(([src, w, h], k) => (
-              <figure key={src} className="wk-shot" style={{ aspectRatio: `${w} / ${h}` }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={k === 0 ? `${shown.name} website` : ""} loading={k > 1 ? "lazy" : undefined} />
+          <div className={`wk-strip ${sv.social ? "is-social" : ""}`} ref={stripRef}>
+            {sv.shots.map(({ src, w, h, video }, k) => (
+              <figure key={src} className={`wk-shot ${video ? "is-reel" : ""}`} style={{ aspectRatio: `${w} / ${h}` }}>
+                {video ? (
+                  <video src={video} poster={src} muted loop playsInline autoPlay preload="none" aria-label={`${shown.name} reel`} />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={src} alt={k === 0 ? `${shown.name} ${sv.social ? "social post" : "website"}` : ""} loading={k > 1 ? "lazy" : undefined} />
+                )}
+                {video && <figcaption>[Reel]</figcaption>}
               </figure>
             ))}
           </div>
@@ -410,7 +429,7 @@ export default function WorkPage() {
           <div className="wk-info">
             <div className="wk-about">
               <h2>[About]</h2>
-              <p>{shown.about}</p>
+              <p>{sv.about}</p>
             </div>
             <dl className="wk-meta">
               <div><dt>[Services]</dt><dd>{shown.services}</dd></div>
@@ -421,10 +440,10 @@ export default function WorkPage() {
 
           <div className="wk-bar">
             <button type="button" onClick={closeCase}>[Close]</button>
-            {phase === "hero" && shown.shots.length > 0 && (
+            {phase === "hero" && sv.shots.length > 0 && (
               <button type="button" onClick={toDetail}>[Details]</button>
             )}
-            {shown.device !== "private" && (
+            {shown.device !== "private" && shown.url && (
               <a href={shown.url} target="_blank" rel="noreferrer">[Visit site ↗]</a>
             )}
             <button type="button" onClick={nextCase}>[Next project]</button>

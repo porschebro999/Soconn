@@ -55,7 +55,7 @@ export type Project = {
   status: "Delivered" | "In development";
   url: string;
   urlLabel: string;
-  device: "desktop" | "mobile" | "private";
+  device: "desktop" | "mobile" | "private" | "social";
   main?: Shot;
   second?: Shot;
   phones?: string[];
@@ -64,17 +64,54 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
-    id: "niyant",
+    id: "hifab",
     disciplines: ["websites", "social"],
-    name: "Niyant Dave & Associates",
-    category: "Home interiors",
-    place: "Mumbai",
-    status: "Delivered",
-    url: "https://www.niyantdavedesigns.com",
-    urlLabel: "niyantdavedesigns.com",
+    name: "HIFAB",
+    category: "Façade engineering",
+    place: "Ahmedabad",
+    status: "In development",
+    url: "https://hifab.vercel.app/",
+    urlLabel: "hifab.vercel.app",
     device: "desktop",
-    main: { src: "/work/niyant_d_00.webp", w: 1600, h: 1000 },
-    second: { src: "/work/niyant_d_02-s.webp", w: 800, h: 500 },
+    main: { src: "/work/hifab2_hero-s.webp", w: 800, h: 500 },
+    second: { src: "/work/hifab2_tower.webp", w: 920, h: 6900, tall: true },
+  },
+  {
+    id: "aurica",
+    disciplines: ["websites"],
+    name: "Aurica Ceramica",
+    category: "European tile collections",
+    status: "Delivered",
+    url: "https://www.auricaceramica.com",
+    urlLabel: "auricaceramica.com",
+    device: "desktop",
+    main: { src: "/work/aurica_d_00.webp", w: 1600, h: 1000 },
+    second: { src: "/work/aurica_full.webp", w: 720, h: 4061, tall: true },
+  },
+  {
+    id: "pataka",
+    disciplines: ["websites"],
+    name: "Studio Yellow Pataka",
+    category: "Interior design studio",
+    place: "Mumbai",
+    status: "In development",
+    url: "https://studio-yellow-pataka.vercel.app/",
+    urlLabel: "studio-yellow-pataka.vercel.app",
+    device: "desktop",
+    main: { src: "/work/pataka.webp", w: 1600, h: 1000 },
+    second: { src: "/work/pataka_02.webp", w: 1600, h: 1000 },
+  },
+  {
+    id: "terra",
+    disciplines: ["websites"],
+    name: "Terra Nova Sourcing",
+    category: "Luxury materials sourcing",
+    status: "In development",
+    url: "https://terranova-sourcing.vercel.app/",
+    urlLabel: "terranova-sourcing.vercel.app",
+    device: "desktop",
+    main: { src: "/work/terra2_00.webp", w: 1600, h: 1000 },
+    second: { src: "/work/terra2_08.webp", w: 1600, h: 1000 },
   },
   {
     id: "moi",
@@ -90,6 +127,19 @@ export const PROJECTS: Project[] = [
     note: "Mobile-first build",
   },
   {
+    id: "niyant",
+    disciplines: ["websites", "social"],
+    name: "Niyant Dave & Associates",
+    category: "Home interiors",
+    place: "Mumbai",
+    status: "Delivered",
+    url: "https://www.niyantdavedesigns.com",
+    urlLabel: "niyantdavedesigns.com",
+    device: "desktop",
+    main: { src: "/work/niyant_d_00.webp", w: 1600, h: 1000 },
+    second: { src: "/work/niyant_d_02-s.webp", w: 800, h: 500 },
+  },
+  {
     id: "teddy",
     disciplines: ["websites", "social"],
     name: "Teddy Eyewear",
@@ -101,18 +151,6 @@ export const PROJECTS: Project[] = [
     main: { src: "/work/teddy.webp", w: 1600, h: 1000 },
   },
   {
-    id: "aurica",
-    disciplines: ["websites"],
-    name: "Aurica Ceramica",
-    category: "European tile collections",
-    status: "Delivered",
-    url: "https://www.auricaceramica.com",
-    urlLabel: "auricaceramica.com",
-    device: "desktop",
-    main: { src: "/work/aurica_d_00.webp", w: 1600, h: 1000 },
-    second: { src: "/work/aurica_full.webp", w: 720, h: 4061, tall: true },
-  },
-  {
     id: "smits",
     disciplines: ["websites"],
     name: "Smits Bathline",
@@ -122,19 +160,6 @@ export const PROJECTS: Project[] = [
     urlLabel: "smitsbathline.in",
     device: "desktop",
     main: { src: "/work/smits.webp", w: 1600, h: 1000 },
-  },
-  {
-    id: "hifab",
-    disciplines: ["websites", "social"],
-    name: "HIFAB",
-    category: "Façade engineering",
-    place: "Ahmedabad",
-    status: "In development",
-    url: "https://hifab.vercel.app/",
-    urlLabel: "hifab.vercel.app",
-    device: "desktop",
-    main: { src: "/work/hifab2_hero-s.webp", w: 800, h: 500 },
-    second: { src: "/work/hifab2_tower.webp", w: 920, h: 6900, tall: true },
   },
   {
     id: "prashant",
@@ -150,16 +175,14 @@ export const PROJECTS: Project[] = [
     second: { src: "/work/prashant_d_02.webp", w: 1600, h: 1000 },
   },
   {
-    id: "terra",
-    disciplines: ["websites"],
-    name: "Terra Nova Sourcing",
-    category: "Luxury materials sourcing",
-    status: "In development",
-    url: "https://terranova-sourcing.vercel.app/",
-    urlLabel: "terranova-sourcing.vercel.app",
-    device: "desktop",
-    main: { src: "/work/terra2_00.webp", w: 1600, h: 1000 },
-    second: { src: "/work/terra2_08.webp", w: 1600, h: 1000 },
+    id: "twf",
+    disciplines: ["social"],
+    name: "The Window Factory",
+    category: "Windows & skylights",
+    status: "Delivered",
+    url: "",
+    urlLabel: "",
+    device: "social",
   },
   {
     id: "forme",
@@ -363,7 +386,7 @@ export const PILLARS: Pillar[] = [
       "Marketing analytics and reporting",
     ],
     connects: "Campaigns send people somewhere: the website and search work make sure that visit turns into an enquiry.",
-    work: ["teddy", "moi", "hifab", "niyant"],
+    work: ["hifab", "moi", "teddy", "twf", "niyant"],
   },
   {
     n: "03",
@@ -394,7 +417,7 @@ export const PILLARS: Pillar[] = [
       "Conversion optimisation",
     ],
     connects: "The site is where brand, content and campaigns meet, and where automation picks up every lead it captures.",
-    work: ["niyant", "moi", "teddy", "aurica", "smits", "hifab", "prashant", "terra"],
+    work: ["hifab", "aurica", "pataka", "terra", "moi", "niyant", "teddy", "smits", "prashant"],
   },
   {
     n: "04",
@@ -498,16 +521,17 @@ export const WHY = [
 /* Client names. `onSite` are already public on this website. `drive` come from Soconn's portfolio folder
    (social and content work); they stay hidden until the team confirms each client may be named.
    No results or quotes are claimed for anyone. */
-export const DRIVE_WORK_APPROVED = false;
+export const DRIVE_WORK_APPROVED = true;
 export const CLIENTS = {
-  onSite: ["Teddy Eyewear", "Moi Desserts", "HIFAB", "Niyant Dave & Associates", "Aurica Ceramica", "Smits Bathline", "Prashant Glass", "Terra Nova Sourcing"],
+  onSite: ["HIFAB", "Aurica Ceramica", "Studio Yellow Pataka", "Terra Nova Sourcing", "Moi Desserts", "Teddy Eyewear", "Niyant Dave & Associates", "Smits Bathline", "Prashant Glass"],
   drive: ["The Window Factory", "Choti Choti Baatein", "Mayank Caterers", "Runbhumi", "School of Meaningful Experiences", "Sheetal Mouth Fresheners"],
 };
 export const clientList = () => (DRIVE_WORK_APPROVED ? [...CLIENTS.onSite, ...CLIENTS.drive] : CLIENTS.onSite);
 
 /* ---------- /services page ----------
    Statements are drawn from each service's copy above; small words sit inline at a tiny size,
-   as on the reference layout. Images are the licensed stock stills already used on the homepage. */
+   as on the reference layout. Brand, Marketing and Digital show Soconn's own client work; AI & Automation
+   has no published project yet, so it keeps a stock still until one exists. */
 export type Word = { t: string; s?: boolean };
 const w = (line: string): Word[] =>
   line.split(" ").map((t) => (t.startsWith("_") ? { t: t.slice(1), s: true } : { t }));
@@ -518,13 +542,12 @@ export const SERVICE_PAGE = {
   intro2: "four connected pillars on one strategy,",
   intro3: "planned together, made in-house and measured on what they do for your business.",
   portrait: "/hero/posters/42310.jpg",
-  // TODO: the stills are licensed stock moods; swap for Soconn's own work once the Drive assets are cleared
   areas: [
-    { key: "brand", name: "Brand", img: "/hero/posters/3255.jpg",
+    { key: "brand", name: "Brand", img: "/services/brand.jpg",
       line: w("IDENTITY _and CREATIVE DIRECTION BUILT AS ONE SYSTEM, SO EVERYTHING _looks LIKE YOU.") },
-    { key: "marketing", name: "Marketing", img: "/hero/posters/41289.jpg",
+    { key: "marketing", name: "Marketing", img: "/services/marketing.jpg",
       line: w("SOCIAL, CONTENT _and CAMPAIGNS RUN END TO END, _and MEASURED ON RESULTS.") },
-    { key: "digital", name: "Digital", img: "/hero/posters/42653.jpg",
+    { key: "digital", name: "Digital", img: "/services/digital.jpg",
       line: w("WEBSITES BUILT _in-house, WITH SEARCH FOUNDATIONS _so THE RIGHT PEOPLE FIND THEM.") },
     { key: "ai", name: "AI & Automation", img: "/hero/posters/5437.jpg",
       line: w("AGENTS _and AUTOMATION THAT ANSWER, FOLLOW UP _and REPORT. NO LEAD GOES COLD.") },
@@ -543,6 +566,37 @@ export const WORK_GALLERY: Record<string, GalleryShot[]> = {
   smits: [["/work/smits.webp", 1600, 1000], ["/work/smits_01.webp", 1600, 1000], ["/work/smits_02.webp", 1600, 1000], ["/work/smits_03.webp", 1600, 1000]],
   hifab: [["/work/hifab2_hero-s.webp", 800, 500], ["/work/hifab_01.webp", 1600, 1000], ["/work/hifab_02.webp", 1600, 1000], ["/work/hifab_03.webp", 1600, 1000], ["/work/hifab2_tower.webp", 920, 1227]],
   prashant: [["/work/prashant_d_00.webp", 1600, 1000], ["/work/prashant_d_02.webp", 1600, 1000], ["/work/prashant_d_03.webp", 1600, 1000], ["/work/prashant_04.webp", 1600, 1000]],
+  pataka: [["/work/pataka.webp", 1600, 1000], ["/work/pataka_02.webp", 1600, 1000]],
+  twf: [],
   terra: [["/work/terra2_00.webp", 1600, 1000], ["/work/terra2_02-s.webp", 800, 500], ["/work/terra2_08.webp", 1600, 1000], ["/work/terra2_16.webp", 1600, 1000]],
   forme: [],
+};
+
+/* ---------- social work (from the studio's Drive) ----------
+   Posts and reels Soconn made for clients, shown in the Work page's Social & Campaigns view,
+   on About and on the Marketing & Growth pages. A reel has a video and its poster frame. */
+export type SocialItem = { src: string; w: number; h: number; video?: string };
+const post = (c: string, n: number, w = 720, h = 900): SocialItem => ({ src: `/work/social/${c}/${String(n).padStart(2, "0")}.webp`, w, h });
+const reel = (c: string, n: number, w: number, h: number): SocialItem => ({ src: `/work/social/${c}/reel-${n}.webp`, w, h, video: `/work/social/${c}/reel-${n}.mp4` });
+export const SOCIAL: Record<string, { about: string; items: SocialItem[] }> = {
+  hifab: {
+    about: "Instagram for HIFAB: an editorial series on the façades the company has engineered, from Ahmedabad’s towers to GIFT City, each post explaining one design decision in HIFAB’s red-and-white architectural style.",
+    items: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => post("hifab", n)),
+  },
+  moi: {
+    about: "Social content for Moi: the Diwali ‘Jhilmil’ gifting edit, product posts for the bonbon range, styled food photography and short reels from the kitchen.",
+    items: [post("moi", 1, 720, 950), post("moi", 2, 720, 950), reel("moi", 2, 720, 405), post("moi", 3, 720, 950), post("moi", 4, 720, 950), post("moi", 5, 720, 950), reel("moi", 1, 720, 405), post("moi", 6, 720, 950), post("moi", 7, 720, 950)],
+  },
+  teddy: {
+    about: "Social for Teddy Eyewear, built around the Teddy mascot: eye-care habit posts written for parents, and product posts for the Teens range. The work is reported on monthly.",
+    items: [1, 2, 3, 4, 5, 6, 7].map((n) => post("teddy", n)),
+  },
+  twf: {
+    about: "Social content for The Window Factory: window types explained in clean illustrated posts, interiors that show the products at home, and reels of finished spaces.",
+    items: [post("twf", 1, 720, 901), post("twf", 2, 720, 901), reel("twf", 1, 720, 900), post("twf", 3), post("twf", 4), post("twf", 5), post("twf", 6), post("twf", 7), post("twf", 8)],
+  },
+  niyant: {
+    about: "Reels for Niyant Dave & Associates: room tours of finished homes, filmed and edited for Instagram.",
+    items: [reel("niyant", 1, 720, 1280), reel("niyant", 2, 720, 1280)],
+  },
 };

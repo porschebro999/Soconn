@@ -18,11 +18,11 @@ import { PROJECTS, DISCIPLINES } from "@/lib/content";
 // each crop already has its card's shape (1.6·w/h ≈ 0.86, the wide card ≈ 1.05), so no UI text shows
 type Crop = [number, number, number, number];
 const PICKS: [string, string, Crop][] = [
-  ["teddy", "/work/teddy.webp", [0.08, 0.15, 0.37, 0.69]],
-  ["moi", "/work/moi2_hero.webp", [0.55, 0.13, 0.43, 0.8]],
+  ["hifab", "/work/hifab_hero.webp", [0.17, 0.05, 0.25, 0.465]],
   ["aurica", "/work/aurica_d_00.webp", [0.58, 0.15, 0.41, 0.76]],
-  ["smits", "/work/smits.webp", [0.36, 0.19, 0.52, 0.79]],
-  ["prashant", "/work/prashant_d_00.webp", [0.2, 0.19, 0.18, 0.335]],
+  ["pataka", "/work/pataka.webp", [0.6, 0.15, 0.4, 0.744]],
+  ["terra", "/work/terra_cover.webp", [0.25, 0.05, 0.6, 0.914]],
+  ["moi", "/work/moi2_hero.webp", [0.55, 0.13, 0.43, 0.8]],
 ];
 const cropStyle = ([x, y, w, h]: Crop) => ({
   width: `${(100 / w).toFixed(3)}%`, height: `${(100 / h).toFixed(3)}%`,
@@ -203,7 +203,7 @@ export default function CaseStudies() {
 
   return (
     <section id="work" data-theme="dark" className="cs" ref={ref} aria-labelledby="cs-title">
-      <h2 id="cs-title" className="cs-title" data-lines><span className="cs-li">Selected work</span></h2>
+      <h2 id="cs-title" className="cs-title" data-lines><span className="cs-li">Selected case studies</span></h2>
       <div className="cs-grid">
         {CASES.map(card)}
       </div>
