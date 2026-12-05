@@ -285,5 +285,15 @@ body.menu-open .hd,body.menu-open .svp-head,body.menu-open .wk-head{visibility:h
   .cp .b-pri{height:clamp(44px,6vh,56px)}
   .cp-inline{min-height:100svh;display:flex;flex-direction:column;padding-top:calc(36px + var(--s-3));padding-bottom:var(--s-4)}
   .cp-inline .cp-grid{flex:1}
-  .ct-lede{margin:-4px 0 clamp(14px,2.4vh,28px)}
+  .ct .ct-lede{margin:clamp(4px,1vh,12px) 0 clamp(14px,2.4vh,28px)}
+}
+
+/* narrow phones (iPhone SE and similar): keep the inner-page header on one line, titles inside the screen */
+@media (max-width:400px){
+  .svp-head .svp-contact{display:none}
+}
+
+/* phones: the pillar title scales so its longest word ("AUTOMATION") always fits inside the screen */
+@media (max-width:600px){
+  .pl .pl-title{font-size:min(52px,calc((100vw - 32px) / 7))}
 }

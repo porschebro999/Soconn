@@ -20,7 +20,7 @@ type Crop = [number, number, number, number];
 const PICKS: [string, string, Crop][] = [
   ["hifab", "/work/hifab_hero.webp", [0.17, 0.05, 0.25, 0.465]],
   ["aurica", "/work/aurica_d_00.webp", [0.58, 0.15, 0.41, 0.76]],
-  ["pataka", "/work/pataka.webp", [0.6, 0.15, 0.4, 0.744]],
+  ["pataka", "/work/pataka_cover.webp", [0, 0.07, 1, 0.858]],
   ["terra", "/work/terra_cover.webp", [0.25, 0.05, 0.6, 0.914]],
   ["moi", "/work/moi2_hero.webp", [0.55, 0.13, 0.43, 0.8]],
 ];
