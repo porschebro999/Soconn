@@ -217,7 +217,7 @@ export const SERVICES: Service[] = [
       "Campaign creatives",
       "Content production",
     ],
-    color: "#7357FF",
+    color: "#0a0a0a",
     ink: "#f8f8f6",
   },
   {
@@ -235,8 +235,8 @@ export const SERVICES: Service[] = [
       "Responsive development",
       "Website redesigns",
     ],
-    color: "#FFB36B",
-    ink: "#17153A",
+    color: "#f8f8f6",
+    ink: "#0a0a0a",
   },
   {
     n: "04",
@@ -252,8 +252,8 @@ export const SERVICES: Service[] = [
       "Search visibility",
       "Content optimisation",
     ],
-    color: "#3FE0D0",
-    ink: "#17153A",
+    color: "#ff4f8b",
+    ink: "#0a0a0a",
   },
   {
     n: "05",
@@ -269,7 +269,7 @@ export const SERVICES: Service[] = [
       "Brand positioning",
       "Digital presence development",
     ],
-    color: "#17153A",
+    color: "#0a0a0a",
     ink: "#f8f8f6",
   },
 ];

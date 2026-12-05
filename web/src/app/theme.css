@@ -5,11 +5,11 @@
    The earlier purple "dusk to night" section styles were removed with those sections.
    ===================================================================== */
 :root{
-  --pink:var(--c-accent); --violet:#7357FF; --peri:#8EA2FF; --apricot:#FFB36B; --aqua:#3FE0D0;
+  /* brand palette: black, white and the pink accent. Legacy names below map onto it. */
+  --pink:var(--c-accent); --violet:var(--c-accent-ink); --peri:var(--c-accent-soft); --apricot:var(--c-accent-soft); --aqua:var(--c-accent-soft);
   --lav:var(--c-lavender); --peach:#FFF1E9; --cream:#FFF8F2;
   --ink:var(--c-night); --night:#0F0D2A; --night-2:#1C1650; --muted:#6B6890; --muted-2:#55527A;
-  --grad:linear-gradient(100deg,var(--c-accent) 0%,#A34CFF 45%,#7357FF 62%,#3FE0D0 100%);
-  --grad-warm:linear-gradient(100deg,var(--c-accent),#FF7D7D 45%,#FFB36B);
+  --grad:var(--c-accent); --grad-warm:var(--c-accent);
   /* legacy token names used across the sections */
   --gold:var(--pink); --gold-d:var(--violet); --gold-l:var(--c-accent-soft);
   --ivory:var(--lav); --bone:#EEEAFF; --sand:var(--peach); --espresso:var(--night); --taupe:var(--muted); --taupe-2:var(--muted-2);

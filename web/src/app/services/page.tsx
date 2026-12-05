@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import { Lusitana } from "next/font/google";
 import ServicesPage from "@/components/servicesPage/ServicesPage";
 import SmoothScroll from "@/components/SmoothScroll";
 import "./services.css";
-
-const lusitana = Lusitana({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-lusitana", display: "swap" });
 
 export const metadata: Metadata = {
   title: "What We Do | Soconn Media",
@@ -14,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className={lusitana.variable}>
+    <>
       <SmoothScroll />
       <ServicesPage />
-    </div>
+    </>
   );
 }

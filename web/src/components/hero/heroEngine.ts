@@ -17,9 +17,10 @@ type Reel = [string, string, string];
 
 const C: Record<string, string> = {
   SOCIAL: "var(--gold)",
-  BRAND: "#FFB36B",
-  WEB: "#8EA2FF",
-  SEO: "#3FE0D0",
+  // brand palette only: the pink accent, and paper for the second category
+  BRAND: "#f8f8f6",
+  WEB: "var(--gold)",
+  SEO: "#f8f8f6",
   STRATEGY: "var(--gold)",
 };
 
@@ -392,7 +393,7 @@ export function initHero(root: HTMLElement): () => void {
   /* ---------- confetti specks drifting through the sky ---------- */
   const cv = $<HTMLCanvasElement>(".confetti");
   const ctx = cv.getContext("2d")!;
-  const cols = ["#FF4F8B", "#f8f8f6", "#FFB36B", "#3FE0D0", "#8EA2FF"];
+  const cols = ["#FF4F8B", "#f8f8f6", "#ffc2d6", "#FF4F8B", "#f8f8f6"];
   type Bit = { x: number; y: number; s: number; vy: number; vx: number; r: number; vr: number; f: number; c: string; z: number };
   let W = 0, H = 0, dpr = 1, bits: Bit[] = [];
   const mk = (any: boolean): Bit => ({

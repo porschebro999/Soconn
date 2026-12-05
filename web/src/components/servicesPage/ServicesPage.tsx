@@ -15,6 +15,8 @@ import Footer from "@/components/Footer";
 import { createStage, type Stage } from "./dissolve";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import ContactPop from "@/components/ui/ContactPop";
+import SiteMenu from "@/components/SiteMenu";
+import NavLinks from "@/components/NavLinks";
 
 const AREAS = SERVICE_PAGE.areas.map((a) => ({ ...a, svc: SERVICES.find((s) => s.key === a.key)! }));
 const ROMAN = ["I", "II", "III", "IV", "V"];
@@ -161,12 +163,12 @@ export default function ServicesPage() {
           <span className="brand-logo" aria-hidden="true" />
         </Link>
         <nav aria-label="Main">
-          <Link href="/services" aria-current="page">What We Do</Link>
-          <Link href="/work">Our Work</Link>
+          <NavLinks />
         </nav>
         <div className="svp-r">
           <ThemeToggle />
           <ContactPop className="svp-contact" label={CTA_LABEL} />
+          <SiteMenu className="svp-menu" />
         </div>
       </header>
 

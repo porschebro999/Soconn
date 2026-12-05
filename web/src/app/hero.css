@@ -10,7 +10,7 @@
    ===================================================================== */
 :root{
   --bg:#F4F1FF; --ink:var(--c-night); --mute:#8A86AC; --line:#DCD6F5;
-  --gold:var(--c-accent); --gold-d:#7357FF;
+  --gold:var(--c-accent); --gold-d:var(--c-accent-ink);
   --social:var(--gold); --perf:var(--c-paper); --web:var(--gold); --talk:var(--c-night);
   --serif:var(--font-serif),"Instrument Serif",Georgia,"Times New Roman",serif;
   --sans:var(--font-geist),"Geist",ui-sans-serif,system-ui,sans-serif;

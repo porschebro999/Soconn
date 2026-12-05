@@ -225,3 +225,19 @@ body.contact-open{overflow:hidden}
 .svp-logo .brand-logo,.wk-nav .wk-logo .brand-logo{height:16px}
 .ft-mark .brand-logo{height:.9em}
 .ft-mark>.brand-logo,.svp .svp-footer .ft-mark>.brand-logo{color:inherit}
+
+/* =====================================================================
+   SHARED MENU (SiteMenu) — the same "Menu" control and full-screen menu on every page.
+   ===================================================================== */
+.site-menu-btn{background-color:transparent;border:0;padding:0;margin:0;cursor:pointer;color:inherit;
+  font:inherit;letter-spacing:inherit;text-transform:inherit;opacity:.96;white-space:nowrap}
+.site-menu-btn::before{content:"";display:inline-block;width:5px;height:5px;margin:0 6px 1px 0;background:var(--c-accent);vertical-align:middle}
+.site-menu-btn:hover{opacity:1}
+/* the menu's own top bar: page headers hide while it is open */
+.mn-bar{position:absolute;z-index:3;inset:0 0 auto 0;height:34px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--edge);font:400 12px/1 var(--ui-font);letter-spacing:-.2px;text-transform:uppercase;color:var(--c-paper)}
+.mn-logo .brand-logo{height:18px}
+.mn-close{background:none;border:0;padding:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+.mn-close::before{content:"";display:inline-block;width:5px;height:5px;margin:0 6px 1px 0;background:var(--c-accent);vertical-align:middle}
+body.menu-open .hd,body.menu-open .svp-head,body.menu-open .wk-head{visibility:hidden}
+@media (max-width:1023px){.mn-bar{height:44px;font-size:11px}}

@@ -9,6 +9,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import ContactPop from "@/components/ui/ContactPop";
+import SiteMenu from "@/components/SiteMenu";
+import NavLinks from "@/components/NavLinks";
 import { gsap } from "@/lib/gsap";
 import { PROJECTS, WORK_GALLERY, CTA_LABEL, type GalleryShot } from "@/lib/content";
 
@@ -313,10 +315,10 @@ export default function WorkPage() {
         </div>
         <nav className="wk-nav" aria-label="Main">
           <Link href="/" className="wk-logo" aria-label="Soconn Media, home"><span className="brand-logo" aria-hidden="true" /></Link>
-          <Link href="/services">What We Do</Link>
-          <Link href="/work" aria-current="page">Our Work</Link>
+          <NavLinks />
           <ContactPop label={CTA_LABEL} />
           <ThemeToggle />
+          <SiteMenu className="wk-menu" />
         </nav>
       </header>
 

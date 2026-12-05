@@ -2,7 +2,7 @@
 
 /* ============================ design system ============================ */
 /* ---------- colour system: every page draws from these ----------
-   brand: ink black, warm paper, Soconn pink; lavender + night-violet for the home sky and footer */
+   brand: ink black, warm paper and Soconn pink. The hero keeps its photographic sky and lavender loader. */
 :root{
   --c-ink:#0a0a0a; --c-ink-2:#111; --c-paper:#f8f8f6; --c-panel:#f1f1f1;
   --c-accent:#ff4f8b;          /* brand pink: fills, dots, large type, hovers */
@@ -15,7 +15,7 @@
   --c-overlay:rgba(10,10,10,.6); --c-focus:var(--c-accent-ink); /* focus ring needs 3:1 on paper; brand pink is 2.9:1 */
   --paper:#F4F1FF; --paper-2:#EEEAFF; --ink:var(--c-night); --ink-2:#0F0D2A; --char:#1F1C45;
   /* brand: black, white, cherry red */
-  --gold:var(--c-accent); --gold-d:#7357FF;
+  --gold:var(--c-accent); --gold-d:var(--c-accent-ink);
   --mute-d:#9490B4; --line-d:rgba(248,248,246,.12); --line-l:rgba(23,21,58,.12);
   /* layout tokens: one edge margin for every page, and an 8px spacing scale */
   --edge:16px;
@@ -85,15 +85,7 @@ body.menu-open{overflow:hidden}
   background:var(--gold);color:var(--c-paper);padding:12px 16px;border-radius:99px;scale:.4;opacity:0;transition:scale .35s var(--out),opacity .25s}
 .cursor-label.on{scale:1;opacity:1}
 
-/* ============================ 07 footer ============================ */
 
-/* ============================ responsive ============================ */
-@media (max-width:1100px){
-}
-@media (max-width:900px){
-}
-@media (max-width:520px){
-}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
