@@ -312,7 +312,7 @@ export default function WorkPage() {
           ))}
         </div>
         <nav className="wk-nav" aria-label="Main">
-          <Link href="/" className="wk-logo" aria-label="Soconn Media, home">SoConn Media</Link>
+          <Link href="/" className="wk-logo" aria-label="Soconn Media, home"><span className="brand-logo" aria-hidden="true" /></Link>
           <Link href="/work" aria-current="page">Work</Link>
           <Link href="/services">Services</Link>
           <Link href="/#work">Case Studies</Link>

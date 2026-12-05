@@ -158,7 +158,7 @@ export default function ServicesPage() {
     <div className="svp" ref={root}>
       <header className="svp-head">
         <Link href="/" className="svp-logo" aria-label="Soconn Media, home">
-          SoConn Media
+          <span className="brand-logo" aria-hidden="true" />
         </Link>
         <nav aria-label="Main">
           <Link href="/">Home</Link>

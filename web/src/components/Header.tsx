@@ -145,7 +145,7 @@ export default function Header() {
     <>
       <header className="hd" ref={head}>
         <a className="hd-logo" href="#top" aria-label="Soconn Media, back to top">
-          <span className="hd-word">SoConn Media</span>
+          <span className="brand-logo" aria-hidden="true" />
         </a>
         <nav className="hd-nav" aria-label="Main">
           {NAV.map((n) => n.href.startsWith("/")

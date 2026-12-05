@@ -13,7 +13,7 @@ export default function Footer({ base = "", className = "" }: { base?: string; c
         <div className="ft-top">
           <div className="ft-about">
             <p id="ft-title" className="ft-mark">
-              SoConn Media<span>.</span>
+              <span className="brand-logo" aria-hidden="true" /><span className="brand-sr">Soconn Media</span>
             </p>
             <p className="ft-desc">
               A creative and digital growth agency in Mumbai. Strategy, branding, social media, websites and search, built

@@ -84,7 +84,7 @@ html[data-mode="dark"] body:has(.wk){background:#000}
 /* headers: the same wordmark and uppercase nav on every page */
 .hd,.svp-head{text-transform:uppercase}
 .svp-head,.wk-nav{letter-spacing:-.2px}
-.hd-word,.svp-logo,.wk-nav .wk-logo{font:700 12px/1 var(--ui-font);letter-spacing:-.04em;text-transform:uppercase}
+.svp-logo,.wk-nav .wk-logo{font:700 12px/1 var(--ui-font);letter-spacing:-.04em;text-transform:uppercase}
 
 /* menu CTA sits on black: the primary pill flips to paper */
 .site-menu .mn-cta{background:var(--ui-paper);border-color:var(--ui-paper);color:var(--ui-ink)}
@@ -216,3 +216,12 @@ body.contact-open{overflow:hidden}
 .svp .footer.svp-footer{background:transparent}
 .svp .svp-footer .ft-sky{display:none}
 .svp .svp-footer .ft-mark span{color:var(--svp-acc)}
+
+/* brand logo: script wordmark (public/brand/soconn-logo.png) used as a mask, so it takes the text colour in light and dark */
+.brand-logo{display:inline-block;height:1em;aspect-ratio:504/75;background:currentColor;flex:none;vertical-align:middle;
+  -webkit-mask:url(/brand/soconn-logo.png) center/contain no-repeat;mask:url(/brand/soconn-logo.png) center/contain no-repeat}
+.brand-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hd-logo .brand-logo{height:18px}
+.svp-logo .brand-logo,.wk-nav .wk-logo .brand-logo{height:16px}
+.ft-mark .brand-logo{height:.9em}
+.ft-mark>.brand-logo,.svp .svp-footer .ft-mark>.brand-logo{color:inherit}
