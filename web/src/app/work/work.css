@@ -142,3 +142,8 @@ body:has(.wk){background:var(--c-paper);overflow:hidden}
 @media (max-width:760px){
   .wk-nav a:not(.wk-logo),.wk-nav .cpop{display:none}
 }
+/* discipline filters can run longer than a phone: they scroll sideways instead of wrapping into the list */
+@media (max-width:760px){
+  .wk-filters{overflow-x:auto;scrollbar-width:none;white-space:nowrap;margin-right:calc(var(--edge) * -1);padding-right:var(--edge)}
+  .wk-filters::-webkit-scrollbar{display:none}
+}

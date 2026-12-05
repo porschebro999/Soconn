@@ -12,10 +12,29 @@ import ContactPop from "@/components/ui/ContactPop";
 import SiteMenu from "@/components/SiteMenu";
 import NavLinks from "@/components/NavLinks";
 import { gsap } from "@/lib/gsap";
-import { PROJECTS, WORK_GALLERY, CTA_LABEL, type GalleryShot } from "@/lib/content";
+import { PROJECTS, WORK_GALLERY, CTA_LABEL, DISCIPLINES, type GalleryShot, type Discipline } from "@/lib/content";
 
-type Filter = "all" | "Delivered" | "In development";
-const FILTERS: [Filter, string][] = [["all", "All"], ["Delivered", "Delivered"], ["In development", "In development"]];
+/* filters by discipline; a discipline appears only once there is real work behind it */
+type Filter = "all" | Discipline;
+const SHORT: Record<Discipline, string> = { branding: "Branding", social: "Social & Campaigns", websites: "Websites", seo: "SEO & Search", ai: "AI & Automation" };
+const FILTERS: [Filter, string][] = [
+  ["all", "All"],
+  ...DISCIPLINES.filter((d) => PROJECTS.some((p) => p.disciplines.includes(d.key))).map((d) => [d.key, SHORT[d.key]] as [Filter, string]),
+];
+const label = (d: Discipline) => DISCIPLINES.find((x) => x.key === d)!.label;
+
+/* the case note says what Soconn did, from the project's disciplines; nothing beyond what is known */
+const aboutOf = (p: (typeof PROJECTS)[number]) => {
+  if (p.device === "private") return `${p.name} is still behind a sign-in, so there is nothing public to show yet. Ask us for a walkthrough.`;
+  const parts = [`${p.name}${p.place ? `, ${p.place}` : ""}: ${p.category.toLowerCase()}.`];
+  if (p.disciplines.includes("websites"))
+    parts.push(p.status === "Delivered"
+      ? "Soconn designed and built the website in-house, from first layout to launch."
+      : "Soconn is designing and building the website in-house; the link shows the work in progress.");
+  if (p.disciplines.includes("social"))
+    parts.push("We also create social media content for the brand. That work is being added to this case study.");
+  return parts.join(" ");
+};
 
 const ITEMS = PROJECTS.map((p) => {
   const shots: GalleryShot[] = WORK_GALLERY[p.id] ?? [];
@@ -24,10 +43,8 @@ const ITEMS = PROJECTS.map((p) => {
     sub: [p.category, p.place].filter(Boolean).join(", "),
     shots,
     cover: shots[0]?.[0] ?? null,
-    about:
-      p.device === "private"
-        ? `${p.name} is still behind a sign-in, so there is nothing public to show yet. Ask us for a walkthrough.`
-        : `Website design and development for ${p.name}${p.place ? `, ${p.place}` : ""}: ${p.category.toLowerCase()}. Designed and built in-house by Soconn, from first layout to launch.`,
+    about: aboutOf(p),
+    services: p.disciplines.map(label).join(", "),
   };
 });
 type Item = (typeof ITEMS)[number];
@@ -36,7 +53,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function WorkPage() {
   const [filter, setFilter] = useState<Filter>("all");
-  const items = useMemo(() => (filter === "all" ? ITEMS : ITEMS.filter((p) => p.status === filter)), [filter]);
+  const items = useMemo(() => (filter === "all" ? ITEMS : ITEMS.filter((p) => p.disciplines.includes(filter))), [filter]);
   const [cur, setCur] = useState(0); // index into ITEMS (stable across filters)
   const [open, setOpen] = useState<number | null>(null); // index into ITEMS
   const [phase, setPhase] = useState<"hero" | "detail">("hero");
@@ -396,7 +413,7 @@ export default function WorkPage() {
               <p>{shown.about}</p>
             </div>
             <dl className="wk-meta">
-              <div><dt>[Services]</dt><dd>Website design &amp; development</dd></div>
+              <div><dt>[Services]</dt><dd>{shown.services}</dd></div>
               <div><dt>[Status]</dt><dd>{shown.status}</dd></div>
               <div><dt>[Credits]</dt><dd>Soconn Media</dd></div>
             </dl>
