@@ -136,3 +136,11 @@ body:has(.svp){background:var(--c-paper)}
   .svp-lab-s{display:inline}
   .svp-static article{grid-template-columns:1fr}
 }
+
+/* strategy core inside the four pillar circles, and the note under the diagram */
+.svp-venn-k{padding:0 var(--edge);margin-bottom:var(--s-4);font:400 12px/1 var(--svp-sans);letter-spacing:-.2px;text-transform:uppercase;color:rgba(248,248,246,.6)}
+.svp-core-c{fill:var(--svp-acc);stroke:none}
+.svp-core text{font:400 13px var(--svp-sans);letter-spacing:.1em;fill:var(--c-paper)}
+.svp-venn-note{max-width:40em;margin:var(--s-6) auto 0;padding:0 var(--edge) var(--s-12);font:400 clamp(16px,1.3vw,19px)/1.45 var(--svp-serif);text-align:center;color:rgba(248,248,246,.85)}
+.svp-static .svp-explore{grid-column:2}
+@media (max-width:760px){.svp-core text{font-size:34px}.svp-static .svp-explore{grid-column:1}}

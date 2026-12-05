@@ -5,35 +5,12 @@
    Instrument Serif italics for the one accented word, Soconn pink as the only colour.
    Motion is limited to two things: masked lines rising in as they arrive, and the ecosystem thread
    drawing down the page with scroll. Both are off with reduced motion. */
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useRise, Li } from "@/lib/useRise";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { gsap, ScrollTrigger, prefersReduced } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { CONTACT, ECOSYSTEM, PILLARS, POSITIONING, PROCESS, STRATEGY, WHY, clientList } from "@/lib/content";
-
-/* masked lines: any [data-rise] group rises in, line by line, once */
-function useRise(ref: React.RefObject<HTMLElement | null>, extra?: (el: HTMLElement) => void) {
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.classList.add("is-js");
-    if (prefersReduced()) { el.classList.add("is-static"); return; }
-    const ctx = gsap.context(() => {
-      el.querySelectorAll<HTMLElement>("[data-rise]").forEach((g) => {
-        gsap.fromTo(g.querySelectorAll(".hm-li"), { yPercent: 108 }, {
-          yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.05,
-          scrollTrigger: { trigger: g, start: "top 90%", once: true },
-        });
-      });
-      extra?.(el);
-    }, el);
-    const refresh = () => ScrollTrigger.refresh();
-    window.addEventListener("hero:ready", refresh);
-    return () => { ctx.revert(); window.removeEventListener("hero:ready", refresh); };
-  }, [ref, extra]);
-}
-
-const Li = ({ children }: { children: React.ReactNode }) => <span className="hm-m"><span className="hm-li">{children}</span></span>;
 
 /* ---------- 02 intro · 03 pillars · 04 ecosystem ---------- */
 const drawThread = (el: HTMLElement) => {

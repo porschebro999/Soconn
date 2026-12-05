@@ -137,3 +137,8 @@ body:has(.wk){background:var(--c-paper);overflow:hidden}
   .wk-nav{grid-column:2;grid-row:1}
   .wk-nav{gap:var(--s-2)}
 }
+
+/* phones: the shared Menu carries the page links and contact, so the bar keeps logo, mode and Menu */
+@media (max-width:760px){
+  .wk-nav a:not(.wk-logo),.wk-nav .cpop{display:none}
+}

@@ -241,3 +241,8 @@ body.contact-open{overflow:hidden}
 .mn-close::before{content:"";display:inline-block;width:5px;height:5px;margin:0 6px 1px 0;background:var(--c-accent);vertical-align:middle}
 body.menu-open .hd,body.menu-open .svp-head,body.menu-open .wk-head{visibility:hidden}
 @media (max-width:1023px){.mn-bar{height:44px;font-size:11px}}
+
+/* masked line rise (lib/useRise): shared by the homepage and the pillar pages */
+.hm-m{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em;margin-bottom:-.06em}
+.hm-li{display:inline-block}
+.is-js:not(.is-static) .hm-li{will-change:transform}

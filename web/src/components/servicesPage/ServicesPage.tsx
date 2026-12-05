@@ -10,7 +10,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { PROJECTS, SERVICES, SERVICE_PAGE, CTA_LABEL } from "@/lib/content";
+import { PROJECTS, PILLARS, SERVICE_PAGE, CTA_LABEL, STRATEGY } from "@/lib/content";
 import Footer from "@/components/Footer";
 import { createStage, type Stage } from "./dissolve";
 import ThemeToggle from "@/components/ui/ThemeToggle";
@@ -18,12 +18,13 @@ import ContactPop from "@/components/ui/ContactPop";
 import SiteMenu from "@/components/SiteMenu";
 import NavLinks from "@/components/NavLinks";
 
-const AREAS = SERVICE_PAGE.areas.map((a) => ({ ...a, svc: SERVICES.find((s) => s.key === a.key)! }));
-const ROMAN = ["I", "II", "III", "IV", "V"];
-// overlapping circles: [cx, cy, r] in a 1400 × 760 box, labels sit on each circle's top
+const AREAS = SERVICE_PAGE.areas.map((a) => ({ ...a, svc: PILLARS.find((p) => p.key === a.key)! }));
+const ROMAN = ["I", "II", "III", "IV"];
+// four overlapping pillar circles around a strategy core: [cx, cy, r] in a 1400 × 760 box, labels on each circle's top
 const CIRCLES: [number, number, number][] = [
-  [205, 525, 190], [430, 445, 270], [700, 410, 330], [970, 445, 270], [1195, 525, 190],
+  [330, 500, 250], [570, 420, 310], [830, 420, 310], [1070, 500, 250],
 ];
+const CORE: [number, number, number] = [700, 470, 74];
 
 export default function ServicesPage() {
   const root = useRef<HTMLDivElement>(null);
@@ -129,7 +130,7 @@ export default function ServicesPage() {
 
       // black panel: circles settle in, labels follow
       const venn = el.querySelector(".svp-venn")!;
-      gsap.fromTo(venn.querySelectorAll(".svp-c"), { scale: 0.82, opacity: 0, transformOrigin: "50% 50%" },
+      gsap.fromTo(venn.querySelectorAll(".svp-c, .svp-core"), { scale: 0.82, opacity: 0, transformOrigin: "50% 50%" },
         { scale: 1, opacity: 1, duration: 1.6, ease: "power3.out", stagger: 0.08, scrollTrigger: { trigger: venn, start: "top 75%" } });
       gsap.fromTo(venn.querySelectorAll(".svp-lab"), { opacity: 0, y: 8 },
         { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", stagger: 0.08, delay: 0.5, scrollTrigger: { trigger: venn, start: "top 75%" } });
@@ -173,7 +174,7 @@ export default function ServicesPage() {
       </header>
 
       <main>
-        <h1 className="sr-only">Soconn Media services: social, branding, websites, SEO and strategy</h1>
+        <h1 className="sr-only">What Soconn Media does: brand and creative, marketing and growth, digital and search, AI and automation</h1>
 
         <section className="svp-stage" aria-label="Our services">
           <div className="svp-media" aria-hidden="true">
@@ -190,8 +191,8 @@ export default function ServicesPage() {
               <div className={`svp-name ${i === 0 ? "is-on" : ""}`} key={a.key}>
                 <span className="svp-name-t">{a.name}<sup>{i + 1}</sup></span>
                 <div className="svp-sub">
-                  <ul>{a.svc.deliver.map((d) => <li key={d}>{d}</li>)}</ul>
-                  <Link href="/#contact" className="svp-explore" data-contact>Start a project</Link>
+                  <ul>{a.svc.deliver.slice(0, 6).map((d) => <li key={d}>{d}</li>)}</ul>
+                  <Link href={`/services/${a.svc.slug}`} className="svp-explore">Explore {a.svc.title}</Link>
                 </div>
               </div>
             ))}
@@ -231,15 +232,17 @@ export default function ServicesPage() {
             <article key={a.key}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={a.img} alt="" loading="lazy" />
-              <h2>{a.name}<sup>{i + 1}</sup></h2>
+              <h2>{a.svc.title}<sup>{i + 1}</sup></h2>
               <ul>{a.svc.deliver.map((d) => <li key={d}>{d}</li>)}</ul>
               <p>{a.line.map((wd) => wd.t).join(" ")}</p>
+              <Link href={`/services/${a.svc.slug}`} className="svp-explore">Explore {a.svc.title}</Link>
             </article>
           ))}
         </section>
 
         <section className="svp-venn" aria-label="How the services connect">
-          <svg viewBox="0 0 1400 760" role="img" aria-label="Five overlapping circles, one per service">
+          <p className="svp-venn-k">[How it connects]</p>
+          <svg viewBox="0 0 1400 760" role="img" aria-label="Four overlapping circles, one per pillar, around a core of strategy">
             {CIRCLES.map(([cx, cy, r], i) => (
               <g key={i}>
                 <circle className="svp-c" cx={cx} cy={cy} r={r} />
@@ -254,7 +257,12 @@ export default function ServicesPage() {
                 </g>
               </g>
             ))}
+            <g className="svp-core">
+              <circle className="svp-core-c" cx={CORE[0]} cy={CORE[1]} r={CORE[2]} />
+              <text x={CORE[0]} y={CORE[1] + 5} textAnchor="middle">{STRATEGY.title.toUpperCase()}</text>
+            </g>
           </svg>
+          <p className="svp-venn-note">{STRATEGY.copy}</p>
           <Footer base="/" className="svp-footer" />
         </section>
       </main>

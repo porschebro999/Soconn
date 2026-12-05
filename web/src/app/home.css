@@ -16,10 +16,6 @@
 .hm-title{grid-column:2 / span 2;font:700 clamp(32px,3.6vw,56px)/1 var(--hm-sans);letter-spacing:-.025em;text-transform:uppercase}
 .hm-title em{color:var(--c-accent)}
 
-/* masked line rise */
-.hm-m{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em;margin-bottom:-.06em}
-.hm-li{display:inline-block}
-.is-js:not(.is-static) .hm-li{will-change:transform}
 
 /* ---------- 02 intro ---------- */
 .hm-intro{padding-top:var(--s-16)}

@@ -513,22 +513,21 @@ const w = (line: string): Word[] =>
 
 export const SERVICE_PAGE = {
   intro:
-    "We bring strategy, creative thinking and technology together to create digital experiences that move businesses forward. Not isolated services:",
-  intro2: "one studio for social, brand, websites, search and strategy,",
-  intro3: "planned together, built in-house and measured on what they do for your business.",
+    "We bring strategy, creativity, marketing and technology together to help businesses build stronger brands, reach the right audiences and operate smarter. Not isolated services:",
+  intro2: "four connected pillars on one strategy,",
+  intro3: "planned together, made in-house and measured on what they do for your business.",
   portrait: "/hero/posters/42310.jpg",
+  // TODO: the stills are licensed stock moods; swap for Soconn's own work once the Drive assets are cleared
   areas: [
-    { key: "social", name: "Social", img: "/hero/posters/41289.jpg",
-      line: w("WE RUN YOUR SOCIAL _end TO END: WHAT TO SAY, _when TO SAY IT AND _how IT SHOULD LOOK.") },
-    { key: "brand", name: "Branding", img: "/hero/posters/3255.jpg",
-      line: w("IDENTITY, ART DIRECTION _and CAMPAIGNS BUILT AS ONE SYSTEM, SO EVERY PIECE _looks UNMISTAKABLY LIKE YOU.") },
-    { key: "web", name: "Websites", img: "/hero/posters/42653.jpg",
-      line: w("DESIGNED AND ENGINEERED _in-house: SITES THAT LOAD FAST, WORK ON _every SCREEN AND ARE A PLEASURE _to USE.") },
-    { key: "seo", name: "SEO", img: "/hero/posters/5437.jpg",
-      line: w("THE RIGHT PEOPLE _find YOU: CLEAN FOUNDATIONS, OPTIMISED PAGES _and CONTENT SEARCH ENGINES UNDERSTAND.") },
-    { key: "growth", name: "Strategy", img: "/hero/posters/9072.jpg",
-      line: w("THE PLAN BEHIND _the WORK: POSITIONING, CAMPAIGNS AND A CLEAR ROADMAP, STEP _by STEP.") },
-  ],
+    { key: "brand", name: "Brand", img: "/hero/posters/3255.jpg",
+      line: w("IDENTITY _and CREATIVE DIRECTION BUILT AS ONE SYSTEM, SO EVERYTHING _looks LIKE YOU.") },
+    { key: "marketing", name: "Marketing", img: "/hero/posters/41289.jpg",
+      line: w("SOCIAL, CONTENT _and CAMPAIGNS RUN END TO END, _and MEASURED ON RESULTS.") },
+    { key: "digital", name: "Digital", img: "/hero/posters/42653.jpg",
+      line: w("WEBSITES BUILT _in-house, WITH SEARCH FOUNDATIONS _so THE RIGHT PEOPLE FIND THEM.") },
+    { key: "ai", name: "AI & Automation", img: "/hero/posters/5437.jpg",
+      line: w("AGENTS _and AUTOMATION THAT ANSWER, FOLLOW UP _and REPORT. NO LEAD GOES COLD.") },
+  ] as { key: Pillar["key"]; name: string; img: string; line: Word[] }[],
 };
 
 /* ---------- /work page ----------
