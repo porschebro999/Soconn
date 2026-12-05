@@ -15,15 +15,39 @@ export const CONTACT = {
 
 export const FOUNDERS = ["Svayam Shah", "Mahek Gupta", "Jinay Modi"];
 
+/* ---------- positioning ---------- */
+export const POSITIONING = {
+  line: "Brand. Marketing. Digital. Intelligence.",
+  promise: "We build brands. Create demand. Engineer growth.",
+  support:
+    "Strategy, creativity, marketing and technology working together to move businesses forward.",
+  long:
+    "We bring strategy, creativity, marketing and technology together to help businesses build stronger brands, reach the right audiences and operate smarter.",
+  short:
+    "A creative and digital growth studio in Mumbai. Brand, marketing, digital and intelligent systems, planned together and built under one roof.",
+};
+
+/* Primary navigation. The logo is Home; "Let's Talk" opens the contact panel. */
 export const NAV = [
-  { label: "Work", href: "/work" },
-  { label: "Services", href: "/services" },
-  { label: "Case Studies", href: "#work" },
+  { label: "What We Do", href: "/services" },
+  { label: "Our Work", href: "/work" },
 ];
+export const CTA_LABEL = "Let\u2019s Talk";
 
 export type Shot = { src: string; w: number; h: number; tall?: boolean };
+export type Discipline = "branding" | "social" | "websites" | "seo" | "ai";
+export const DISCIPLINES: { key: Discipline; label: string }[] = [
+  { key: "branding", label: "Branding" },
+  { key: "social", label: "Social Media & Campaigns" },
+  { key: "websites", label: "Websites & Digital Experiences" },
+  { key: "seo", label: "SEO & Search" },
+  { key: "ai", label: "AI & Automation" },
+];
+
 export type Project = {
   id: string;
+  /* what Soconn did for this client; only disciplines with real work behind them */
+  disciplines: Discipline[];
   name: string;
   category: string;
   place?: string;
@@ -40,6 +64,7 @@ export type Project = {
 export const PROJECTS: Project[] = [
   {
     id: "niyant",
+    disciplines: ["websites", "social"],
     name: "Niyant Dave & Associates",
     category: "Home interiors",
     place: "Mumbai",
@@ -52,6 +77,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "moi",
+    disciplines: ["websites", "social"],
     name: "Moi Desserts",
     category: "Dessert studio & café",
     place: "Ahmedabad",
@@ -64,6 +90,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "teddy",
+    disciplines: ["websites", "social"],
     name: "Teddy Eyewear",
     category: "Kids’ eyewear",
     status: "Delivered",
@@ -74,6 +101,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "aurica",
+    disciplines: ["websites"],
     name: "Aurica Ceramica",
     category: "European tile collections",
     status: "Delivered",
@@ -85,6 +113,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "smits",
+    disciplines: ["websites"],
     name: "Smits Bathline",
     category: "Bathware",
     status: "Delivered",
@@ -95,6 +124,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "hifab",
+    disciplines: ["websites", "social"],
     name: "HIFAB",
     category: "Façade engineering",
     place: "Ahmedabad",
@@ -107,6 +137,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "prashant",
+    disciplines: ["websites"],
     name: "Prashant Glass",
     category: "Architectural & decorative glass",
     place: "Mumbai",
@@ -119,6 +150,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "terra",
+    disciplines: ["websites"],
     name: "Terra Nova Sourcing",
     category: "Luxury materials sourcing",
     status: "In development",
@@ -130,6 +162,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "forme",
+    disciplines: ["websites"],
     name: "Forme 3D",
     category: "Private preview",
     status: "In development",
@@ -241,66 +274,235 @@ export const SERVICES: Service[] = [
   },
 ];
 
+/* ---------- the four pillars, on a foundation of strategy ----------
+   Services are the ones Soconn has listed as its own. `work` points only at projects with real
+   evidence in this file; a pillar without case studies says so instead of borrowing someone else's. */
+export const STRATEGY = {
+  title: "Strategy",
+  line: "Every engagement starts with the business, not the deliverable.",
+  copy:
+    "Before anything is designed, posted or built, we work out who you are for, what is holding growth back and which levers matter. Strategy is what connects the four pillars, so the brand, the marketing, the website and the systems behind them pull in the same direction.",
+  deliver: ["Business and audience research", "Brand positioning", "Digital and marketing strategy", "Campaign planning", "Roadmaps and priorities"],
+};
+
+export type Pillar = {
+  n: string;
+  key: "brand" | "marketing" | "digital" | "ai";
+  slug: string;
+  title: string;
+  short: string;
+  headline: string;
+  copy: string;
+  problem: string;
+  approach: string[];
+  receive: string[];
+  deliver: string[];
+  connects: string;
+  work: string[];
+};
+
+export const PILLARS: Pillar[] = [
+  {
+    n: "01",
+    key: "brand",
+    slug: "brand-creative",
+    title: "Brand & Creative",
+    short: "Brand",
+    headline: "A brand people recognise before they read the name.",
+    copy:
+      "Positioning, identity and creative direction built as one system, so every post, page, pack and pitch looks and sounds unmistakably like you.",
+    problem:
+      "Most growing businesses look slightly different everywhere they appear: a logo from one year, a website from another, social posts made in a hurry. Inconsistency quietly costs trust.",
+    approach: [
+      "Start from positioning: what you stand for and who you are for",
+      "Build the identity as a system, not a single logo",
+      "Direct every creative output against that system",
+    ],
+    receive: ["Brand strategy and positioning", "Identity and logo system", "Brand guidelines", "Campaign and content creative"],
+    deliver: [
+      "Brand strategy and positioning",
+      "Brand identity",
+      "Logo systems and guidelines",
+      "Creative direction",
+      "Visual communication and graphic design",
+      "Campaign creatives",
+      "Brand storytelling",
+      "Content production",
+    ],
+    connects: "The brand system becomes the rulebook for every social post, campaign, website and interface that follows.",
+    work: [],
+  },
+  {
+    n: "02",
+    key: "marketing",
+    slug: "marketing-growth",
+    title: "Marketing & Growth",
+    short: "Marketing",
+    headline: "Content and campaigns that build an audience, then move it.",
+    copy:
+      "Social media run end to end, from strategy and calendars to reels, community and paid campaigns, measured on what it does for the business.",
+    problem:
+      "Posting regularly is not the same as marketing. Without a plan, a voice and a way to measure, social and ads turn into a cost rather than a channel.",
+    approach: [
+      "Set goals, audiences and content pillars before the first post",
+      "Plan monthly calendars and produce the content in-house",
+      "Run paid campaigns alongside organic, and report on both",
+    ],
+    receive: ["Content strategy and calendars", "Posts, carousels and reels", "Community management", "Campaign management and reporting"],
+    deliver: [
+      "Social media strategy",
+      "Instagram and Facebook management",
+      "Content calendars",
+      "Reels and short-form video",
+      "Content creation and copywriting",
+      "Community management",
+      "Influencer marketing",
+      "Meta Ads and Google Ads",
+      "Performance marketing and campaign management",
+      "Marketing analytics and reporting",
+    ],
+    connects: "Campaigns send people somewhere: the website and search work make sure that visit turns into an enquiry.",
+    work: ["teddy", "moi", "hifab", "niyant"],
+  },
+  {
+    n: "03",
+    key: "digital",
+    slug: "digital-search",
+    title: "Digital & Search",
+    short: "Digital",
+    headline: "Websites that are found, understood and acted on.",
+    copy:
+      "Websites, online stores and landing pages designed and engineered in-house, with the technical and on-page SEO that helps the right people find them.",
+    problem:
+      "A website is often the first serious conversation a customer has with a business. Slow, generic or invisible in search, it loses that conversation before it starts.",
+    approach: [
+      "Plan the structure around what visitors need to decide",
+      "Design and develop in-house, mobile first",
+      "Build search foundations in from the start, then optimise",
+    ],
+    receive: ["Website or store, designed and built", "UI/UX design", "Technical and on-page SEO", "Conversion improvements"],
+    deliver: [
+      "Website design and development",
+      "E-commerce development",
+      "Landing pages",
+      "UI/UX design",
+      "Website redesigns",
+      "Technical SEO",
+      "On-page and content SEO",
+      "Local SEO",
+      "Conversion optimisation",
+    ],
+    connects: "The site is where brand, content and campaigns meet, and where automation picks up every lead it captures.",
+    work: ["niyant", "moi", "teddy", "aurica", "smits", "hifab", "prashant", "terra"],
+  },
+  {
+    n: "04",
+    key: "ai",
+    slug: "ai-automation",
+    title: "AI & Automation",
+    short: "AI",
+    headline: "Systems that answer, follow up and report while you work.",
+    copy:
+      "Custom AI agents, WhatsApp and CRM automation and workflow tools that take repetitive work off your team and make sure no lead goes cold.",
+    problem:
+      "Enquiries arrive on WhatsApp, Instagram, email and forms. Answering, logging and following up by hand is slow, and leads slip through the gaps.",
+    approach: [
+      "Map how enquiries and work actually flow through the business",
+      "Automate the repetitive steps and connect the tools you already use",
+      "Add AI where it saves real time, and keep people in the loop",
+    ],
+    receive: ["Mapped workflows", "Working automations and integrations", "AI assistants trained on your business", "Dashboards to see it all"],
+    deliver: [
+      "Custom AI agents",
+      "AI-powered customer support",
+      "Lead management automation",
+      "WhatsApp automation",
+      "CRM integrations",
+      "Automated follow-ups",
+      "Workflow and business process automation",
+      "Marketing automation",
+      "Analytics dashboards",
+      "Custom software integrations",
+    ],
+    connects: "Automation closes the loop: leads from campaigns and the website are captured, answered and tracked without manual work.",
+    work: [],
+  },
+];
+
+export const ECOSYSTEM = [
+  { k: "Understand", t: "Business understanding", d: "Goals, audience, market and constraints.", pillar: "strategy" },
+  { k: "Position", t: "Brand strategy", d: "What you stand for and how you show up.", pillar: "brand" },
+  { k: "Express", t: "Creative and content", d: "Identity, campaigns and content that carry it.", pillar: "brand" },
+  { k: "Reach", t: "Marketing and distribution", d: "Social, paid and community put it in front of people.", pillar: "marketing" },
+  { k: "Convert", t: "Digital discovery and conversion", d: "Search and the website turn attention into enquiries.", pillar: "digital" },
+  { k: "Scale", t: "Automation and optimisation", d: "Systems answer, follow up and measure, so it compounds.", pillar: "ai" },
+];
+
 export const PROCESS = [
   {
     n: "01",
     title: "Discover",
-    copy: "Understanding the business, audience, objectives and challenges.",
-    out: ["Business & audience deep-dive", "Competitor scan", "Goals we agree on"],
+    copy: "We learn the business first: audience, market, numbers and what has been tried before.",
+    out: ["Business and audience deep-dive", "Competitor and channel scan", "Goals we agree on"],
   },
   {
     n: "02",
     title: "Strategise",
-    copy: "Defining the creative direction, digital strategy and execution plan.",
-    out: ["Creative direction", "Channel & content plan", "Scope and timeline"],
+    copy: "We decide what to do and, just as important, what not to do, then plan it.",
+    out: ["Positioning and creative direction", "Channel and content plan", "Scope and timeline"],
   },
   {
     n: "03",
     title: "Create",
-    copy: "Designing, developing and producing the required experience.",
-    out: ["Design & build", "Content production", "Reviews at every milestone"],
+    copy: "Identity, content, websites and systems are designed and built in-house.",
+    out: ["Design and build", "Content production", "Reviews at every milestone"],
   },
   {
     n: "04",
-    title: "Launch",
-    copy: "Deploying, publishing and bringing the work to life.",
-    out: ["Go-live & QA", "Publishing", "Handover"],
+    title: "Activate",
+    copy: "The work goes live: launched, published, promoted and connected.",
+    out: ["Launch and QA", "Publishing and campaigns", "Integrations switched on"],
   },
   {
     n: "05",
-    title: "Evolve",
-    copy: "Optimising, refining and improving performance.",
-    out: ["Performance reviews", "Iteration", "Ongoing support"],
+    title: "Optimise",
+    copy: "We measure what it does, report it plainly and improve it month by month.",
+    out: ["Monthly reporting", "Testing and iteration", "Ongoing support"],
   },
 ];
 
 export const WHY = [
   {
-    t: "Creative thinking, backed by strategy.",
-    d: "Every idea starts from your business goals, so the work looks good and has a reason to exist.",
-    img: "/work/terra2_08.webp",
+    t: "One team across brand, marketing, digital and systems.",
+    d: "The people who shape your brand also plan the content, build the site and set up the automation. Nothing gets lost between agencies.",
   },
   {
-    t: "Design and development under one roof.",
-    d: "The people who design your site are the people who build it. Nothing gets lost in a handover.",
-    img: "/work/prashant_d_00.webp",
+    t: "Strategy before output.",
+    d: "Every post, page and workflow starts from a business goal, so the work has a reason to exist.",
   },
   {
-    t: "Marketing and technology, working together.",
-    d: "Your social, your website and your search presence are planned as one connected system.",
-    img: "/work/aurica_d_00.webp",
+    t: "Made in-house.",
+    d: "Design, content, development and automation are done by us, not outsourced and stitched back together.",
   },
   {
-    t: "Solutions shaped to your business.",
-    d: "No templates or packages. A dessert studio and a façade engineer get very different websites.",
-    img: "/work/moi2_hero.webp",
+    t: "Shaped to the business.",
+    d: "No packages. A dessert studio and a façade engineer get very different brands, feeds and websites.",
   },
   {
-    t: "Focused on execution, not just ideas.",
-    d: "Decks are easy. We measure ourselves by what actually goes live.",
-    img: "/work/niyant_d_00.webp",
+    t: "Measured on what goes live.",
+    d: "We report on the work in market and keep improving it, rather than handing over a deck.",
   },
 ];
+
+/* Client names. `onSite` are already public on this website. `drive` come from Soconn's portfolio folder
+   (social and content work); they stay hidden until the team confirms each client may be named.
+   No results or quotes are claimed for anyone. */
+export const DRIVE_WORK_APPROVED = false;
+export const CLIENTS = {
+  onSite: ["Teddy Eyewear", "Moi Desserts", "HIFAB", "Niyant Dave & Associates", "Aurica Ceramica", "Smits Bathline", "Prashant Glass", "Terra Nova Sourcing"],
+  drive: ["The Window Factory", "Choti Choti Baatein", "Mayank Caterers", "Runbhumi", "School of Meaningful Experiences", "Sheetal Mouth Fresheners"],
+};
+export const clientList = () => (DRIVE_WORK_APPROVED ? [...CLIENTS.onSite, ...CLIENTS.drive] : CLIENTS.onSite);
 
 /* ---------- /services page ----------
    Statements are drawn from each service's copy above; small words sit inline at a tiny size,

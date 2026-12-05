@@ -10,7 +10,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { PROJECTS, SERVICES, SERVICE_PAGE } from "@/lib/content";
+import { PROJECTS, SERVICES, SERVICE_PAGE, CTA_LABEL } from "@/lib/content";
 import Footer from "@/components/Footer";
 import { createStage, type Stage } from "./dissolve";
 import ThemeToggle from "@/components/ui/ThemeToggle";
@@ -161,14 +161,12 @@ export default function ServicesPage() {
           <span className="brand-logo" aria-hidden="true" />
         </Link>
         <nav aria-label="Main">
-          <Link href="/">Home</Link>
-          <Link href="/work">Work</Link>
-          <Link href="/services" aria-current="page">Services</Link>
-          <Link href="/#work">Case Studies</Link>
+          <Link href="/services" aria-current="page">What We Do</Link>
+          <Link href="/work">Our Work</Link>
         </nav>
         <div className="svp-r">
           <ThemeToggle />
-          <ContactPop className="svp-contact" />
+          <ContactPop className="svp-contact" label={CTA_LABEL} />
         </div>
       </header>
 

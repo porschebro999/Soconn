@@ -20,10 +20,10 @@ const serif = Instrument_Serif({
 export const metadata: Metadata = {
   title: "Soconn Media | Creative & digital growth agency, Mumbai",
   description:
-    "Soconn Media is a Mumbai creative and digital growth agency. We build brands, design and develop websites, run social media and improve search visibility.",
+    "Soconn Media is a creative and digital growth studio in Mumbai: brand and creative, marketing and growth, websites and search, and AI and automation, planned together and built in-house.",
   openGraph: {
     title: "Soconn Media",
-    description: "We make brands impossible to ignore. Strategy, creative and technology from Mumbai.",
+    description: "We build brands. Create demand. Engineer growth. Brand, marketing, digital and intelligent systems from Mumbai.",
     type: "website",
   },
 };

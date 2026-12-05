@@ -10,7 +10,7 @@ import Link from "next/link";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import ContactPop from "@/components/ui/ContactPop";
 import { gsap } from "@/lib/gsap";
-import { PROJECTS, WORK_GALLERY, type GalleryShot } from "@/lib/content";
+import { PROJECTS, WORK_GALLERY, CTA_LABEL, type GalleryShot } from "@/lib/content";
 
 type Filter = "all" | "Delivered" | "In development";
 const FILTERS: [Filter, string][] = [["all", "All"], ["Delivered", "Delivered"], ["In development", "In development"]];
@@ -313,16 +313,15 @@ export default function WorkPage() {
         </div>
         <nav className="wk-nav" aria-label="Main">
           <Link href="/" className="wk-logo" aria-label="Soconn Media, home"><span className="brand-logo" aria-hidden="true" /></Link>
-          <Link href="/work" aria-current="page">Work</Link>
-          <Link href="/services">Services</Link>
-          <Link href="/#work">Case Studies</Link>
-          <ContactPop label="Contact" />
+          <Link href="/services">What We Do</Link>
+          <Link href="/work" aria-current="page">Our Work</Link>
+          <ContactPop label={CTA_LABEL} />
           <ThemeToggle />
         </nav>
       </header>
 
       <main>
-        <h1 className="sr-only">Soconn Media work: selected websites</h1>
+        <h1 className="sr-only">Soconn Media: selected work</h1>
 
         <div
           className="wk-list"

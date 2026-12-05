@@ -1,4 +1,5 @@
-import { CONTACT, NAV, PROJECTS, SERVICES } from "@/lib/content";
+import Link from "next/link";
+import { CONTACT, NAV, PROJECTS, PILLARS, POSITIONING, CTA_LABEL } from "@/lib/content";
 
 /** base: "" on the homepage (in-page anchors), "/" on other pages so section links lead home.
     Layout: the hero's dusk sky returns as the closing band. The wordmark and description on the left,
@@ -16,8 +17,7 @@ export default function Footer({ base = "", className = "" }: { base?: string; c
               <span className="brand-logo" aria-hidden="true" /><span className="brand-sr">Soconn Media</span>
             </p>
             <p className="ft-desc">
-              A creative and digital growth agency in Mumbai. Strategy, branding, social media, websites and search, built
-              under one roof.
+              {POSITIONING.short}
             </p>
           </div>
 
@@ -44,18 +44,19 @@ export default function Footer({ base = "", className = "" }: { base?: string; c
           <nav aria-label="Footer: sections" className="ft-row">
             <h3 className="ft-k">Navigate</h3>
             <ul>
-              {[...NAV, { label: "Contact", href: "#contact" }].map((n) => (
-                <li key={n.href}>
-                  <a href={n.href.startsWith("#") ? base + n.href : n.href}>{n.label}</a>
-                </li>
+              <li><Link href="/">Home</Link></li>
+              {NAV.map((n) => (
+                <li key={n.href}><Link href={n.href}>{n.label}</Link></li>
               ))}
+              <li><a href={base + "#contact"} data-contact>{CTA_LABEL}</a></li>
             </ul>
           </nav>
           <div className="ft-row">
-            <h3 className="ft-k">Services</h3>
+            <h3 className="ft-k">What we do</h3>
             <ul>
-              {SERVICES.map((s) => (
-                <li key={s.key}><a href="/services">{s.title}</a></li>
+              <li><Link href="/services">Strategy</Link></li>
+              {PILLARS.map((p) => (
+                <li key={p.key}><Link href="/services">{p.title}</Link></li>
               ))}
             </ul>
           </div>

@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDownRight } from "lucide-react";
 import { gsap } from "@/lib/gsap";
-import { NAV, CONTACT, PROJECTS } from "@/lib/content";
+import { NAV, CONTACT, PROJECTS, PILLARS, CTA_LABEL } from "@/lib/content";
 import "@/app/header.css";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import ContactPop from "@/components/ui/ContactPop";
@@ -20,11 +20,12 @@ import ContactPop from "@/components/ui/ContactPop";
 const shots = PROJECTS.flatMap((p) => [p.main?.src, p.second && !p.second.tall ? p.second.src : undefined, ...(p.phones ?? [])]).filter(Boolean) as string[];
 const reels = ["sc1", "sc5", "sc2", "sc11", "sc6", "sc7", "sc3", "sc8", "sc12", "sc4", "sc10"].map((id) => `/hero/posters/${id}.jpg`);
 
+const pad2 = (n: number) => String(n).padStart(2, "0");
 const ITEMS = [
-  { ...NAV[0], meta: ["Selected", "09 websites"], set: shots },
-  { ...NAV[1], meta: ["What we do", "05 disciplines"], set: reels },
-  { ...NAV[2], meta: ["On this page", "05 projects"], set: [...shots].reverse() },
-  { label: "Contact", href: "#contact", meta: ["Mumbai", "India"], set: [...reels.slice(5), ...shots.slice(0, 6)] },
+  { label: "Home", href: "/", meta: ["Soconn", "Media"], set: [...reels.slice(0, 6), ...shots.slice(0, 6)] },
+  { label: "What We Do", href: "/services", meta: ["Strategy +", `${pad2(PILLARS.length)} pillars`], set: reels },
+  { label: "Our Work", href: "/work", meta: ["Selected", `${pad2(PROJECTS.length)} projects`], set: shots },
+  { label: CTA_LABEL, href: "#contact", meta: ["Mumbai", "India"], set: [...reels.slice(5), ...shots.slice(6)] },
 ];
 const N = 28;
 
@@ -154,7 +155,7 @@ export default function Header() {
         </nav>
         <div className="hd-r">
           <ThemeToggle className="hd-mode" />
-          <ContactPop className="hd-cta" />
+          <ContactPop className="hd-cta" label={CTA_LABEL} />
           <button
             ref={btnRef}
             className="hd-menu"
@@ -204,7 +205,14 @@ export default function Header() {
                 <span className="mn-mask">
                   {(() => {
                     const inner = (<><span className="mn-label">{it.label}</span><ArrowDownRight className="mn-arrow" aria-hidden strokeWidth={1.2} /></>);
-                    const props = { className: "mn-row", onFocus: () => setActive(i), onClick: () => setOpen(false) };
+                    const props = {
+                      className: "mn-row", onFocus: () => setActive(i),
+                      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+                        setOpen(false);
+                        // "Let's Talk" opens the contact panel instead of scrolling
+                        if (it.href === "#contact") { e.preventDefault(); window.dispatchEvent(new CustomEvent("soconn:contact", { detail: { from: btnRef.current } })); }
+                      },
+                    };
                     // page routes go through Next's router; in-page #anchors stay plain for the smooth scroller
                     return it.href.startsWith("/") ? <Link href={it.href} {...props}>{inner}</Link> : <a href={it.href} {...props}>{inner}</a>;
                   })()}

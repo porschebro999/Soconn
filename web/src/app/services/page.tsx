@@ -7,9 +7,9 @@ import "./services.css";
 const lusitana = Lusitana({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-lusitana", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Services | Soconn Media",
+  title: "What We Do | Soconn Media",
   description:
-    "Social media, branding, website design and development, SEO and digital strategy from Soconn Media, a creative and digital growth studio in Mumbai.",
+    "Brand and creative, marketing and growth, digital and search, and AI and automation, on a foundation of strategy. What Soconn Media does, and how it connects.",
 };
 
 export default function Page() {
