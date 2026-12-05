@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { initHero } from "./heroEngine";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { POSITIONING } from "@/lib/content";
 
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -50,16 +52,16 @@ export default function Hero() {
               We make brands <em>impossible</em> to ignore.
             </h1>
             <p className="sub">
-              We build brands, create digital experiences and engineer growth through creativity, strategy and
-              technology.
+              <span className="sub-line">{POSITIONING.line}</span>
+              {POSITIONING.support}
             </p>
           </div>
           <div className="ctas">
-            <a className="btn btn-solid" href="#work">
-              Explore our work <ArrowUpRight size={16} strokeWidth={1.6} aria-hidden />
-            </a>
-            <a className="btn btn-line" href="#contact" data-contact>
-              Start a project
+            <Link className="btn btn-solid" href="/services">
+              Explore what we do <ArrowUpRight size={16} strokeWidth={1.6} aria-hidden />
+            </Link>
+            <a className="btn btn-line" href="#work">
+              Selected work
             </a>
           </div>
         </div>

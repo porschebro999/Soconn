@@ -12,7 +12,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { gsap, ScrollTrigger, prefersReduced } from "@/lib/gsap";
-import { PROJECTS } from "@/lib/content";
+import { PROJECTS, DISCIPLINES } from "@/lib/content";
 
 // [project id, cover image, crop of the photographic part: x, y, w, h as fractions of the source]
 // each crop already has its card's shape (1.6·w/h ≈ 0.86, the wide card ≈ 1.05), so no UI text shows
@@ -32,7 +32,8 @@ const CASES = PICKS.map(([id, cover, crop]) => {
   const p = PROJECTS.find((x) => x.id === id)!;
   return {
     id, cover, crop, name: p.name, status: p.status,
-    list: ["Website design", "Website development", p.category, p.place].filter(Boolean) as string[],
+    // what Soconn did for this client, then the client's field
+    list: [...p.disciplines.map((d) => DISCIPLINES.find((x) => x.key === d)!.label), p.category, p.place].filter(Boolean) as string[],
     // full-page capture of the live site, scrolled inside the preview
     site: `/work/scroll/${id}.webp`,
   };
@@ -202,7 +203,7 @@ export default function CaseStudies() {
 
   return (
     <section id="work" data-theme="dark" className="cs" ref={ref} aria-labelledby="cs-title">
-      <h2 id="cs-title" className="cs-title" data-lines><span className="cs-li">Selected case studies</span></h2>
+      <h2 id="cs-title" className="cs-title" data-lines><span className="cs-li">Selected work</span></h2>
       <div className="cs-grid">
         {CASES.map(card)}
       </div>
