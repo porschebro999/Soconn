@@ -117,7 +117,7 @@ export default function PillarPage({ pillar }: { pillar: Pillar }) {
             // social work: each client's posts and reels, opened in the Work page's social view
             <ul className="pl-work-grid pl-work-soc">
               {work.filter((p) => SOCIAL[p.id]).map((p) => {
-                const it = SOCIAL[p.id].items.find((x) => !x.video) ?? SOCIAL[p.id].items[0];
+                const it = SOCIAL[p.id].cover;
                 return (
                   <li key={p.id}>
                     <Link href={`/work?f=social&p=${p.id}`} className="pl-card">

@@ -45,7 +45,7 @@ const ITEMS = PROJECTS.map((p) => {
   const social = SOCIAL[p.id];
   const web: View = { shots, cover: shots[0]?.src ?? null, about: aboutOf(p), social: false };
   const soc: View | null = social
-    ? { shots: social.items, cover: social.items.find((x) => !x.video)?.src ?? social.items[0].src, about: social.about, social: true }
+    ? { shots: social.items, cover: social.cover.src, about: social.about, social: true }
     : null;
   return {
     ...p,
@@ -389,9 +389,15 @@ export default function WorkPage() {
           <button type="button" className="wk-vcs" onClick={() => openCase(cur)}>[View case study]</button>
           <div className="wk-frame" ref={frame} onClick={() => openCase(cur)}>
             {ITEMS.map((p, i) =>
-              viewOf(p, filter).cover ? (
+              viewOf(p, filter).social ? (
+                // social: the chosen cover, whole, over a soft blurred copy of itself
+                <span key={p.id} className={`wk-post ${i === cur ? "is-on" : ""}`} style={{ "--bg": `url(${viewOf(p, filter).cover})` } as React.CSSProperties}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={viewOf(p, filter).cover!} alt="" />
+                </span>
+              ) : viewOf(p, filter).cover ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={p.id} src={viewOf(p, filter).cover!} alt="" className={`${i === cur ? "is-on" : ""} ${viewOf(p, filter).social ? "is-post" : ""}`} />
+                <img key={p.id} src={viewOf(p, filter).cover!} alt="" className={i === cur ? "is-on" : ""} />
               ) : (
                 <div key={p.id} className={`wk-private ${i === cur ? "is-on" : ""}`}>Private preview</div>
               ),
@@ -404,9 +410,14 @@ export default function WorkPage() {
       {shown && sv && (
         <section className="wk-case" aria-label={`${shown.name} case study`}>
           <div className="wk-hero" ref={heroRef} onClick={toDetail}>
-            {sv.cover ? (
+            {sv.social && sv.cover ? (
+              <span key={shown.id + "s"} className="wk-post is-on" style={{ "--bg": `url(${sv.cover})` } as React.CSSProperties}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={sv.cover} alt={`${shown.name} social work`} />
+              </span>
+            ) : sv.cover ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={shown.id + sv.social} src={sv.cover} alt={`${shown.name} ${sv.social ? "social post" : "website"}`} className={sv.social ? "is-post" : ""} />
+              <img key={shown.id} src={sv.cover} alt={`${shown.name} website`} />
             ) : (
               <div className="wk-private is-on">Private preview</div>
             )}

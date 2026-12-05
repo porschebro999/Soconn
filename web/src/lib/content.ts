@@ -185,6 +185,46 @@ export const PROJECTS: Project[] = [
     device: "social",
   },
   {
+    id: "sheetal",
+    disciplines: ["social"],
+    name: "Sheetal Mouth Fresheners",
+    category: "Mouth fresheners",
+    status: "Delivered",
+    url: "",
+    urlLabel: "",
+    device: "social",
+  },
+  {
+    id: "mayank",
+    disciplines: ["social"],
+    name: "Mayank Caterers",
+    category: "Catering & events",
+    status: "Delivered",
+    url: "",
+    urlLabel: "",
+    device: "social",
+  },
+  {
+    id: "ccb",
+    disciplines: ["social"],
+    name: "Choti Choti Baatein",
+    category: "Creator content",
+    status: "Delivered",
+    url: "",
+    urlLabel: "",
+    device: "social",
+  },
+  {
+    id: "runbhumi",
+    disciplines: ["social"],
+    name: "Runbhumi",
+    category: "Brand reels",
+    status: "Delivered",
+    url: "",
+    urlLabel: "",
+    device: "social",
+  },
+  {
     id: "forme",
     disciplines: ["websites"],
     name: "Forme 3D",
@@ -386,7 +426,7 @@ export const PILLARS: Pillar[] = [
       "Marketing analytics and reporting",
     ],
     connects: "Campaigns send people somewhere: the website and search work make sure that visit turns into an enquiry.",
-    work: ["hifab", "moi", "teddy", "twf", "niyant"],
+    work: ["hifab", "moi", "teddy", "twf", "niyant", "sheetal", "mayank", "ccb", "runbhumi"],
   },
   {
     n: "03",
@@ -530,8 +570,8 @@ export const clientList = () => (DRIVE_WORK_APPROVED ? [...CLIENTS.onSite, ...CL
 
 /* ---------- /services page ----------
    Statements are drawn from each service's copy above; small words sit inline at a tiny size,
-   as on the reference layout. Brand, Marketing and Digital show Soconn's own client work; AI & Automation
-   has no published project yet, so it keeps a stock still until one exists. */
+   as on the reference layout. Each pillar gets one clean, text-free full-bleed image (the stage lays type
+   over it): Brand is Soconn's own photography for Moi; the others are stock stills in the site's mood. */
 export type Word = { t: string; s?: boolean };
 const w = (line: string): Word[] =>
   line.split(" ").map((t) => (t.startsWith("_") ? { t: t.slice(1), s: true } : { t }));
@@ -545,9 +585,9 @@ export const SERVICE_PAGE = {
   areas: [
     { key: "brand", name: "Brand", img: "/services/brand.jpg",
       line: w("IDENTITY _and CREATIVE DIRECTION BUILT AS ONE SYSTEM, SO EVERYTHING _looks LIKE YOU.") },
-    { key: "marketing", name: "Marketing", img: "/services/marketing.jpg",
+    { key: "marketing", name: "Marketing", img: "/hero/posters/34485.jpg",
       line: w("SOCIAL, CONTENT _and CAMPAIGNS RUN END TO END, _and MEASURED ON RESULTS.") },
-    { key: "digital", name: "Digital", img: "/services/digital.jpg",
+    { key: "digital", name: "Digital", img: "/hero/posters/42653.jpg",
       line: w("WEBSITES BUILT _in-house, WITH SEARCH FOUNDATIONS _so THE RIGHT PEOPLE FIND THEM.") },
     { key: "ai", name: "AI & Automation", img: "/hero/posters/5437.jpg",
       line: w("AGENTS _and AUTOMATION THAT ANSWER, FOLLOW UP _and REPORT. NO LEAD GOES COLD.") },
@@ -568,6 +608,10 @@ export const WORK_GALLERY: Record<string, GalleryShot[]> = {
   prashant: [["/work/prashant_d_00.webp", 1600, 1000], ["/work/prashant_d_02.webp", 1600, 1000], ["/work/prashant_d_03.webp", 1600, 1000], ["/work/prashant_04.webp", 1600, 1000]],
   pataka: [["/work/pataka.webp", 1600, 1000], ["/work/pataka_02.webp", 1600, 1000]],
   twf: [],
+  sheetal: [],
+  mayank: [],
+  ccb: [],
+  runbhumi: [],
   terra: [["/work/terra2_00.webp", 1600, 1000], ["/work/terra2_02-s.webp", 800, 500], ["/work/terra2_08.webp", 1600, 1000], ["/work/terra2_16.webp", 1600, 1000]],
   forme: [],
 };
@@ -577,26 +621,53 @@ export const WORK_GALLERY: Record<string, GalleryShot[]> = {
    on About and on the Marketing & Growth pages. A reel has a video and its poster frame. */
 export type SocialItem = { src: string; w: number; h: number; video?: string };
 const post = (c: string, n: number, w = 720, h = 900): SocialItem => ({ src: `/work/social/${c}/${String(n).padStart(2, "0")}.webp`, w, h });
-const reel = (c: string, n: number, w: number, h: number): SocialItem => ({ src: `/work/social/${c}/reel-${n}.webp`, w, h, video: `/work/social/${c}/reel-${n}.mp4` });
-export const SOCIAL: Record<string, { about: string; items: SocialItem[] }> = {
+const reel = (c: string, n: number, w = 720, h = 1280): SocialItem => ({ src: `/work/social/${c}/reel-${n}.webp`, w, h, video: `/work/social/${c}/reel-${n}.mp4` });
+/* cover: the one image that best stands for the client, shown whole (never cropped) in the Work preview */
+export const SOCIAL: Record<string, { about: string; cover: SocialItem; items: SocialItem[] }> = {
   hifab: {
     about: "Instagram for HIFAB: an editorial series on the façades the company has engineered, from Ahmedabad’s towers to GIFT City, each post explaining one design decision in HIFAB’s red-and-white architectural style.",
+    cover: post("hifab", 1),
     items: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => post("hifab", n)),
   },
   moi: {
     about: "Social content for Moi: the Diwali ‘Jhilmil’ gifting edit, product posts for the bonbon range, styled food photography and short reels from the kitchen.",
-    items: [post("moi", 1, 720, 950), post("moi", 2, 720, 950), reel("moi", 2, 720, 405), post("moi", 3, 720, 950), post("moi", 4, 720, 950), post("moi", 5, 720, 950), reel("moi", 1, 720, 405), post("moi", 6, 720, 950), post("moi", 7, 720, 950)],
+    cover: post("moi", 1, 720, 950),
+    items: [post("moi", 1, 720, 950), reel("moi", 3), post("moi", 2, 720, 950), post("moi", 3, 720, 950), reel("moi", 2, 720, 405), post("moi", 4, 720, 950), post("moi", 5, 720, 950), reel("moi", 1, 720, 405), post("moi", 6, 720, 950), post("moi", 7, 720, 950)],
   },
   teddy: {
-    about: "Social for Teddy Eyewear, built around the Teddy mascot: eye-care habit posts written for parents, and product posts for the Teens range. The work is reported on monthly.",
-    items: [1, 2, 3, 4, 5, 6, 7].map((n) => post("teddy", n)),
+    about: "Social for Teddy Eyewear, built around the Teddy mascot: an animated mascot reel, unboxing and lifestyle reels, and illustrated eye-care posts written for parents. The work is reported on monthly.",
+    cover: post("teddy", 1),
+    items: [reel("teddy", 1), post("teddy", 1), reel("teddy", 2), post("teddy", 3), post("teddy", 4), reel("teddy", 3), post("teddy", 2), post("teddy", 5)],
   },
   twf: {
     about: "Social content for The Window Factory: window types explained in clean illustrated posts, interiors that show the products at home, and reels of finished spaces.",
-    items: [post("twf", 1, 720, 901), post("twf", 2, 720, 901), reel("twf", 1, 720, 900), post("twf", 3), post("twf", 4), post("twf", 5), post("twf", 6), post("twf", 7), post("twf", 8)],
+    cover: post("twf", 1, 720, 901),
+    items: [post("twf", 1, 720, 901), reel("twf", 3), post("twf", 2, 720, 901), reel("twf", 1, 720, 900), post("twf", 3), post("twf", 4), reel("twf", 2, 720, 900), post("twf", 5), post("twf", 6), post("twf", 7), post("twf", 8)],
   },
   niyant: {
     about: "Reels for Niyant Dave & Associates: room tours of finished homes, filmed and edited for Instagram.",
-    items: [reel("niyant", 1, 720, 1280), reel("niyant", 2, 720, 1280)],
+    cover: reel("niyant", 2),
+    items: [reel("niyant", 2), reel("niyant", 1)],
+  },
+  sheetal: {
+    about: "Reels for Sheetal Mouth Fresheners: bright, flavour-led product videos for the range.",
+    cover: reel("sheetal", 2, 720, 1272),
+    items: [reel("sheetal", 2, 720, 1272), reel("sheetal", 1)],
+  },
+  mayank: {
+    about: "Social content for Mayank Caterers: reels from the kitchen and live counters at weddings, and posts from the events themselves.",
+    cover: post("mayank", 2),
+    items: [reel("mayank", 1, 720, 1272), post("mayank", 2), reel("mayank", 2, 720, 1272), post("mayank", 1)],
+  },
+  ccb: {
+    about: "Reels for Choti Choti Baatein: short pieces to camera with bold on-screen captions, cut for Instagram.",
+    cover: reel("ccb", 2),
+    items: [reel("ccb", 2), reel("ccb", 1)],
+  },
+  runbhumi: {
+    about: "A reel for Runbhumi, filmed across Delhi’s landmarks at golden hour, with Hindi lines on screen.",
+    cover: reel("runbhumi", 1),
+    items: [reel("runbhumi", 1)],
   },
 };
+

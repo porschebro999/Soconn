@@ -10,7 +10,7 @@ import { ArrowUpRight } from "lucide-react";
 import { CONTACT, FOUNDERS, PILLARS, POSITIONING, PROCESS, PROJECTS, SOCIAL, WHY, clientList } from "@/lib/content";
 
 /* a cross-section of the social work: [client id, index into its SOCIAL items] */
-const WALL: [string, number][] = [["hifab", 0], ["moi", 0], ["teddy", 1], ["twf", 0], ["niyant", 0], ["moi", 3], ["hifab", 3], ["twf", 3]];
+const WALL: [string, number][] = [["hifab", 0], ["moi", 0], ["teddy", 1], ["twf", 0], ["niyant", 0], ["mayank", 1], ["sheetal", 0], ["moi", 3]];
 const wall = WALL.map(([id, k]) => ({ id, name: PROJECTS.find((p) => p.id === id)!.name, ...SOCIAL[id].items[k] }));
 import { useRise, Li } from "@/lib/useRise";
 import Footer from "@/components/Footer";
