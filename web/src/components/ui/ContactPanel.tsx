@@ -64,7 +64,7 @@ export default function ContactPanel() {
   }, [open, hide]);
 
   return (
-    <div className={`cp ${open ? "is-open" : ""}`} ref={panel} role="dialog" aria-modal="true" aria-labelledby="cp-title" aria-hidden={!open} inert={!open}>
+    <div className={`cp ${open ? "is-open" : ""}`} ref={panel} data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="cp-title" aria-hidden={!open} inert={!open}>
       <div className="cp-top">
         <span className="cp-k">[Contact]</span>
         <button type="button" className="cp-close" onClick={hide}>Close <span aria-hidden="true">×</span></button>

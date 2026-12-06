@@ -117,6 +117,7 @@ export default function SiteMenu({ className = "" }: { className?: string }) {
       id="site-menu"
       ref={menuRef}
       className={`site-menu ${open ? "is-open" : ""}`}
+      data-lenis-prevent
       role="dialog"
       aria-modal="true"
       aria-label="Site menu"

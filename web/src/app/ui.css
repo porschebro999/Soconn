@@ -297,3 +297,14 @@ body.menu-open .hd,body.menu-open .svp-head,body.menu-open .wk-head{visibility:h
 @media (max-width:600px){
   .pl .pl-title{font-size:min(52px,calc((100vw - 32px) / 7))}
 }
+
+/* phones: the contact panel scrolls by touch (data-lenis-prevent lets swipes through while smooth scroll is paused),
+   and sits tighter so more of the form shows at once; the bottom padding clears Safari's floating address bar */
+@media (max-width:600px){
+  .cp{-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--s-8) + env(safe-area-inset-bottom))}
+  .cp-grid{padding-top:var(--s-2);row-gap:var(--s-6)}
+  .cp-title{font-size:clamp(36px,11vw,48px);margin-bottom:var(--s-3)}
+  .cp-form{gap:var(--s-2)}
+  .cp-f{gap:4px}
+  .cp-f input{height:46px;font-size:18px}
+}
