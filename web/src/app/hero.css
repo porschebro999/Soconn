@@ -116,10 +116,6 @@ body.ready .btn{opacity:1;transform:none}
   .hero *{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
 
-/* skip the entrance (also Esc / Tab) */
-.skip-intro{position:absolute;left:calc(var(--gutter) + 12px);bottom:18px;z-index:26;font:400 12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.2px;display:inline-flex;align-items:center;height:44px;text-transform:uppercase;color:var(--mute,#8a86ac);background:none;border:1px solid currentColor;border-radius:999px;padding:0 20px;cursor:pointer;transition:opacity .5s,color .3s}
-.skip-intro:hover{color:var(--ink)}
-body.ready .skip-intro{opacity:0;pointer-events:none}
 /* the deal: cards are placed by the engine every frame, so no CSS transitions on them */
 .card{transition:none}
 
@@ -142,6 +138,51 @@ body.sky-on .cloud-front img{opacity:.92;transform:none}
 @media (prefers-reduced-motion:reduce){.cloud-front img{transition:none}}
 
 .cloud-front::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(90,150,255,.42),rgba(130,175,255,.14) 38%,rgba(255,200,160,0) 60%,rgba(255,190,140,.18))}
+
+/* ===== loading screen, matched to avivashishta.com (values read from the live site) =====
+   neutral paper #F3F3F1 and ink #111 (no blue tints), Geist Mono odometer bottom-right,
+   the logo rolling in top-left, and a golden-hour grade on the sky. */
+.face{background:#1d1d1f}
+
+/* counter */
+.loader{right:5vw;bottom:4vh;display:flex;flex-direction:column;align-items:flex-end;color:#111;
+  transition:opacity .5s,transform .6s cubic-bezier(.6,0,.8,.4)}
+.loader small{font:400 12px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#6E6E73;margin:0 0 4px}
+.count{font-family:var(--mono);font-weight:400;font-size:clamp(80px,12vw,180px);line-height:1.1;letter-spacing:-.09em;font-variant-numeric:tabular-nums;align-items:flex-end}
+.digit{height:1.1em;margin-right:-.09em;letter-spacing:0}
+.digit:nth-child(3){margin-right:0}
+.digit>span{transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.digit>span>span{height:1.1em;line-height:1.1}
+.count sup{font-size:.22em;letter-spacing:0;margin:0 0 .75em 22px;align-self:flex-end;line-height:1}
+body.ready .loader,body.sky-on .loader{opacity:0;transform:translateY(-30px)}
+@media (max-width:600px){ .loader{right:5vw;bottom:7vh} .count{font-size:clamp(80px,12vw,180px)} }
+@media (max-height:450px){ .count{font-size:72px} }
+
+/* logo: one masked piece per letter, each rolls up into place */
+.loader-brand{--lbh:clamp(40px,6vw,100px);position:absolute;left:var(--edge);top:3.2vh;z-index:30;margin:0;display:flex;height:var(--lbh);
+  color:#111;transform-origin:0 0;pointer-events:none}
+.lb-mask{display:block;overflow:hidden;height:100%;width:calc(var(--lbh) * (var(--b) - var(--a)) / 75)}
+.lb-piece{display:block;width:100%;height:100%;transform-origin:0 100%;animation:lb-letter 1s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.15s + var(--i) * 60ms)}
+.lb-glyph{display:block;height:100%;width:calc(var(--lbh) * 504 / 75);margin-left:calc(var(--lbh) * var(--a) / -75);background:currentColor;
+  -webkit-mask:url(/brand/soconn-logo.png) 0 0/100% 100% no-repeat;mask:url(/brand/soconn-logo.png) 0 0/100% 100% no-repeat}
+@keyframes lb-letter{from{transform:translateY(105%) rotate(8deg)}to{transform:none}}
+/* once it has landed it is drawn as one image, so no seams show while it scales into the header */
+.loader-brand::after{content:"";position:absolute;inset:0;background:currentColor;opacity:0;
+  -webkit-mask:url(/brand/soconn-logo.png) 0 0/100% 100% no-repeat;mask:url(/brand/soconn-logo.png) 0 0/100% 100% no-repeat}
+.loader-brand.whole::after{opacity:1}
+.loader-brand.whole .lb-mask{visibility:hidden}
+@media (max-width:600px){ .loader-brand{top:2vh} }
+@media (prefers-reduced-motion:reduce){ .loader-brand{display:none} }
+
+/* sky: the photo at 80% over the paper, graded to the reference's golden hour
+   (blue top → lilac → peach → gold, sampled from the reference) instead of the old blue cast */
+.sky{transition:opacity .6s ease-out}
+.sky video,.sky img,.cloud-front img{filter:brightness(1.3) contrast(.82) saturate(1.2);object-position:60% 35%}
+.sky img{opacity:.8}
+.sky::after,.cloud-front::after{background:linear-gradient(180deg,#8caedd 0%,#9bb4db 20%,#cbbed0 42%,#eac5ba 62%,#f0d1b2 82%,#d9bebf 100%);mix-blend-mode:color;opacity:.9}
+/* the front-cloud tint belongs to the sky: nothing of it shows on the loading screen */
+.cloud-front::after{opacity:0;transition:opacity .6s ease-out}
+body.sky-on .cloud-front::after{opacity:.9}
 
 /* ===== type, after asapiece.com: Helvetica statement + small bracketed descriptions ===== */
 .copy h1{font:700 clamp(34px,min(5.2vw,7vh),96px)/.94 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.019em;text-transform:uppercase;max-width:16em}

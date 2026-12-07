@@ -21,7 +21,7 @@ body{background:var(--c-paper);color:var(--ink)}
 /* white pages */
 :root{--lav:var(--c-paper);--bg:var(--c-paper);--paper:var(--c-paper);--ivory:var(--c-paper)}
 
-/* the loading screen keeps its original lavender backdrop (unchanged) */
-.hero{background:var(--c-lavender)}
+/* the loading screen: neutral paper, as on the reference (no lavender) */
+.hero{background:#F3F3F1}
 
 /* ===== footer type, after asapiece.com (on white: greys darkened for contrast) ===== */

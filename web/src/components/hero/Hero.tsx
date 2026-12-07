@@ -1,10 +1,20 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
+import { preload } from "react-dom";
 import { initHero } from "./heroEngine";
 import { ArrowUpRight } from "lucide-react";
 
+/* the script logo (public/brand/soconn-logo.png, 504×75) cut into one piece per letter, in image px:
+   "soconn" spans 0–256 and "media" 266–504; the letters are joined, so the cuts are evenly spaced */
+const LOGO_SLICES: Array<[number, number]> = [
+  [0, 43], [43, 85], [85, 128], [128, 171], [171, 213], [213, 261],
+  [261, 314], [314, 361], [361, 409], [409, 456], [456, 504],
+];
+
 export default function Hero() {
+  // the loader logo is a CSS mask: fetch it with the page so the letters never roll in blank
+  preload("/brand/soconn-logo.png", { as: "image", fetchPriority: "high" });
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -31,7 +41,16 @@ export default function Hero() {
           </div>
         </div>
 
-        <button type="button" className="skip-intro">Skip intro</button>
+        {/* the logo rolls in piece by piece on the loading screen, then shrinks into the header logo */}
+        <p className="loader-brand" aria-hidden="true">
+          {LOGO_SLICES.map(([a, b], i) => (
+            <span className="lb-mask" key={i} style={{ "--a": a, "--b": b, "--i": i } as CSSProperties}>
+              <span className="lb-piece">
+                <span className="lb-glyph" />
+              </span>
+            </span>
+          ))}
+        </p>
         <div className="loader" aria-hidden="true">
           <small>LOADING REELS</small>
           <div className="count">

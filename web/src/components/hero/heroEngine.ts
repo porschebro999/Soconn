@@ -156,10 +156,26 @@ export function initHero(root: HTMLElement): () => void {
     window.__lenis?.start();
     window.dispatchEvent(new Event("hero:ready"));
   }
+  /* the loader logo shrinks into the header logo while the loading screen clears (as on the reference:
+     1.2 s, slow in and out); the header fades in over it, then the loader copy is dropped */
+  const brand = root.querySelector<HTMLElement>(".loader-brand");
+  function landBrand() {
+    if (!brand) return;
+    brand.classList.add("whole");
+    const target = document.querySelector<HTMLElement>(".hd-logo .brand-logo");
+    if (!target) { tweens.push(gsap.to(brand, { opacity: 0, duration: 0.4 })); return; }
+    const b = brand.getBoundingClientRect(), t = target.getBoundingClientRect();
+    tweens.push(gsap.to(brand, {
+      x: t.left - b.left, y: t.top - b.top, scale: t.height / b.height,
+      color: getComputedStyle(target).color, duration: 1.2, ease: "power3.inOut",
+    }));
+    tweens.push(gsap.delayedCall(2.1, () => { brand.style.visibility = "hidden"; }) as unknown as gsap.core.Tween);
+  }
   function open() {
     if (opening) return;
     opening = true;
     body.classList.add("sky-on");
+    landBrand();
     tweens.push(gsap.to(state, { expansion: 1, duration: 2.4, ease: "reelOpen", onComplete: () => { settledAt = performance.now(); warm(); } }));
     tweens.push(gsap.delayedCall(1.33, chrome) as unknown as gsap.core.Tween); // header + headline overlap the opening
   }
@@ -169,9 +185,10 @@ export function initHero(root: HTMLElement): () => void {
     tweens.push(gsap.delayedCall(0.5, () => { formed = true; tryOpen(); }) as unknown as gsap.core.Tween);
   } }));
 
-  /* escape hatches: Esc / Tab / skip button / reduced motion jump straight to the hero */
+  /* escape hatches: Esc / Tab / reduced motion jump straight to the hero */
   function skip() {
     tweens.forEach((t) => t.kill());
+    if (brand) brand.style.visibility = "hidden";
     state.formation = 1; state.expansion = 1; formed = true; opening = true; settledAt = 0;
     shown = 100; setCount(100);
     body.classList.add("sky-on");
@@ -326,10 +343,6 @@ export function initHero(root: HTMLElement): () => void {
   io.observe(root);
 
   on(window, "keydown", (e) => { if (!chromeDone && (e.key === "Escape" || e.key === "Tab")) skip(); });
-  const skipBtn = root.querySelector(".skip-intro") as HTMLButtonElement | null;
-  const onSkip = () => skip();
-  skipBtn?.addEventListener("click", onSkip);
-  offs.push(() => skipBtn?.removeEventListener("click", onSkip));
 
   /* ---------- headline word masks ---------- */
   (function splitWords() {
