@@ -39,6 +39,20 @@
         "3200"
       ],
       "port": 3200
+    },
+    {
+      "name": "soconn-prod",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--prefix",
+        "/Users/mehak/Soconn-website/web",
+        "next",
+        "start",
+        "/private/tmp/claude-501/s/347919962775/scratchpad/build",
+        "-p",
+        "3300"
+      ],
+      "port": 3300
     }
   ]
 }
