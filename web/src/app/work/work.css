@@ -6,7 +6,7 @@
 .wk{
   --wk-bg:var(--c-paper); --wk-fg:var(--c-ink); --wk-dim:rgba(10,10,10,.5); --wk-faint:rgba(10,10,10,.6); --wk-acc:var(--c-accent);
   --wk-panel:#f1f1f1; --wk-line:rgba(10,10,10,.1); --wk-veil:248,248,246;
-  --wk-sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --wk-sans:var(--serif);
   position:fixed;inset:0;background:var(--wk-bg);color:var(--wk-fg);font:400 12px/1 var(--wk-sans);
   letter-spacing:-.02em;text-transform:uppercase;overflow:hidden}
 body:has(.wk){background:var(--c-paper);overflow:hidden}

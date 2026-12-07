@@ -1,20 +1,27 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
-import { preload } from "react-dom";
+/* Home stage, after avivashishta.com: the reel ring deals out on a paper loading screen, then the world
+   (Marine Drive sky + ring) closes into a rounded frame under the header, and one sentence with four
+   coloured choices sits below it with three real numbers on the right. */
+import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import Link from "next/link";
 import { initHero } from "./heroEngine";
-import { ArrowUpRight } from "lucide-react";
+import { CLIENTS, PILLARS, PROJECTS } from "@/lib/content";
+import { WORLDS } from "@/lib/worlds";
 
-/* the script logo (public/brand/soconn-logo.png, 504×75) cut into one piece per letter, in image px:
-   "soconn" spans 0–256 and "media" 266–504; the letters are joined, so the cuts are evenly spaced */
-const LOGO_SLICES: Array<[number, number]> = [
-  [0, 43], [43, 85], [85, 128], [128, 171], [171, 213], [213, 261],
-  [261, 314], [314, 361], [361, 409], [409, 456], [456, 504],
+
+const LOADER_WORD = "Soconn.";
+
+/* real numbers only, counted from content.ts */
+const STATS = [
+  { label: "Clients", value: CLIENTS.onSite.length + CLIENTS.drive.length },
+  { label: "Delivered", value: PROJECTS.filter((p) => p.status === "Delivered").length },
+  { label: "Services", value: PILLARS.length },
 ];
 
+const pillar = (key: string) => `/services/${PILLARS.find((p) => p.key === key)?.slug ?? ""}`;
+
 export default function Hero() {
-  // the loader logo is a CSS mask: fetch it with the page so the letters never roll in blank
-  preload("/brand/soconn-logo.png", { as: "image", fetchPriority: "high" });
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -22,68 +29,113 @@ export default function Hero() {
     return initHero(ref.current);
   }, []);
 
+  /* every word sits in its own mask and rises in order */
+  let n = 0;
+  const words = (text: string): ReactNode =>
+    text.split(" ").map((w, i) => (
+      <Fragment key={i}>
+        {i > 0 && " "}
+        <span className="wm">
+          <span style={{ "--i": n++ } as CSSProperties}>{w}</span>
+        </span>
+      </Fragment>
+    ));
+  const choice = (label: string, sup: string) => (
+    <span className="choice-label">
+      <span className="marker" aria-hidden="true" />
+      <span>{words(label)}</span>
+      <span className="underline" aria-hidden="true" style={{ "--i": n } as CSSProperties} />
+      <sup aria-hidden="true">{sup}</sup>
+    </span>
+  );
+  const tone = (w: keyof typeof WORLDS) => ({ "--world": WORLDS[w].world, "--on": WORLDS[w].on }) as CSSProperties;
+
   return (
-    <section className="hero" data-theme="dark" id="top" ref={ref} aria-label="Soconn Media">
-      <div className="hero-inner">
-        <div className="frame">
-          <div className="sky">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/hero/sky.jpg" alt="" />
+    <section className="hero" data-theme="light" id="top" ref={ref} aria-labelledby="home-heading">
+      <div className="stage">
+        <div className="world-frame" data-open="">
+          <div className="world-view">
+            <div className="sky">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/hero/marine-drive.jpg" alt="" fetchPriority="high" />
+            </div>
           </div>
-          <canvas className="confetti" />
           <div className="lens" aria-hidden="true">
             <div className="center" />
           </div>
-          {/* front clouds: sit over the lower ring and rise into place on reveal (as on the reference) */}
-          <div className="cloud-front" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/hero/sky.jpg" alt="" />
+          {/* the bay rises in front of the lower ring as the world is revealed */}
+          <div className="world-view world-front" aria-hidden="true">
+            <div className="cloud-front">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/hero/marine-drive.jpg" alt="" />
+            </div>
           </div>
         </div>
 
-        {/* the logo rolls in piece by piece on the loading screen, then shrinks into the header logo */}
-        <p className="loader-brand" aria-hidden="true">
-          {LOGO_SLICES.map(([a, b], i) => (
-            <span className="lb-mask" key={i} style={{ "--a": a, "--b": b, "--i": i } as CSSProperties}>
-              <span className="lb-piece">
-                <span className="lb-glyph" />
+        <div className="below">
+          <div className="sentence-wrap">
+            <h1 id="home-heading" className="sentence">
+              {words("We build")}{" "}
+              <span className="nowrap">
+                <Link className="choice" href={pillar("brand")} style={tone("blue")}>
+                  {choice("brands", "01")}
+                </Link>
+                {words(",")}
+              </span>{" "}
+              {words("create")}{" "}
+              <Link className="choice" href={pillar("marketing")} style={tone("red")}>
+                {choice("demand", "02")}
+              </Link>{" "}
+              {words("and engineer")}{" "}
+              <span className="nowrap">
+                <Link className="choice" href={pillar("digital")} style={tone("yellow")}>
+                  {choice("growth", "03")}
+                </Link>
+                {words(",")}
+              </span>{" "}
+              {words("all under one roof. Or just")}{" "}
+              <span className="nowrap">
+                <a className="choice" href="#contact" data-contact style={tone("ink")}>
+                  {choice("talk to us", "04")}
+                </a>
+                {words(".")}
               </span>
-            </span>
-          ))}
-        </p>
-        <div className="loader" aria-hidden="true">
-          <small>LOADING REELS</small>
-          <div className="count">
-            {[0, 1, 2].map((d) => (
-              <span className="digit" id={`d${d}`} key={d}>
-                <span>{Array.from({ length: 10 }, (_, n) => <span key={n}>{n}</span>)}</span>
-              </span>
-            ))}
-            <sup>%</sup>
-          </div>
-        </div>
-
-        <div className="copy">
-          <div>
-            <h1 id="headline">
-              We make brands <em>impossible</em> to ignore.
             </h1>
-            <p className="sub">
-              We build brands, create digital experiences and engineer growth through creativity, strategy and
-              technology.
-            </p>
           </div>
-          <div className="ctas">
-            <a className="btn btn-solid" href="#work">
-              Explore our work <ArrowUpRight size={16} strokeWidth={1.6} aria-hidden />
-            </a>
-            <a className="btn btn-line" href="#contact" data-contact>
-              Start a project
-            </a>
+          <div className="meta-wrap">
+            <dl className="meta">
+              {STATS.map((s) => (
+                <div key={s.label}>
+                  <dt>{s.label}</dt>
+                  <dd>
+                    <span data-count={s.value}>{s.value}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </div>
-      <div className="hero-dim" aria-hidden="true" />
+
+      {/* loading screen: the wordmark rolls in letter by letter, then shrinks into the header */}
+      <p className="loader-brand" aria-hidden="true">
+        {[...LOADER_WORD].map((ch, i) => (
+          <span className="lb-mask" key={i}>
+            <span style={{ "--i": i } as CSSProperties}>{ch}</span>
+          </span>
+        ))}
+      </p>
+      <div className="loader" aria-hidden="true">
+        <small>Loading reels</small>
+        <div className="count">
+          {[0, 1, 2].map((d) => (
+            <span className="digit" id={`d${d}`} key={d}>
+              <span>{Array.from({ length: 10 }, (_, k) => <span key={k}>{k}</span>)}</span>
+            </span>
+          ))}
+          <sup>%</sup>
+        </div>
+      </div>
     </section>
   );
 }

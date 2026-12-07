@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif, Lusitana } from "next/font/google";
+import { Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import "./hero.css";
 import "./theme.css";
@@ -7,8 +7,8 @@ import "./ui.css";
 import { MODE_SCRIPT } from "@/lib/modeScript";
 import ContactPanel from "@/components/ui/ContactPanel";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+/* Instrument Serif is the one typeface of the site; Geist Mono only for small labels and the loader counter */
 const serif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
@@ -16,8 +16,6 @@ const serif = Instrument_Serif({
   variable: "--font-serif",
   display: "swap",
 });
-// editorial serif for section titles and long-form pages (case studies, services, pillars)
-const lusitana = Lusitana({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-lusitana", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Soconn Media | Creative & digital growth agency, Mumbai",
@@ -41,7 +39,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${serif.variable} ${lusitana.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${geistMono.variable} ${serif.variable}`} suppressHydrationWarning>
       <head>
         {/* light / dark before first paint, so the page never flashes the wrong mode */}
         <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />

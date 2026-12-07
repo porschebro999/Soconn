@@ -3,7 +3,7 @@
    Measured at 1470px: 11px gutters, 3 × 475×552 cards, a 962×919 wide card beside a
    475 card, 54px serif title, 16/12px serif captions, a 364×201 hover preview.
    ===================================================================== */
-.cs{--cs-acc:var(--c-accent);--cs-serif:var(--font-lusitana),Georgia,"Times New Roman",serif;
+.cs{--cs-acc:var(--c-accent);--cs-serif:var(--serif);
   position:relative;z-index:2;background:var(--cs-bg);color:var(--cs-fg);font-family:var(--cs-serif);
   padding:var(--s-12) var(--edge) var(--s-16)}
 .cs a{color:inherit;text-decoration:none}
@@ -58,7 +58,7 @@
 /* ---------- type, after asapiece.com: Helvetica throughout ----------
    statements 700 32/32 -0.6px uppercase · names 400 24/24 -0.5px uppercase
    descriptions 400 12/12 -0.2px uppercase in [brackets] · labels 400 10px -0.2px uppercase */
-.cs{--cs-sans:"Helvetica Neue",Helvetica,Arial,sans-serif;font-family:var(--cs-sans)}
+.cs{--cs-sans:var(--serif);font-family:var(--cs-sans)}
 .cs-title{font:700 clamp(32px,3.6vw,56px)/1 var(--cs-sans);letter-spacing:-.025em;color:var(--cs-hd);margin-bottom:var(--s-8)}
 .cs-info{display:block;margin-top:var(--s-2);min-height:0}
 .cs-info>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:12px}

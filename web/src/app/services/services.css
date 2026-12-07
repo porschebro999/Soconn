@@ -5,8 +5,8 @@
    ===================================================================== */
 .svp{
   --svp-bg:var(--c-paper); --svp-ink:var(--c-ink); --svp-acc:var(--c-accent); --svp-close:var(--c-ink);
-  --svp-serif:var(--font-lusitana),Georgia,"Times New Roman",serif;
-  --svp-sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --svp-serif:var(--serif);
+  --svp-sans:var(--serif);
   background:var(--svp-bg);color:var(--svp-ink);font-family:var(--svp-serif);
   min-height:100vh;position:relative;overflow-x:clip}
 body:has(.svp){background:var(--c-paper)}

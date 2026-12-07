@@ -47,7 +47,7 @@ html[data-mode="dark"] body:has(.wk){background:#000}
 :root{
   --ui-ink:var(--c-ink); --ui-paper:var(--c-paper); --ui-acc:var(--c-accent);
   --ui-line:rgba(10,10,10,.14); --ui-line-d:rgba(248,248,246,.16);
-  --ui-font:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --ui-font:var(--serif);
   --t-fast:.2s; --t-base:.35s; --ease-ui:cubic-bezier(.22,1,.36,1);
   --pill:999px; --btn-h:44px;
 }
@@ -82,7 +82,7 @@ html[data-mode="dark"] body:has(.wk){background:#000}
 .t-link:hover,.cs-all a:hover,.wk-vcs:hover,.wk-bar a:hover,.wk-bar button:hover,.svp-explore:hover{color:var(--ui-acc);background-size:100% 1px}
 
 /* headers: the same wordmark and uppercase nav on every page */
-.hd,.svp-head{text-transform:uppercase}
+.svp-head{text-transform:uppercase}
 .svp-head,.wk-nav{letter-spacing:-.2px}
 .svp-logo,.wk-nav .wk-logo{font:700 12px/1 var(--ui-font);letter-spacing:-.04em;text-transform:uppercase}
 

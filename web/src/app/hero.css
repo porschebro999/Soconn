@@ -1,198 +1,149 @@
 /* =====================================================================
-   HERO — ported from the original single-file build (index.html).
-   Visual values are unchanged. Integration changes only:
-   - .frame / .loader / .copy are positioned inside .hero instead of the
-     viewport so the page can scroll.
-   - body only locks scrolling while the loader runs.
-   - bottom copy holds the headline + CTAs (invented stats removed).
-   - v2: after the loader the sky stays full-bleed (no inset card) and
-     the copy sits on the sky in white. Brand palette: black, white, cherry.
+   HOME STAGE — matched to avivashishta.com (values read from the live site).
+   - Loading: paper #F3F3F1, the reel ring dealing out, the wordmark rolling in top-left,
+     a Geist Mono odometer bottom-right that reaches 100 as the last card lands.
+   - Landed: header (68px), then the world frame (margin 20px 16px 0, radius 28) holding the
+     Marine Drive sky and the ring, then a 12-column row: the sentence (9 cols) and three numbers (3 cols).
+   Everything that moves is transform / opacity / clip-path, so it stays on the compositor.
    ===================================================================== */
 :root{
-  --bg:#F4F1FF; --ink:var(--c-night); --mute:#8A86AC; --line:#DCD6F5;
-  --gold:var(--c-accent); --gold-d:#7357FF;
-  --social:var(--gold); --perf:var(--c-paper); --web:var(--gold); --talk:var(--c-night);
+  --bg:#F3F3F1; --ink:#111; --mute:#6e6e73;
+  --gold:var(--c-accent);
   --serif:var(--font-serif),"Instrument Serif",Georgia,"Times New Roman",serif;
-  --sans:var(--font-geist),"Geist",ui-sans-serif,system-ui,sans-serif;
+  --sans:var(--serif);
   --mono:var(--font-geist-mono),"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --ease:cubic-bezier(.77,0,.18,1);
   --out:cubic-bezier(.16,1,.3,1);
-  --gutter:16px; --top:56px; --bottom:190px; --radius:22px;
+  --top:68px;
+  --paper-deep:#e7e7e3; --ink-soft:#6e6e73; --ink-muted:#8e8e93;
 }
 body.loading{overflow:hidden;height:100svh}
 
-/* ---------- hero shell ---------- */
-.hero{position:relative;height:100svh;min-height:560px;background:var(--bg);overflow:hidden;z-index:1}
-.hero-inner{position:absolute;inset:0;transform-origin:50% 0;will-change:transform}
+/* ---------- shell: the stage sits under the 68px header ---------- */
+.hero{position:relative;height:100svh;min-height:560px;--h-ink:#111;--h-paper:#F3F3F1;background:var(--h-paper);color:var(--h-ink);overflow:hidden;z-index:1}
+.stage{position:absolute;inset:68px 0 0;padding-top:4px;display:flex;flex-direction:column}
 
-/* ---------- the stage frame ---------- */
-.frame{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;border-radius:0;z-index:1;
-  transition:top 1.3s var(--ease),left 1.3s var(--ease),right 1.3s var(--ease),bottom 1.3s var(--ease),border-radius 1.3s var(--ease)}
-/* v2: stays full-bleed after the reveal */
-body.framed .frame{top:0;left:0;right:0;bottom:0;border-radius:0}
-.sky{position:absolute;inset:-4%;opacity:0;transition:opacity .9s ease;will-change:transform}
-.sky video,.sky img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:hue-rotate(-14deg) saturate(1.25) brightness(1.22) contrast(.9)}
-.sky::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(90,150,255,.42),rgba(130,175,255,.14) 38%,rgba(255,200,160,0) 60%,rgba(255,190,140,.18))}
+/* ---------- the world frame: full screen while loading, then closes to a rounded card ---------- */
+.world-frame{position:relative;z-index:1;isolation:isolate;flex:1 1 0;min-height:0;margin:20px 16px 0;background:var(--paper-deep);
+  clip-path:inset(0 round 28px);transition:clip-path 1.1s cubic-bezier(.5,0,.1,1),background-color .6s}
+.world-frame[data-open]{clip-path:inset(calc(var(--ft,92px) * -1) calc(var(--fr,16px) * -1) calc(var(--fb,180px) * -1) calc(var(--fl,16px) * -1) round 0)}
+body.loading .world-frame{background-color:var(--h-paper)}
+/* one viewport-sized layer, so the sky stays put while the frame's clip moves */
+.world-view{position:absolute;z-index:0;pointer-events:none;
+  inset:calc(var(--ft,92px) * -1) calc(var(--fr,16px) * -1) calc(var(--fb,180px) * -1) calc(var(--fl,16px) * -1);
+  transform-origin:50% 45%;transition:transform 1.4s cubic-bezier(.5,0,.1,1)}
+.world-frame[data-open] .world-view{transform:scale(1.07)}
+.world-front{z-index:3}
+
+.sky{position:absolute;inset:-4%;opacity:0;transition:opacity .6s ease-out;will-change:transform}
+.sky img,.cloud-front img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 35%}
+.sky img{opacity:.8}
 body.sky-on .sky{opacity:1}
-.confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.5s ease .4s}
-body.sky-on .confetti{opacity:1}
+/* the bay rises in front of the lower ring (the reference's cloud layer) and rests exactly on the sky */
+.cloud-front{position:absolute;inset:-4%;will-change:transform;
+  -webkit-mask-image:linear-gradient(to top,#000 0%,#000 20%,transparent 46%);mask-image:linear-gradient(to top,#000 0%,#000 20%,transparent 46%)}
+.cloud-front img{opacity:0;transform:translateY(18%);transition:transform 1.6s cubic-bezier(.22,1,.36,1),opacity .9s}
+body.sky-on .cloud-front img{opacity:.8;transform:none}
 
-.lens{position:absolute;inset:0;perspective-origin:50% 43%;touch-action:pan-y;cursor:grab}
+/* ---------- the ring ---------- */
+.lens{position:absolute;inset:0;z-index:2;perspective-origin:50% 50%;touch-action:pan-y;cursor:grab}
 .lens.dragging{cursor:grabbing}
-.center{position:absolute;left:50%;top:43%;width:0;height:0;transform-style:preserve-3d}
-/* decorative only: no link, no click behaviour */
-.card{position:absolute;left:0;top:0;transform-style:preserve-3d;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:block;will-change:transform,opacity}
-.face{position:absolute;inset:0;border-radius:calc(20px * var(--k,1));overflow:hidden;background:#26234F;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  box-shadow:0 30px 60px -20px rgba(20,20,40,.45);transform:translateZ(0)}
+.center{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+/* cards are placed by the engine every frame: no CSS transitions on them; 270×480 as on the reference */
+.card{position:absolute;left:0;top:0;width:270px;height:480px;transform-style:preserve-3d;display:block;will-change:transform,opacity;transition:none}
+.card[data-outside] .face{transform:rotateY(180deg) translateZ(0)}
+.face{position:absolute;inset:0;border-radius:20px;overflow:hidden;background:#1d1d1f;transform:translateZ(0);
+  box-shadow:0 18px 36px -24px rgba(0,0,0,.45)}
 .face img,.face video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
 /* a clip is drawn only while it plays; paused ones fade back to the poster and drop out of compositing */
 .face video{opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
 .face video.live{opacity:1;visibility:visible;transition:opacity .5s}
-.face::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 22%,transparent 55%,rgba(0,0,0,.6));pointer-events:none}
-.label{position:absolute;left:6%;right:6%;bottom:5%;z-index:2;color:var(--c-paper);display:grid;grid-template-columns:1fr;gap:.25em .6em;align-items:end;
-  opacity:0;transform:translateY(8px);transition:opacity .35s var(--out),transform .35s var(--out)}
-.label b{font:500 calc(11px * var(--k,1))/1 var(--mono);letter-spacing:.12em;color:var(--c)}
-.label span{font:calc(20px * var(--k,1))/1.05 var(--serif)}
-.card:hover .label{opacity:1;transform:none}
-.tag{position:absolute;top:5%;left:6%;z-index:2;font:500 calc(10px * var(--k,1))/1 var(--mono);letter-spacing:.14em;color:var(--c-paper);padding:.5em .7em;border-radius:99px;background:rgba(248,248,246,.16);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;gap:.5em}
-.tag::before{content:"";width:.6em;height:.6em;border-radius:50%;background:var(--c)}
+/* hover label: slides open in the card's world colour */
+.card-label{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;
+  background:var(--world);color:var(--on);clip-path:inset(0 100% 0 0 round 12px);transition:clip-path .5s cubic-bezier(.22,1,.36,1) 50ms}
+.card-label b{flex:0 0 auto;font:500 12px var(--mono);letter-spacing:.12em}
+.card-label span{flex:1 1 0;min-width:0;font:21px/1.1 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (hover:hover){ .card:hover .card-label{clip-path:inset(0 round 12px)} }
 
 /* hover pill that follows the cursor */
-.pill{position:fixed;left:0;top:0;z-index:70;pointer-events:none;font:400 12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.2px;color:var(--c-paper);background:rgba(10,10,10,.82);
+.pill{position:fixed;left:0;top:0;z-index:70;pointer-events:none;font:400 15px/1 var(--serif);color:var(--c-paper);background:rgba(10,10,10,.82);
   padding:9px 12px;border-radius:99px;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:opacity .2s,transform .25s var(--out)}
 .pill.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
-/* ---------- loader ---------- */
-.loader{position:absolute;right:calc(var(--gutter) + 18px);bottom:12px;z-index:25;text-align:right;color:var(--ink);transition:opacity .6s ease,transform .9s var(--ease)}
-.loader small{display:block;font:400 12px/1 var(--mono);letter-spacing:.16em;color:var(--mute);margin-bottom:10px;margin-right:4px}
-.count{display:flex;align-items:flex-end;justify-content:flex-end;font-family:var(--mono);font-weight:400;font-size:clamp(84px,12vw,172px);line-height:.86;letter-spacing:-.06em}
-.digit{height:.86em;overflow:hidden;display:inline-block}
-.digit>span{display:flex;flex-direction:column;transition:transform .55s var(--out)}
-.digit>span>span{height:.86em;display:block}
-.count sup{font-size:22px;letter-spacing:0;margin-left:18px;align-self:flex-end;margin-bottom:.15em}
-body.ready .loader{opacity:0;transform:translateY(30px);pointer-events:none}
+/* ---------- below the frame: the sentence and the numbers ---------- */
+.below{position:relative;z-index:4;flex:0 0 auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:end;
+  padding:clamp(18px,3svh,30px) 48px clamp(22px,4svh,38px)}
+.below>:first-child{grid-column:1/span 9}
+.below>:last-child{grid-column:10/span 3;justify-self:end}
+.sentence-wrap{position:relative}
+.sentence{max-width:1100px;margin:0;font:400 clamp(32px,3.6vw,52px)/1.1 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+.wm{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+.wm>span{display:inline-block;transform:translateY(110%);
+  transition:transform .9s cubic-bezier(.22,1,.36,1) calc(.1s + var(--i) * 28ms),opacity .35s,color .35s}
+body.ready .wm>span{transform:none}
+.nowrap{white-space:nowrap}
+.choice{display:inline;font:inherit;color:inherit;white-space:nowrap;cursor:pointer;text-decoration:none}
+.choice-label{position:relative;display:inline-block;isolation:isolate}
+.marker{position:absolute;inset:.1em -.12em -.02em;z-index:-1;background:var(--world);transform:scaleX(0);transform-origin:0 50%;
+  transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.underline{position:absolute;left:0;right:0;bottom:.02em;height:max(3px,.055em);background:var(--world);transform:scaleX(0);transform-origin:0 50%;
+  transition:transform .8s cubic-bezier(.22,1,.36,1) calc(.35s + var(--i) * 28ms),height .35s cubic-bezier(.22,1,.36,1)}
+body.ready .underline{transform:none}
+.choice sup{position:relative;top:.5em;vertical-align:top;margin-left:.12em;font:max(10px,.19em)/1 var(--mono);letter-spacing:.08em;color:var(--ink-soft);
+  opacity:0;transition:opacity .6s ease .9s,color .35s}
+body.ready .choice sup{opacity:1}
+/* hovering a choice dims the rest of the sentence and fills that choice with its colour */
+.sentence:has(.choice:hover,.choice:focus-visible) .wm>span{opacity:.28;transition-delay:0s}
+.sentence .choice:is(:hover,:focus-visible) .wm>span{opacity:1;color:var(--on)}
+.choice:is(:hover,:focus-visible) .marker{transform:none}
+.choice:is(:hover,:focus-visible) sup{color:var(--h-ink)}
+.choice:focus-visible{outline:none}
+.choice:focus-visible .underline{height:max(4px,.09em)}
 
-/* ---------- bottom copy ---------- */
-.copy{position:absolute;left:0;right:0;bottom:0;min-height:var(--bottom);display:flex;align-items:flex-end;justify-content:space-between;gap:32px;padding:20px calc(var(--gutter) + 12px) 34px;z-index:10;color:var(--c-paper);pointer-events:none}
-.copy>*{pointer-events:auto}
-.copy::before{content:"";position:absolute;left:0;right:0;bottom:0;height:150%;z-index:-1;pointer-events:none;background:linear-gradient(0deg,rgba(10,6,12,.62),rgba(10,6,12,.28) 45%,rgba(10,6,12,0));opacity:0;transition:opacity 1.4s ease}
-body.sky-on .copy::before{opacity:1}
-.copy h1{font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.6vw,72px);line-height:1.02;letter-spacing:-.025em;max-width:16em;text-shadow:0 2px 30px rgba(0,0,0,.18)}
-.copy h1 em{font-style:italic}
-.copy .sub{margin-top:12px;font:400 15px/1.45 var(--sans);color:rgba(248,248,246,.86);max-width:34em;opacity:0;transform:translateY(10px);transition:opacity .8s var(--out) .6s,transform .8s var(--out) .6s}
-body.ready .copy .sub{opacity:1;transform:none}
-.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
-.w>span{display:inline-block;transform:translateY(135%);transition:transform 1s var(--out);transition-delay:calc(var(--i) * 24ms + .25s)}
-body.ready .w>span{transform:none}
-.ctas{display:flex;gap:10px;flex-shrink:0;align-items:center}
-.btn{position:relative;display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 22px;border-radius:99px;font:500 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;overflow:hidden;isolation:isolate;
-  opacity:0;transform:translateY(14px);transition:opacity .8s var(--out),transform .8s var(--out),color .35s,background-color .35s,border-color .35s}
-.btn:nth-child(1){transition-delay:.55s,.55s,0s,0s,0s}.btn:nth-child(2){transition-delay:.65s,.65s,0s,0s,0s}
-body.ready .btn{opacity:1;transform:none}
-.btn-solid{background:var(--c-paper);color:var(--ink)}
-.btn-solid:hover{background:var(--gold);color:var(--c-paper)}
-.btn-line{border:1px solid rgba(248,248,246,.7);color:var(--c-paper);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:rgba(248,248,246,.06)}
-.btn-line:hover{border-color:var(--c-paper);background:var(--c-paper);color:var(--ink)}
-.btn svg{transition:transform .35s var(--out)}
-.btn:hover svg{transform:translate(2px,-2px)}
+.meta-wrap{opacity:0;transform:translateY(14px);transition:opacity .8s ease .5s,transform .9s cubic-bezier(.22,1,.36,1) .5s}
+body.ready .meta-wrap{opacity:1;transform:none}
+.meta{display:flex;gap:clamp(20px,2.6vw,40px);margin:0}
+.meta>div{display:flex;flex-direction:column-reverse;align-items:flex-end;gap:6px}
+.meta dt{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.meta dd{margin:0;font:400 clamp(36px,3.4vw,52px)/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 
-/* ---------- responsive ---------- */
-@media (max-width:1100px){ .copy h1{font-size:clamp(30px,4.6vw,52px)} .copy .sub{font-size:14px} }
-@media (max-width:900px){
-  :root{--bottom:300px;--top:52px;--radius:18px}
-  .copy{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:20px;padding-bottom:28px}
-}
-@media (max-width:600px){
-  :root{--gutter:12px;--bottom:300px}
-  .copy h1{font-size:clamp(36px,10.5vw,44px)}
-  .copy .sub{font-size:14px}
-  .ctas{width:100%}
-  .btn{flex:1;justify-content:center}
-  .loader{right:16px}
-  .count{font-size:96px}
-  .btn{height:48px;padding:0 16px;font-size:11px;letter-spacing:.04em;white-space:nowrap;gap:8px}
-}
-@media (prefers-reduced-motion:reduce){
-  .hero *{transition-duration:.01ms!important;animation-duration:.01ms!important}
-}
-
-/* the deal: cards are placed by the engine every frame, so no CSS transitions on them */
-.card{transition:none}
-
-/* full ring while it opens: card backs stay visible (the engine hides cards behind the camera) */
-.center{--k:.9}
-.card{width:270px;height:480px;backface-visibility:visible;-webkit-backface-visibility:visible}
-.card .face{backface-visibility:visible;-webkit-backface-visibility:visible}
-
-/* ===== reference replica: ring geometry, sky reveal, front clouds ===== */
-.lens{perspective-origin:50% 50%}
-.center{top:50%}
-.card[data-outside] .face{transform:rotateY(180deg) translateZ(0)}
-/* the loader screen clears in ~0.45s, revealing a still sky (the reference's sky doesn't move) */
-.sky{transition:opacity .45s ease}
-.cloud-front{position:absolute;inset:-4%;z-index:3;pointer-events:none;
-  -webkit-mask-image:linear-gradient(to top,#000 0%,#000 20%,transparent 46%);mask-image:linear-gradient(to top,#000 0%,#000 20%,transparent 46%)}
-.cloud-front img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:hue-rotate(-14deg) saturate(1.25) brightness(1.22) contrast(.9);
-  opacity:0;transform:translateY(18%);transition:transform 1.6s cubic-bezier(.22,1,.36,1),opacity .9s;will-change:transform}
-body.sky-on .cloud-front img{opacity:.92;transform:none}
-@media (prefers-reduced-motion:reduce){.cloud-front img{transition:none}}
-
-.cloud-front::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(90,150,255,.42),rgba(130,175,255,.14) 38%,rgba(255,200,160,0) 60%,rgba(255,190,140,.18))}
-
-/* ===== loading screen, matched to avivashishta.com (values read from the live site) =====
-   neutral paper #F3F3F1 and ink #111 (no blue tints), Geist Mono odometer bottom-right,
-   the logo rolling in top-left, and a golden-hour grade on the sky. */
-.face{background:#1d1d1f}
-
-/* counter */
-.loader{right:5vw;bottom:4vh;display:flex;flex-direction:column;align-items:flex-end;color:#111;
+/* ---------- loader: counter bottom-right ---------- */
+.loader{position:absolute;right:5vw;bottom:4vh;z-index:25;display:flex;flex-direction:column;align-items:flex-end;color:var(--h-ink);pointer-events:none;
   transition:opacity .5s,transform .6s cubic-bezier(.6,0,.8,.4)}
-.loader small{font:400 12px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#6E6E73;margin:0 0 4px}
-.count{font-family:var(--mono);font-weight:400;font-size:clamp(80px,12vw,180px);line-height:1.1;letter-spacing:-.09em;font-variant-numeric:tabular-nums;align-items:flex-end}
-.digit{height:1.1em;margin-right:-.09em;letter-spacing:0}
+.loader small{font:400 12px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 4px}
+.count{display:flex;align-items:flex-end;font:400 clamp(80px,12vw,180px)/1.1 var(--mono);letter-spacing:-.09em;font-variant-numeric:tabular-nums}
+.digit{height:1.1em;overflow:hidden;display:inline-block;margin-right:-.09em;letter-spacing:0}
 .digit:nth-child(3){margin-right:0}
-.digit>span{transition:transform .7s cubic-bezier(.22,1,.36,1)}
-.digit>span>span{height:1.1em;line-height:1.1}
+.digit>span{display:flex;flex-direction:column;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.digit>span>span{display:block;height:1.1em;line-height:1.1}
 .count sup{font-size:.22em;letter-spacing:0;margin:0 0 .75em 22px;align-self:flex-end;line-height:1}
-body.ready .loader,body.sky-on .loader{opacity:0;transform:translateY(-30px)}
-@media (max-width:600px){ .loader{right:5vw;bottom:7vh} .count{font-size:clamp(80px,12vw,180px)} }
-@media (max-height:450px){ .count{font-size:72px} }
+body.sky-on .loader{opacity:0;transform:translateY(-30px)}
 
-/* logo: one masked piece per letter, each rolls up into place */
-.loader-brand{--lbh:clamp(40px,6vw,100px);position:absolute;left:var(--edge);top:3.2vh;z-index:30;margin:0;display:flex;height:var(--lbh);
-  color:#111;transform-origin:0 0;pointer-events:none}
-.lb-mask{display:block;overflow:hidden;height:100%;width:calc(var(--lbh) * (var(--b) - var(--a)) / 75)}
-.lb-piece{display:block;width:100%;height:100%;transform-origin:0 100%;animation:lb-letter 1s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.15s + var(--i) * 60ms)}
-.lb-glyph{display:block;height:100%;width:calc(var(--lbh) * 504 / 75);margin-left:calc(var(--lbh) * var(--a) / -75);background:currentColor;
-  -webkit-mask:url(/brand/soconn-logo.png) 0 0/100% 100% no-repeat;mask:url(/brand/soconn-logo.png) 0 0/100% 100% no-repeat}
+/* ---------- loader: the wordmark rolls in letter by letter, top-left ---------- */
+.loader-brand{position:absolute;left:4vw;top:3.2vh;z-index:102;margin:0;display:flex;pointer-events:none;transform-origin:0 0;
+  font:400 clamp(64px,9vw,150px)/.95 var(--serif);letter-spacing:-.03em;color:var(--h-ink);will-change:transform}
+.lb-mask{display:inline-block;overflow:hidden;vertical-align:bottom}
+.lb-mask>span{display:inline-block;transform-origin:0 100%;animation:lb-letter 1s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.15s + var(--i) * 60ms)}
 @keyframes lb-letter{from{transform:translateY(105%) rotate(8deg)}to{transform:none}}
-/* once it has landed it is drawn as one image, so no seams show while it scales into the header */
-.loader-brand::after{content:"";position:absolute;inset:0;background:currentColor;opacity:0;
-  -webkit-mask:url(/brand/soconn-logo.png) 0 0/100% 100% no-repeat;mask:url(/brand/soconn-logo.png) 0 0/100% 100% no-repeat}
-.loader-brand.whole::after{opacity:1}
-.loader-brand.whole .lb-mask{visibility:hidden}
-@media (max-width:600px){ .loader-brand{top:2vh} }
-@media (prefers-reduced-motion:reduce){ .loader-brand{display:none} }
+/* while it flies into the header the letters must not be clipped */
+.loader-brand.flying .lb-mask{overflow:visible}
 
-/* sky: the photo at 80% over the paper, graded to the reference's golden hour
-   (blue top → lilac → peach → gold, sampled from the reference) instead of the old blue cast */
-.sky{transition:opacity .6s ease-out}
-.sky video,.sky img,.cloud-front img{filter:brightness(1.3) contrast(.82) saturate(1.2);object-position:60% 35%}
-.sky img{opacity:.8}
-.sky::after,.cloud-front::after{background:linear-gradient(180deg,#8caedd 0%,#9bb4db 20%,#cbbed0 42%,#eac5ba 62%,#f0d1b2 82%,#d9bebf 100%);mix-blend-mode:color;opacity:.9}
-/* the front-cloud tint belongs to the sky: nothing of it shows on the loading screen */
-.cloud-front::after{opacity:0;transition:opacity .6s ease-out}
-body.sky-on .cloud-front::after{opacity:.9}
-
-/* ===== type, after asapiece.com: Helvetica statement + small bracketed descriptions ===== */
-.copy h1{font:700 clamp(34px,min(5.2vw,7vh),96px)/.94 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.019em;text-transform:uppercase;max-width:16em}
-.copy h1 em{font-style:normal;color:var(--c-accent-soft)}
-.copy .sub{margin-top:20px;font:400 14px/18px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.2px;text-transform:uppercase;color:rgba(248,248,246,.78);max-width:30em}
-.copy .sub::before{content:"["}
-.copy .sub::after{content:"]"}
-.btn{font:400 12px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.2px;text-transform:uppercase;height:44px;padding:0 18px}
+/* ---------- small screens: the reference's breakpoints ---------- */
+@media (max-width:900px){
+  .below{grid-template-columns:1fr;row-gap:16px;padding:18px 20px 22px}
+  .below>:first-child,.below>:last-child{grid-column:1;justify-self:start}
+  .meta>div{align-items:flex-start}
+}
 @media (max-width:600px){
-  .copy h1{font-size:clamp(32px,9.6vw,44px)}
-  .copy .sub{font-size:13px;line-height:17px}
-  .btn{height:44px;font-size:11px;letter-spacing:-.2px}
+  .stage{inset:60px 0 0;padding-top:6px}
+  .world-frame{margin:10px 10px 0;clip-path:inset(0 round 20px)}
+  .sentence{font-size:clamp(28px,8vw,36px);line-height:1.12}
+  .choice sup{display:none}
+  .loader{bottom:7vh}
+  .loader-brand{top:2vh}
+}
+@media (max-height:450px){ .count{font-size:72px} }
+@media (prefers-reduced-motion:reduce){
+  .hero *,.hero *::before,.hero *::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+  .loader-brand{display:none}
 }

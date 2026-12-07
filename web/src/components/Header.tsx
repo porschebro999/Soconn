@@ -1,21 +1,52 @@
 "use client";
 
-/* Site header, after madeinevolve.com: one thin fixed bar in small Helvetica.
-   - Over the hero it has no background and light text.
-   - Over any other section a 34px band in that section's own colour drops in
-     (clip-path, 0.4s, cubic-bezier(1,0,0,1)) and the text takes the contrast colour.
-   - Left: the logo. Desktop: the shared nav links; on the right the light/dark switch, "Let's Talk" and "Menu".
-     Under 1024px: logo, the switch and "Menu". The menu itself is SiteMenu, shared by every page. */
-import { useEffect, useRef } from "react";
-import { CTA_LABEL } from "@/lib/content";
+/* Home header, after avivashishta.com: the serif wordmark (42px), then the pages as a muted slash list (26px),
+   each filling with its world colour on hover; on the right a Light / Dark switch in the same style.
+   Hovering the wordmark swaps it for the one-line promise and hides the nav.
+   Over any section below the hero a band in that section's colour drops in behind it (unchanged). */
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { NAV, POSITIONING } from "@/lib/content";
+import { getMode, switchMode, type Mode } from "@/lib/theme";
+import { WORLDS } from "@/lib/worlds";
 import "@/app/header.css";
-import ThemeToggle from "@/components/ui/ThemeToggle";
-import ContactPop from "@/components/ui/ContactPop";
-import SiteMenu from "@/components/SiteMenu";
-import NavLinks from "@/components/NavLinks";
+
+const NAV_WORLD = [WORLDS.blue, WORLDS.red, WORLDS.yellow];
+
+function ModeSwitch() {
+  const [mode, setMode] = useState<Mode>("light");
+  const btn = useRef<Record<Mode, HTMLButtonElement | null>>({ light: null, dark: null });
+  useEffect(() => {
+    setMode(getMode());
+    const on = (e: Event) => setMode((e as CustomEvent<Mode>).detail);
+    window.addEventListener("soconn:mode", on);
+    return () => window.removeEventListener("soconn:mode", on);
+  }, []);
+  const opt = (m: Mode, label: string, slash: boolean) => (
+    <span className="mode-option">
+      {slash && <span className="mode-slash" aria-hidden="true">/</span>}
+      <button
+        type="button"
+        ref={(el) => { btn.current[m] = el; }}
+        aria-pressed={mode === m}
+        onClick={() => { if (mode !== m) switchMode(btn.current[m]); }}
+      >
+        {label}
+      </button>
+    </span>
+  );
+  return (
+    <div className="mode-switch" role="group" aria-label="Colour mode">
+      {opt("light", "Light", false)}
+      {opt("dark", "Dark", true)}
+    </div>
+  );
+}
 
 export default function Header() {
   const head = useRef<HTMLElement>(null);
+  const path = usePathname();
 
   /* band + text colour from whatever section sits under the bar */
   useEffect(() => {
@@ -23,7 +54,7 @@ export default function Header() {
     let raf = 0, lastBg = "", lastBand = false;
     const update = () => {
       raf = 0;
-      const y = Math.min(17, h.offsetHeight / 2);
+      const y = Math.min(34, h.offsetHeight / 2);
       let band = false, bg = "";
       for (const el of document.querySelectorAll<HTMLElement>("[data-theme]")) {
         const r = el.getBoundingClientRect();
@@ -56,21 +87,37 @@ export default function Header() {
 
   return (
     <>
-      <header className="hd" ref={head}>
-        <a className="hd-logo" href="#top" aria-label="Soconn Media, back to top">
-          <span className="brand-logo" aria-hidden="true" />
-        </a>
-        <nav className="hd-nav" aria-label="Main">
-          <NavLinks />
-        </nav>
-        <div className="hd-r">
-          <ThemeToggle className="hd-mode" />
-          <ContactPop className="hd-cta" label={CTA_LABEL} />
-          <SiteMenu className="hd-menu" />
+      <header className="hd site-header" ref={head}>
+        <div className="site-left">
+          <a className="site-mark" href="#top" aria-label="Soconn Media, back to top">
+            <span className="site-wordmark" aria-hidden="true">
+              <span className="wordmark-name">
+                <span className="wordmark-first">Soconn</span>
+                <span className="wordmark-last"> Media</span>.
+              </span>
+              <span className="wordmark-name wordmark-line">{POSITIONING.promise}</span>
+            </span>
+          </a>
+          <nav className="world-nav" aria-label="Main">
+            {NAV.map((n, i) => (
+              <span className="world-option" key={n.href}>
+                <span className="mode-slash" aria-hidden="true">/</span>
+                <Link
+                  className="world-link"
+                  href={n.href}
+                  style={{ "--world": NAV_WORLD[i % 3].world, "--world-on": NAV_WORLD[i % 3].on } as CSSProperties}
+                  aria-current={path === n.href || path.startsWith(n.href + "/") ? "page" : undefined}
+                >
+                  {n.label}
+                </Link>
+              </span>
+            ))}
+          </nav>
         </div>
+        <ModeSwitch />
       </header>
 
-      <div className="pill" aria-hidden="true">PLAY</div>
+      <div className="pill" aria-hidden="true">Play</div>
     </>
   );
 }

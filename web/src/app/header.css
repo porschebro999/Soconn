@@ -1,56 +1,72 @@
 /* =====================================================================
-   HEADER — after madeinevolve.com: a fixed 34px bar, 12px Helvetica Neue,
-   no background over the hero, a band in the section's colour elsewhere.
+   HEADER — after avivashishta.com (values read from the live site):
+   padding 26px 40px 0, serif wordmark 42px/.95, nav and switch 26px muted with "/" separators,
+   each link filling with its world colour on hover. Fixed, so a band in the section's colour
+   can drop in behind it below the hero.
    ===================================================================== */
 .hd{
-  --bt:34px; --hd-band:#000; --hd-c:var(--c-paper);
-  position:fixed;inset:0 0 auto 0;z-index:60;height:var(--bt);
-  font:400 12px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.2px;
-  color:var(--hd-c);pointer-events:none;transition:color .4s cubic-bezier(1,0,0,1)}
+  --hd-band:#000; --hd-c:#111; --hd-mute:#8e8e93;
+  position:fixed;inset:0 0 auto 0;z-index:60;height:68px;
+  display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 40px 0;
+  color:var(--hd-c);pointer-events:none;
+  transition:color .4s cubic-bezier(1,0,0,1),opacity .6s ease}
 .hd a,.hd button{pointer-events:auto;color:inherit;text-decoration:none}
 /* the band drops in from the top */
-.hd::before{content:"";position:absolute;inset:0 0 auto 0;height:var(--bt);background:var(--hd-band);
+.hd::before{content:"";position:absolute;inset:0;background:var(--hd-band);z-index:-1;
   clip-path:inset(0 0 100%);transition:clip-path .4s cubic-bezier(1,0,0,1);pointer-events:none}
 .hd.hb::before{clip-path:inset(0)}
-.hd.hb{--hd-c:#BEBEBE}
+.hd.hb{--hd-c:#f3f3f1;--hd-mute:#8e8e93;padding-bottom:0}
 .hd.hb.on-light{--hd-c:#111}
 
-/* logo: the wordmark */
-.hd-logo{position:absolute;left:var(--edge);top:8px;display:flex;align-items:center;gap:8px;height:18px;white-space:nowrap}
+.site-left{display:flex;align-items:baseline;gap:.3em}
+.site-mark{display:block}
+.site-wordmark{position:relative;display:grid;white-space:nowrap;clip-path:inset(0 -100vw 0 0);margin-bottom:-12px;padding-bottom:12px}
+.wordmark-name{grid-area:1/1;font:400 42px/.95 var(--serif);letter-spacing:-.03em;
+  transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .4s}
+.wordmark-first{display:inline-block;line-height:.95}
+.wordmark-last{transition:opacity .6s ease}
+.wordmark-line{position:absolute;top:0;left:0;opacity:0;transform:translateY(145%)}
+.site-mark:hover .wordmark-name:not(.wordmark-line),.site-mark:focus-visible .wordmark-name:not(.wordmark-line){opacity:0;transform:translateY(-105%)}
+.site-mark:hover .wordmark-line,.site-mark:focus-visible .wordmark-line{opacity:1;transform:none}
+.world-nav{transition:opacity .3s,transform .5s cubic-bezier(.22,1,.36,1)}
+.site-left:has(.site-mark:hover,.site-mark:focus-visible) .world-nav{opacity:0;pointer-events:none;transform:translateY(-6px)}
 
-/* compact nav */
-/* nav starts on the second column of the page grid (the case-study grid below: 3 columns, 16px gaps) */
-.hd-nav{position:absolute;left:calc(var(--edge) + (100% - 2 * var(--edge) - 2 * var(--s-2)) / 3 + var(--s-2));top:10.5px;display:flex;gap:var(--s-3)}
-.hd-nav a,.hd-cta{opacity:.96}
-.hd-nav a:hover{opacity:1}
-.hd-cta:hover{opacity:1}
-/* right-hand group: mode switch, contact, menu */
-.hd-r{position:absolute;right:var(--edge);top:10.5px;display:flex;align-items:center;gap:var(--s-3)}
-.hd-r>*{pointer-events:auto}
-.hd-menu{background-color:transparent;border:0;padding:0;cursor:pointer;color:inherit;
-  font:inherit;letter-spacing:inherit;text-transform:inherit;opacity:.96}
-.hd-menu::before{content:"";display:inline-block;width:5px;height:5px;margin:0 6px 1px 0;background:var(--c-accent);vertical-align:middle}
-.hd-menu:hover{opacity:1}
+.world-nav,.mode-switch{display:flex;align-items:baseline;font:400 26px/1 var(--serif);letter-spacing:-.02em}
+.world-option,.mode-option{display:inline-flex;align-items:baseline}
+.mode-slash{color:var(--hd-mute);margin:0 .3em}
+.world-option:first-child .mode-slash{margin-left:0}
+.world-link,.mode-switch button{position:relative;white-space:nowrap;isolation:isolate;padding:4px 0;color:var(--hd-mute);transition:color .3s}
+.world-link{background:linear-gradient(var(--world),var(--world)) 0 calc(100% - 2px)/0 3px no-repeat}
+.world-link::before,.mode-switch button::before{content:"";position:absolute;inset:.14em -.12em .06em;z-index:-1;background:var(--world,var(--hd-c));
+  transform:scaleX(0);transform-origin:100% 50%;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.world-link:hover::before,.world-link:focus-visible::before,.mode-switch button:hover::before,.mode-switch button:focus-visible::before{transform:none;transform-origin:0 50%}
+.world-link:hover,.world-link:focus-visible{color:var(--world-on)}
+.world-link[aria-current="page"]{color:var(--hd-c);background-size:100% 3px}
+.world-link[aria-current="page"]:hover{color:var(--world-on)}
+.mode-switch button{font:inherit;background:none;border:0;cursor:pointer}
+.mode-switch button:hover,.mode-switch button:focus-visible{color:#f3f3f1}
+.hd.hb:not(.on-light) .mode-switch button:hover,.hd.hb:not(.on-light) .mode-switch button:focus-visible{color:#111}
+.mode-switch button[aria-pressed="true"]{color:var(--hd-c)}
+.mode-switch button[aria-pressed="true"]:hover{color:#f3f3f1}
+.hd.hb:not(.on-light) .mode-switch button[aria-pressed="true"]:hover{color:#111}
 
-/* loading screen: the bar is hidden while the loader logo is on screen; it fades in once that logo
-   has shrunk into the header logo's place (see .loader-brand in hero.css) */
+/* loading screen: the bar is hidden while the loader wordmark is on screen; it fades in as that wordmark
+   lands on the header's (see .loader-brand in hero.css) */
 body.loading .hd{opacity:0}
-.hd{transition:color .4s cubic-bezier(1,0,0,1),opacity .6s ease}
-body.loading .hd-nav,body.loading .hd-r{opacity:0}
-.hd-nav,.hd-r{transition:opacity .8s cubic-bezier(.16,1,.3,1) .2s}
+body.loading .world-nav,body.loading .mode-switch,body.loading .wordmark-last{opacity:0}
+.mode-switch{transition:opacity .8s cubic-bezier(.16,1,.3,1) .2s}
+body.landing .wordmark-name:not(.wordmark-line){visibility:hidden}
 
-/* full-screen menu open: plain white text, no band */
-body.menu-open .hd{--hd-c:var(--c-paper)}
-body.menu-open .hd::before{clip-path:inset(0 0 100%)}
-body.menu-open .hd-nav,body.menu-open .hd-cta,body.menu-open .hd-mode{opacity:0;pointer-events:none}
-
-@media (max-width:1023px){
-  .hd{--bt:44px}
-  .hd-logo{left:var(--edge);top:13px}
-  .hd-nav,.hd-cta{display:none}
-  .hd-r{right:var(--edge);top:50%;transform:translateY(-50%);gap:var(--s-3);font-size:11px;letter-spacing:-.2px}
-  .hd-menu{padding:6px 0;font-size:11px;letter-spacing:-.2px}
+@media (max-width:600px){
+  .hd{gap:12px;padding:18px 20px 0;height:60px}
+  .wordmark-last{display:none}
+  .wordmark-name{font-size:32px}
+  .world-nav,.mode-switch{font-size:19px}
 }
+/* our page names are longer than the reference's: the type steps down so the bar stays on one line */
+@media (max-width:480px){ .world-nav,.mode-switch{font-size:17px} }
+@media (max-width:400px){ .world-nav,.mode-switch{font-size:15px} }
+@media (max-width:350px){ .world-nav,.mode-switch{font-size:13px} }
 @media (prefers-reduced-motion:reduce){
-  .hd,.hd *,.hd::before{transition-duration:.01ms!important}
+  .hd,.hd *,.hd::before,.hd *::before{transition-duration:.01ms!important}
 }
