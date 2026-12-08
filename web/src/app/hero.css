@@ -195,6 +195,8 @@ body.sky-on .loader{opacity:0;transform:translateY(-30px)}
 .hp-meta b i{width:8px;height:8px;background:var(--world)}
 .hp[data-ai]{background:#1a1a1c}
 .hp[data-ai] .hp-meta{color:#a3a3a5}
+.hp[data-ai] .hp-meta b{color:#fff}
+.hp[data-ai] .hp-meta b i{background:#fff}
 .hp-ask{display:none;margin:0;padding:22px 16px 6px;font:28px/1.1 var(--serif);color:#fff}
 .hp[data-ai] .hp-ask{display:block}
 .hp-caret{display:inline-block;width:2px;height:.9em;margin-left:4px;vertical-align:-.1em;background:#6ee7b7;animation:hp-blink 1s step-end infinite}

@@ -90,7 +90,8 @@ export default function Clients() {
         <p className="sc-eyebrow"><b>(05)</b> Clients</p>
         <p className="sc-label hm-head-r">{names.length} brands</p>
       </div>
-      <h2 id="cl-title" className="cl-title sc-label" data-in>Brands we have worked with</h2>
+      <h2 id="cl-title" className="cl-title sc-display" data-in>{names.length} brands,<br /><i>one studio.</i></h2>
+      <p className="cl-hint sc-label" data-in>Brands we have worked with, from façades to desserts</p>
       <ul className="cl-list">
         {names.map((n) => {
           const s = shotFor(n);
