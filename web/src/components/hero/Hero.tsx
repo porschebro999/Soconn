@@ -12,6 +12,32 @@ import { WORLDS } from "@/lib/worlds";
 
 const LOADER_WORD = "Soconn.";
 
+/* drifting petals and light motes, placed as on the reference (red and yellow, its world colours) */
+type Petal = { l: number; t: number; w: number; c: "red" | "yellow"; d: number; dl: number; flip?: boolean };
+const PETALS_BACK: Petal[] = [
+  { l: 4, t: 14, w: 9, c: "red", d: 29, dl: 0, flip: true }, { l: 14, t: 4, w: 7, c: "yellow", d: 34, dl: -12 },
+  { l: 24, t: 26, w: 8, c: "red", d: 31, dl: -21 }, { l: 36, t: 10, w: 6, c: "yellow", d: 37, dl: -5, flip: true },
+  { l: 46, t: 30, w: 9, c: "red", d: 27, dl: -16 }, { l: 56, t: 6, w: 7, c: "yellow", d: 33, dl: -27 },
+  { l: 66, t: 20, w: 8, c: "red", d: 30, dl: -9, flip: true }, { l: 76, t: 2, w: 6, c: "yellow", d: 36, dl: -24 },
+  { l: 86, t: 24, w: 9, c: "red", d: 28, dl: -3 }, { l: 94, t: 12, w: 7, c: "yellow", d: 35, dl: -18, flip: true },
+  { l: 30, t: 44, w: 6, c: "red", d: 39, dl: -31 }, { l: 60, t: 40, w: 7, c: "yellow", d: 32, dl: -13 },
+];
+const PETALS_FRONT: Petal[] = [
+  { l: 10, t: 50, w: 14, c: "yellow", d: 23, dl: -6, flip: true }, { l: 40, t: 62, w: 12, c: "red", d: 26, dl: -19 },
+  { l: 70, t: 56, w: 16, c: "red", d: 21, dl: -11 }, { l: 88, t: 46, w: 13, c: "yellow", d: 24, dl: -2, flip: true },
+  { l: 52, t: 70, w: 11, c: "yellow", d: 28, dl: -23 },
+];
+// [left %, top %, size px, duration s, delay s]
+const MOTES: Array<[number, number, number, number, number]> = [
+  [8, 62, 10, 14, -2], [18, 40, 6, 18, -9], [27, 70, 14, 16, -5], [36, 52, 8, 20, -13], [44, 30, 5, 17, -3],
+  [53, 66, 12, 15, -11], [61, 44, 7, 19, -7], [69, 74, 16, 14, -1], [77, 36, 6, 21, -15], [85, 58, 11, 16, -8],
+  [92, 46, 7, 18, -4], [13, 82, 9, 22, -17], [48, 84, 13, 17, -6], [72, 22, 5, 23, -19],
+];
+const petalStyle = (p: Petal): CSSProperties => ({
+  left: `${p.l}%`, top: `${p.t}%`, width: p.w, height: +(p.w * 0.62).toFixed(2),
+  background: WORLDS[p.c].world, animationDuration: `${p.d}s`, animationDelay: `${p.dl}s`,
+});
+
 /* real numbers only, counted from content.ts */
 const STATS = [
   { label: "Clients", value: CLIENTS.onSite.length + CLIENTS.drive.length },
@@ -54,20 +80,32 @@ export default function Hero() {
     <section className="hero" data-theme="light" id="top" ref={ref} aria-labelledby="home-heading">
       <div className="stage">
         <div className="world-frame" data-open="">
+          {/* back of the world: the painted sky (Marine Drive blue) and the far petals */}
           <div className="world-view">
             <div className="sky">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/hero/marine-drive.jpg" alt="" fetchPriority="high" />
+              <img src="/hero/sky-blue.webp" alt="" fetchPriority="high" decoding="async" />
+            </div>
+            <div className="petals" aria-hidden="true">
+              {PETALS_BACK.map((p, i) => <span className="petal" key={i} data-flip={p.flip ? "" : undefined} style={petalStyle(p)} />)}
             </div>
           </div>
           <div className="lens" aria-hidden="true">
             <div className="center" />
           </div>
-          {/* the bay rises in front of the lower ring as the world is revealed */}
+          {/* front of the world: the cloud bank rises over the lower ring, near petals and motes drift past */}
           <div className="world-view world-front" aria-hidden="true">
-            <div className="cloud-front">
+            <div className="cloud-layer">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/hero/marine-drive.jpg" alt="" />
+              <img src="/hero/clouds-front-blue.webp" alt="" decoding="async" />
+            </div>
+            <div className="petals">
+              {PETALS_FRONT.map((p, i) => <span className="petal" key={i} data-flip={p.flip ? "" : undefined} style={petalStyle(p)} />)}
+            </div>
+            <div className="motes">
+              {MOTES.map(([l, t, s, d, dl], i) => (
+                <span className="mote" key={i} style={{ left: `${l}%`, top: `${t}%`, width: s, height: s, animationDuration: `${d}s`, animationDelay: `${dl}s` }} />
+              ))}
             </div>
           </div>
         </div>

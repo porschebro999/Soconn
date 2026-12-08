@@ -77,7 +77,7 @@ export function initHero(root: HTMLElement): () => void {
     el.setAttribute("aria-hidden", "true");
     el.innerHTML = `<span class="face">
         <img alt="" draggable="false" loading="eager" decoding="async">
-        <video muted loop playsinline preload="metadata"></video>
+        <video muted loop playsinline preload="none"></video>
         <span class="card-label"><b></b><span></span></span>
       </span>`;
     center.appendChild(el);
@@ -110,19 +110,24 @@ export function initHero(root: HTMLElement): () => void {
   setCount(0);
 
   /* ---------- the two values that drive everything ----------
-     formation 0→1 deals the cards (2.2 s, linear, as in the reference recording); the counter is this same
-     value, so it reaches 100 exactly as the last card lands. expansion 0→1 opens the ring (1.4 s on the
-     reference curve) after a short beat with the finished ring. GSAP owns the timing; one ticker callback
-     renders every frame. */
-  const FORMATION = 2.2, HOLD = 0.15, OPEN = 1.4;
+     formation 0→1 deals the cards (2.2 s, linear, as in the reference recording); expansion 0→1 opens the ring
+     (1.5 s on the reference curve) after a short beat with the finished ring. GSAP owns the timing; one ticker
+     callback renders every frame. The counter runs on the same clock and reaches 100 about a second before
+     the last card lands, as on the reference. */
+  const FORMATION = 2.2, HOLD = 0.25, OPEN = 1.5, COUNT_DONE = FORMATION - 1; // 100 lands 1 s before the last card
+  /* the opening, in seconds after the sky appears (read frame by frame from the reference recording):
+     the wordmark flies to the header, then the frame closes, then the header and sentence come in */
+  const T_BRAND = 0.2, T_FRAME = 1.0, T_CHROME = 1.15;
   const state = { formation: 0, expansion: 0 };
-  let formed = false, opening = false, settledAt = 0;
-  /* once the ring lands, every card buffers its reel ahead of time so playback starts instantly;
-     data-saver connections and phones keep buffering on demand */
+  let formed = false, opening = false, settledAt = 0, dealing = false;
+  let turn0: number[] | null = null; // each card's lap count when the ring lands (reels recycle from there)
+  /* once the centre reels have started, every card buffers its reel ahead of time, one by one, so playback starts instantly;
+     data-saver connections and phones keep buffering on demand. Nothing is fetched for the reels before that,
+     so the loading screen only decodes the covers. */
   const warm = () => {
     const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
     if (nav.connection?.saveData || matchMedia("(max-width: 600px)").matches) return;
-    cards.forEach((c) => { if (c.v.preload !== "auto") c.v.preload = "auto"; });
+    cards.forEach((c, i) => later(1.4 + i * 0.25, () => { if (c.v.preload !== "auto") c.v.preload = "auto"; }));
   };
   let spin = 0, vel = 0, dragging = false;
   let mx = 0, my = 0, tmx = 0, tmy = 0;
@@ -133,15 +138,19 @@ export function initHero(root: HTMLElement): () => void {
   const tweens: gsap.core.Tween[] = [];
   const later = (s: number, fn: () => void) => tweens.push(gsap.delayedCall(s, fn) as unknown as gsap.core.Tween);
 
-  /* the covers on the ring: the counter holds at 99 until they are in (8 s at most) */
+  /* the covers on the ring, plus the sky and cloud bank decoded ahead of the reveal (a decode on the reveal
+     frame would stall it): the counter holds at 99 until they are in (8 s at most) */
   const imgs = cards.map((c) => c.img);
   let loaded = 0;
   imgs.forEach((im) => {
     if (im.complete && im.naturalWidth) loaded++;
     else { const done = () => { loaded++; im.removeEventListener("load", done); im.removeEventListener("error", done); }; im.addEventListener("load", done); im.addEventListener("error", done); }
   });
+  let worldReady = false;
+  Promise.all([...frame.querySelectorAll<HTMLImageElement>(".sky img, .cloud-layer img")].map((im) => im.decode().catch(() => {})))
+    .then(() => { worldReady = true; });
   const started = performance.now();
-  const assetsReady = () => loaded >= imgs.length || performance.now() - started > 8000;
+  const assetsReady = () => (loaded >= imgs.length && worldReady) || performance.now() - started > 8000;
 
   /* the frame's distance to each edge of the hero (= the screen at the top of the page): while open, its clip
      and the world layers reach exactly to the screen edges */
@@ -161,7 +170,7 @@ export function initHero(root: HTMLElement): () => void {
     root.querySelectorAll<HTMLElement>("[data-count]").forEach((el, i) => {
       const to = Number(el.dataset.count), o = { v: 0 };
       el.textContent = "0";
-      tweens.push(gsap.to(o, { v: to, duration: 1.2, delay: 0.5 + i * 0.08, ease: "power3.out", onUpdate: () => { el.textContent = String(Math.round(o.v)); } }));
+      tweens.push(gsap.to(o, { v: to, duration: 1.2, delay: 0.6 + i * 0.08, ease: "power3.out", onUpdate: () => { el.textContent = String(Math.round(o.v)); } }));
     });
   };
 
@@ -172,12 +181,16 @@ export function initHero(root: HTMLElement): () => void {
     body.classList.add("framed", "ready");
     window.__heroReady = true;
     window.__lenis?.start();
-    window.dispatchEvent(new Event("hero:ready"));
+    // listeners re-measure the page (ScrollTrigger.refresh, a long task on slow devices): only once the frame
+    // has finished closing, so it never lands in the middle of that move
+    later(1.0, () => window.dispatchEvent(new Event("hero:ready")));
     if (!reduce) countUp();
+    // the header has faded in over the landed loader wordmark: hand over to the header's own
+    later(0.65, () => { if (brand) brand.style.visibility = "hidden"; body.classList.remove("landing"); });
   }
 
-  /* the loader wordmark ("Soconn.") shrinks into the header's while the world closes (1.2 s, slow in and out);
-     the header's own wordmark takes over once it has landed */
+  /* the loader wordmark ("Soconn.") shrinks onto the header's while the ring opens (0.9 s, slow in and out);
+     its full stop goes as the sky comes in, since the header's carries on with " Media." */
   const brand = root.querySelector<HTMLElement>(".loader-brand");
   function landBrand() {
     if (!brand) return;
@@ -187,32 +200,73 @@ export function initHero(root: HTMLElement): () => void {
     brand.classList.add("flying");
     const b = brand.getBoundingClientRect(), t = target.getBoundingClientRect();
     const k = parseFloat(getComputedStyle(target).fontSize) / parseFloat(getComputedStyle(brand).fontSize);
-    tweens.push(gsap.to(brand, {
-      x: t.left - b.left, y: t.top - b.top, scale: k, duration: 1.2, ease: "power3.inOut",
-      onComplete: () => { brand.style.visibility = "hidden"; body.classList.remove("landing"); },
-    }));
+    tweens.push(gsap.to(brand, { x: t.left - b.left, y: t.top - b.top, scale: k, duration: 0.9, ease: "power2.inOut" }));
   }
 
   function open() {
     if (opening) return;
     opening = true;
     body.classList.add("sky-on");
-    frame.removeAttribute("data-open"); // the world closes into the rounded frame (CSS: clip 1.1 s, zoom 1.4 s)
-    landBrand();
+    const dot = brand?.lastElementChild;
+    if (dot) tweens.push(gsap.to(dot, { opacity: 0, duration: 0.2 }));
     tweens.push(gsap.to(state, { expansion: 1, duration: OPEN, ease: "reelOpen", onComplete: () => { settledAt = performance.now(); warm(); } }));
-    later(0.2, chrome); // header, sentence and numbers land with the frame
+    later(T_BRAND, landBrand);
+    later(T_FRAME, () => frame.removeAttribute("data-open")); // the world closes into the rounded frame (CSS: clip 1.1 s, zoom 1.4 s)
+    later(T_CHROME, chrome); // header, sentence and numbers come in as the frame closes
   }
   const tryOpen = () => { if (formed && !opening) { if (assetsReady()) open(); else timers.push(window.setTimeout(tryOpen, 80)); } };
-  tweens.push(gsap.to(state, { formation: 1, duration: FORMATION, ease: "none", onComplete: () => {
-    later(HOLD, () => { formed = true; tryOpen(); });
-  } }));
+  /* the four reels that will sit in the centre when the ring lands (the spin is the same every time: 9°/s
+     through the deal and the beat, rising to 18°/s over the opening) load their first frame now, while every card
+     is still hidden: a reel's first frame costs a frame or two, which would show mid-deal or mid-opening */
+  const openEase = gsap.parseEase("reelOpen");
+  let meanE = 0;
+  for (let k = 0; k < 50; k++) meanE += openEase((k + 0.5) / 50) / 50;
+  const landSpin = 9 * (FORMATION + HOLD) + OPEN * (9 + 9 * meanE);
+  const firstUp = cards.map((c, i) => ({ c, d: Math.abs(reelAngle(i, landSpin)) })).sort((a, b) => a.d - b.d).slice(0, 4).map((x) => x.c);
+  if (!reduce) firstUp.forEach((c) => (c.v.preload = "auto"));
+  const firstFrame = (v: HTMLVideoElement) => new Promise<void>((r) => {
+    if (v.readyState >= 2) return r();
+    v.addEventListener("loadeddata", () => r(), { once: true });
+    v.addEventListener("error", () => r(), { once: true });
+  });
+  /* the deal starts once every cover is decoded (so no card stalls the deal as it first comes into view) and
+     those reels have their first frame (1.5 s at most on a slow network), and the page has painted twice, so it
+     never shares its first frames with hydration */
+  /* the page's first video on screen sets up its video pipeline, which costs a frame or two: a 2 px copy of the
+     first reel plays for a moment now, behind the still loading screen, so the ring's first reel starts as
+     smoothly as the rest */
+  const primed = firstUp.length && !reduce ? new Promise<void>((r) => {
+    const pv = document.createElement("video");
+    pv.muted = true; pv.playsInline = true; pv.setAttribute("aria-hidden", "true");
+    pv.style.cssText = "position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none";
+    pv.src = firstUp[0].v.src;
+    root.appendChild(pv);
+    offs.push(() => pv.remove());
+    // it stays up (paused) for half a second, long enough for its frame to reach the screen, then goes
+    const done = () => { pv.pause(); r(); window.setTimeout(() => pv.remove(), 500); };
+    pv.play().then(() => requestAnimationFrame(() => requestAnimationFrame(done))).catch(done);
+  }) : Promise.resolve();
+  let rafs = 0, coversIn = false;
+  Promise.race([
+    Promise.all([...imgs.map((im) => im.decode().catch(() => {})), ...firstUp.map((c) => firstFrame(c.v)), primed]),
+    new Promise((r) => setTimeout(r, 1500)),
+  ]).then(() => { coversIn = true; });
+  const begin = () => {
+    if (!alive) return;
+    if (++rafs < 3 || !coversIn) { requestAnimationFrame(begin); return; }
+    dealing = true;
+    tweens.push(gsap.to(state, { formation: 1, duration: FORMATION, ease: "none", onComplete: () => {
+      later(HOLD, () => { formed = true; tryOpen(); });
+    } }));
+  };
+  if (!reduce) requestAnimationFrame(begin);
 
   /* escape hatches: Esc / Tab / reduced motion jump straight to the landed page */
   function skip() {
     tweens.forEach((t) => t.kill());
     if (brand) brand.style.visibility = "hidden";
     body.classList.remove("landing");
-    state.formation = 1; state.expansion = 1; formed = true; opening = true; settledAt = 0;
+    state.formation = 1; state.expansion = 1; formed = true; opening = true; settledAt = 0; dealing = true;
     setCount(100);
     frame.style.transition = "none";
     frame.querySelectorAll<HTMLElement>(".world-view").forEach((v) => (v.style.transition = "none"));
@@ -250,8 +304,9 @@ export function initHero(root: HTMLElement): () => void {
     if (!active) return;
 
     const F = state.formation, E = state.expansion;
-    // the counter is the deal itself; it only waits at 99 if the covers are still loading
-    setCount(F >= 1 && !assetsReady() ? 99 : F * 100);
+    // the counter runs on the deal's clock, finishing ~1 s before the last card lands; it waits at 99 while assets load
+    const shownCount = Math.min(100, (F * FORMATION * 100) / COUNT_DONE);
+    setCount(shownCount >= 100 && !assetsReady() ? 99 : shownCount);
 
     const vw = innerWidth, vh = innerHeight;
     const ws = wallScale(vw, vh);
@@ -264,7 +319,8 @@ export function initHero(root: HTMLElement): () => void {
     const ax = sample(ANCHOR_X, E) * k, ay = sample(ANCHOR_Y, E) * k;
 
     if (!dragging) vel *= Math.pow(0.05, dt);
-    spin += ((reduce ? 0 : lerp(9, 18, E)) + vel) * dt; // 9°/s while loading → 18°/s (0.3°/frame) once landed
+    // 9°/s while loading → 18°/s (0.3°/frame) once landed; still until the deal starts, so the landing is predictable
+    if (dealing) spin += ((reduce ? 0 : lerp(9, 18, E)) + vel) * dt;
     mx += (tmx - mx) * Math.min(1, dt * 4);
     my += (tmy - my) * Math.min(1, dt * 4);
     const look = E * E;
@@ -277,13 +333,15 @@ export function initHero(root: HTMLElement): () => void {
 
     const sc = { radius, perspective: P, tilt, roll, scale: cardScale };
     const recycle = E >= 1;
+    // laps are counted from the landing, so no card changes reel at the moment the ring lands
+    if (recycle && !turn0) turn0 = cards.map((_, i) => Math.floor(((i * 360) / SLOTS + spin + yawOff + 180) / 360));
     const yaws = cards.map((_, i) => Math.abs(reelAngle(i, spin + yawOff))).sort((x, y) => x - y);
     const playCut = Math.min(55, yaws[Math.min(3, yaws.length - 1)] + 0.01);
 
     cards.forEach((c, i) => {
       const a = reelAngle(i, spin + yawOff);
       if (recycle) {
-        const turn = Math.floor(((i * 360) / SLOTS + spin + yawOff + 180) / 360);
+        const turn = Math.floor(((i * 360) / SLOTS + spin + yawOff + 180) / 360) - turn0![i];
         const want = mod(i + turn * SLOTS, REELS.length);
         if (want !== c.reel) setReel(c, want);
       }
@@ -302,12 +360,15 @@ export function initHero(root: HTMLElement): () => void {
       const pe = vis > 0.6 && E >= 1 ? "auto" : "none";
       write(c, "p", pe, () => (c.el.style.pointerEvents = pe));
 
-      // videos wait until the ring has landed, then start centre-out; only the 4 centre tiles play
-      const settled = E >= 1 && now - settledAt > 200 + (Math.abs(a) / 78) * 900;
-      const playIt = settled && Math.abs(a) < playCut && vis > 0.9 && !reduce;
-      if (playIt && !c.playing) {
+      // videos wait until the ring has landed, then start centre-out one at a time (a video's first decode
+      // costs a frame on slow devices, so they never start together); only the 4 centre tiles play
+      const settled = E >= 1 && now - settledAt > 250 + yaws.indexOf(Math.abs(a)) * 300;
+      const centre = Math.abs(a) < playCut && vis > 0.9 && !reduce;
+      // a reel recycled into the centre buffers first and starts once it can play through
+      if (centre && E >= 1 && c.v.preload !== "auto") c.v.preload = "auto";
+      const playIt = settled && centre;
+      if (playIt && !c.playing && c.v.readyState >= 3) {
         c.playing = true;
-        if (c.v.preload !== "auto") c.v.preload = "auto";
         c.v.play().catch(() => { c.playing = false; }); // a rejected start retries on the next frame
       }
       else if (!playIt && c.playing && !c.el.matches(":hover")) { c.playing = false; c.v.pause(); c.v.classList.remove("live"); }
