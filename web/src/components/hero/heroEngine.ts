@@ -75,7 +75,7 @@ export function initHero(root: HTMLElement): () => void {
     const el = document.createElement("div");
     el.className = "card";
     el.setAttribute("aria-hidden", "true");
-    el.innerHTML = `<span class="face">
+    el.innerHTML = `<span class="card-frame"></span><span class="face">
         <img alt="" draggable="false" loading="eager" decoding="async">
         <video muted loop playsinline preload="none"></video>
         <span class="card-label"><b></b><span></span></span>
@@ -129,8 +129,11 @@ export function initHero(root: HTMLElement): () => void {
     if (nav.connection?.saveData || matchMedia("(max-width: 600px)").matches) return;
     cards.forEach((c, i) => later(1.4 + i * 0.25, () => { if (c.v.preload !== "auto") c.v.preload = "auto"; }));
   };
-  let spin = 0, vel = 0, dragging = false;
-  let mx = 0, my = 0, tmx = 0, tmy = 0;
+  /* the ring's turn, as on the reference: `spin` is its own steady rotation; drag and wheel move a target
+     (`uTarget`) that the shown offset (`uOff`) follows on a spring (stiffness 150, damping 27, mass 1) */
+  let spin = 0, uTarget = 0, uOff = 0, uVel = 0, dragging = false;
+  let hovered = 0, hoverK = 1; // the ring slows to 20% (it never stops) while the mouse is on a card
+  let tmx = 0, tmy = 0;
   let chromeDone = false;
   const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
   const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -279,7 +282,7 @@ export function initHero(root: HTMLElement): () => void {
 
   /* ---------- scene: values recorded live from the reference (1440×900) ----------
      Cards 270×480: radius 460 → 1800, scale 0.52 → 2.3 (squared), 16 slots.
-     Ring: scale3d(s) with s = wallScale × (1.1976 → 1); lens perspective = (1000 → 450) × s;
+     Ring: scale3d(s) with s = min(1.05, (W − 32)/1240, 0.66·H/800) → wallScale (the reference's own formula); lens perspective = (1000 → 450) × s;
      tilt −22° → 0, roll −20° → 0; plus the reference's anchor offset curve (x, y) sampled below.
      The ring is centred on the world frame, as on the reference. */
   const ANCHOR_E = [0, 0.0016, 0.012, 0.0351, 0.0795, 0.1538, 0.2729, 0.4404, 0.5958, 0.709, 0.79, 0.849, 0.8927, 0.9263, 0.9513, 0.97, 0.9832, 0.9922, 0.9975, 1];
@@ -319,21 +322,23 @@ export function initHero(root: HTMLElement): () => void {
 
     const vw = innerWidth, vh = innerHeight;
     const ws = wallScale(vw, vh);
-    const s = ws * lerp(1.1976, 1, E);
+    const s = lerp(Math.min(1.05, (vw - 32) / 1240, (0.66 * vh) / 800), ws, E);
     const P = lerp(1000, 450, E);
     const radius = lerp(460, 1800, E);
     const cardScale = 0.52 + (2.3 - 0.52) * E * E;
     const tilt = -22 * (1 - E), roll = -20 * (1 - E);
-    const k = ws / 0.62;
+    const k = s / (0.62 * lerp(1.1976, 1, E)); // offset curves were sampled at 1440×900, where s ran 0.7425 → 0.62
     const ax = sample(ANCHOR_X, E) * k, ay = sample(ANCHOR_Y, E) * k;
 
-    if (!dragging) vel *= Math.pow(0.05, dt);
-    // 9°/s while loading → 18°/s (0.3°/frame) once landed; still until the deal starts, so the landing is predictable
-    if (dealing) spin += ((reduce ? 0 : lerp(9, 18, E)) + vel) * dt;
-    mx += (tmx - mx) * Math.min(1, dt * 4);
-    my += (tmy - my) * Math.min(1, dt * 4);
-    const look = E * E;
-    const yawOff = mx * 5 * look;
+    // 9°/s while loading → 18°/s (0.3°/frame) once landed; still until the deal starts, so the landing is predictable.
+    // A card under the mouse eases it to 20% (reference: k += (target − k) × min(1, 0.08 per frame)); a drag holds it.
+    hoverK += ((hovered > 0 ? 0.2 : 1) - hoverK) * Math.min(1, 0.08 * dt * 60);
+    if (dealing && !dragging) spin += (reduce ? 0 : lerp(9, 18, E)) * hoverK * dt;
+    for (let t = dt; t > 1e-4; t -= 1 / 120) {
+      const h = Math.min(t, 1 / 120);
+      uVel += (150 * (uTarget - uOff) - 27 * uVel) * h; uOff += uVel * h;
+    }
+    const yawOff = uOff;
 
     // depth parallax on the world's layers, as on the reference: a spring (k 40, c 18, m 1) chases the pointer,
     // each layer shifts by -pointer × depth px (half that vertically)
@@ -351,7 +356,7 @@ export function initHero(root: HTMLElement): () => void {
 
     const pStr = (P * s).toFixed(2) + "px";
     if (lens.style.perspective !== pStr) lens.style.perspective = pStr;
-    const ringTf = `translate(${ax.toFixed(2)}px,${ay.toFixed(2)}px) rotateZ(${roll.toFixed(3)}deg) rotateX(${(tilt + my * 3 * look).toFixed(3)}deg) scale3d(${s.toFixed(5)},${s.toFixed(5)},${s.toFixed(5)})`;
+    const ringTf = `translate(${ax.toFixed(2)}px,${ay.toFixed(2)}px) rotateZ(${roll.toFixed(3)}deg) rotateX(${tilt.toFixed(3)}deg) scale3d(${s.toFixed(5)},${s.toFixed(5)},${s.toFixed(5)})`;
     if (center.style.transform !== ringTf) center.style.transform = ringTf;
 
     const sc = { radius, perspective: P, tilt, roll, scale: cardScale };
@@ -411,32 +416,31 @@ export function initHero(root: HTMLElement): () => void {
   on(window, "keydown", (e) => { if (!chromeDone && (e.key === "Escape" || e.key === "Tab")) skip(); });
 
   /* ---------- interaction: parallax, drag-to-spin, wheel, hover pill ---------- */
-  let lastX = 0, lastT = 0;
+  let startX = 0, startOff = 0;
   const pill = document.querySelector(".pill") as HTMLElement | null;
   on(window, "pointermove", (e) => {
     tmx = (e.clientX / innerWidth) * 2 - 1;
     tmy = (e.clientY / innerHeight) * 2 - 1;
     if (pill) { pill.style.left = e.clientX + "px"; pill.style.top = e.clientY + "px"; }
-    if (dragging) {
-      const dx = e.clientX - lastX, now = performance.now();
-      spin += dx * 0.12;
-      vel = (dx * 0.12) / Math.max(0.008, (now - lastT) / 1000);
-      lastX = e.clientX; lastT = now;
-    }
+    if (dragging) uTarget = startOff + (e.clientX - startX) * 0.2; // 0.2° per px, as on the reference
   });
   const down = (e: PointerEvent) => {
-    dragging = true; lastX = e.clientX; lastT = performance.now(); vel = 0;
+    dragging = true; startX = e.clientX; startOff = uTarget;
     lens.classList.add("dragging");
   };
   lens.addEventListener("pointerdown", down);
   on(window, "pointerup", () => { dragging = false; lens.classList.remove("dragging"); });
   const wheel = (e: WheelEvent) => {
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { vel -= e.deltaX * 0.6; e.preventDefault(); }
+    // sideways wheel turns the ring (0.5° per unit, as on the reference); vertical wheel keeps scrolling the page
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { uTarget += 0.5 * Math.max(-480, Math.min(480, e.deltaX)); e.preventDefault(); }
   };
   lens.addEventListener("wheel", wheel, { passive: false });
 
-  const enter = (c: (typeof cards)[number]) => () => { pill?.classList.add("on"); c.v.play().catch(() => {}); };
-  const leave = () => pill?.classList.remove("on");
+  const enter = (c: (typeof cards)[number]) => (e: PointerEvent) => {
+    pill?.classList.add("on"); c.v.play().catch(() => {});
+    if (e.pointerType === "mouse") hovered = 1;
+  };
+  const leave = () => { pill?.classList.remove("on"); hovered = 0; };
   cards.forEach((c) => {
     c.el.addEventListener("pointerenter", enter(c));
     c.el.addEventListener("pointerleave", leave);

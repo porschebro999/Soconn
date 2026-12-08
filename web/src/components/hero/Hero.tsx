@@ -66,11 +66,11 @@ export default function Hero() {
         </span>
       </Fragment>
     ));
-  /* the colour and the underline cover the word only; the small number sits outside them (as on the reference) */
+  /* the underline runs under the word only; the hover colour covers the word and its small number */
   const choice = (label: string, sup: string) => (
     <>
+      <span className="marker" aria-hidden="true" />
       <span className="choice-label">
-        <span className="marker" aria-hidden="true" />
         <span>{words(label)}</span>
         <span className="underline" aria-hidden="true" style={{ "--i": n } as CSSProperties} />
       </span>

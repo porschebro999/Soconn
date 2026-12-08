@@ -80,7 +80,13 @@ body:not(.sky-on) .petal,body:not(.sky-on) .mote,body:not(.sky-on) .sky::after{a
   background:var(--world);color:var(--on);clip-path:inset(0 100% 0 0 round 12px);transition:clip-path .5s cubic-bezier(.22,1,.36,1) 50ms}
 .card-label b{flex:0 0 auto;font:500 12px var(--mono);letter-spacing:.12em}
 .card-label span{flex:1 1 0;min-width:0;font:21px/1.1 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (hover:hover){ .card:hover .card-label{clip-path:inset(0 round 12px)} }
+/* hover frame: a world-colour border wipes in around the card (reference values) */
+.card-frame{position:absolute;inset:-9px;border:3px solid var(--world);border-radius:28px;pointer-events:none;opacity:.95;
+  box-shadow:0 40px 80px -30px var(--world);clip-path:inset(0 100% 0 0 round 28px);transition:clip-path .55s cubic-bezier(.22,1,.36,1)}
+@media (hover:hover){
+  .card:hover .card-label{clip-path:inset(0 round 12px)}
+  .card:hover .card-frame{clip-path:inset(0 round 28px)}
+}
 
 /* hover pill that follows the cursor */
 .pill{position:fixed;left:0;top:0;z-index:70;pointer-events:none;font:400 15px/1 var(--serif);color:var(--c-paper);background:rgba(10,10,10,.82);
@@ -99,9 +105,10 @@ body:not(.sky-on) .petal,body:not(.sky-on) .mote,body:not(.sky-on) .sky::after{a
   transition:transform .9s cubic-bezier(.22,1,.36,1) calc(.1s + var(--i) * 28ms),opacity .35s,color .35s}
 body.ready .wm>span{transform:none}
 .nowrap{white-space:nowrap}
-.choice{display:inline;font:inherit;color:inherit;white-space:nowrap;cursor:pointer;text-decoration:none}
-.choice-label{position:relative;display:inline-block;isolation:isolate}
-.marker{position:absolute;inset:.1em -.12em -.02em;z-index:-1;background:var(--world);transform:scaleX(0);transform-origin:0 50%;
+.choice{position:relative;display:inline-block;isolation:isolate;font:inherit;color:inherit;white-space:nowrap;cursor:pointer;text-decoration:none}
+.choice-label{position:relative;display:inline-block}
+/* the hover colour covers the word and its small number, and stops before the comma or full stop after them */
+.marker{position:absolute;inset:.1em -.1em -.02em -.12em;z-index:-1;background:var(--world);transform:scaleX(0);transform-origin:0 50%;
   transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .underline{position:absolute;left:0;right:0;bottom:.02em;height:max(3px,.055em);background:var(--world);transform:scaleX(0);transform-origin:0 50%;
   transition:transform .8s cubic-bezier(.22,1,.36,1) calc(.35s + var(--i) * 28ms),height .35s cubic-bezier(.22,1,.36,1)}
@@ -113,7 +120,7 @@ body.ready .choice sup{opacity:1}
 .sentence:has(.choice:hover,.choice:focus-visible) .wm>span{opacity:.28;transition-delay:0s}
 .sentence .choice:is(:hover,:focus-visible) .wm>span{opacity:1;color:var(--on)}
 .choice:is(:hover,:focus-visible) .marker{transform:none}
-.choice:is(:hover,:focus-visible) sup{color:var(--h-ink)}
+.choice:is(:hover,:focus-visible) sup{color:var(--on)}
 .choice:focus-visible{outline:none}
 .choice:focus-visible .underline{height:max(4px,.09em)}
 
@@ -152,10 +159,9 @@ body.sky-on .loader{opacity:0;transform:translateY(-30px)}
   .meta>div{align-items:flex-start}
 }
 @media (max-width:600px){
-  .stage{inset:60px 0 0;padding-top:6px}
+  .stage{inset:51px 0 0;padding-top:6px}
   .world-frame{margin:10px 10px 0;clip-path:inset(0 round 20px)}
   .sentence{font-size:clamp(28px,8vw,36px);line-height:1.12}
-  .choice sup{display:none}
   .loader{bottom:7vh}
   .loader-brand{top:2vh}
 }

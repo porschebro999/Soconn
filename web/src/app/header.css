@@ -58,7 +58,7 @@ body.loading .world-nav,body.loading .mode-switch,body.loading .wordmark-last{op
 body.landing .wordmark-first{visibility:hidden}
 
 @media (max-width:600px){
-  .hd{gap:12px;padding:18px 20px 0;height:60px}
+  .hd{gap:12px;padding:18px 20px 0;height:51px}
   .wordmark-last{display:none}
   .wordmark-name{font-size:32px}
   .world-nav,.mode-switch{font-size:19px}
