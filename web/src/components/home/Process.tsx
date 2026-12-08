@@ -25,7 +25,7 @@ export default function Process() {
         const inner = el.querySelector<HTMLElement>(".pr-in")!;
         const track = el.querySelector<HTMLElement>(".pr-track")!;
         const cur = el.querySelector<HTMLElement>(".pr-cur")!;
-        const cards = [...track.querySelectorAll<HTMLElement>(".pr-card")];
+        const cards = [...track.children] as HTMLElement[];
         const dist = () => Math.max(0, track.scrollWidth - sky.clientWidth + 2 * parseFloat(getComputedStyle(inner).paddingLeft));
         // the frame opens from a smaller window, as the hero's world frame does
         gsap.fromTo(sky, { clipPath: "inset(7% 6% 0% 6% round 28px)" }, {
@@ -53,14 +53,15 @@ export default function Process() {
     <section ref={ref} id="process" className="hm pr" data-theme aria-labelledby="pr-title">
       <SkyFrame className="pr-sky">
         <div className="pr-in">
-          <p className="pr-count" aria-hidden="true"><span className="pr-cur">01</span> / {pad(PROCESS.length)}</p>
-          <ol className="pr-track">
-            {/* the heading rides in the track as its first panel, so the cards get the frame's full height */}
-            <li className="pr-head">
+          <div className="pr-head">
+            <div>
               <p className="sc-eyebrow pr-eyebrow"><b>(03)</b> How we work</p>
-              <h2 id="pr-title" className="sc-display">From the first call to <i>what goes live.</i></h2>
-              <p className="pr-lede">Every engagement runs on the same five steps. Scroll to walk through them.</p>
-            </li>
+              <h2 id="pr-title" className="sc-display">From the first call<br />to <i>what goes live.</i></h2>
+            </div>
+            <p className="pr-count" aria-hidden="true"><span className="pr-cur">01</span> / {pad(PROCESS.length)}</p>
+          </div>
+
+          <ol className="pr-track">
             {PROCESS.map((s, i) => (
               <li className="pr-card" key={s.n}>
                 <div className="pr-card-top">
