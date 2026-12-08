@@ -66,13 +66,16 @@ export default function Hero() {
         </span>
       </Fragment>
     ));
+  /* the colour and the underline cover the word only; the small number sits outside them (as on the reference) */
   const choice = (label: string, sup: string) => (
-    <span className="choice-label">
-      <span className="marker" aria-hidden="true" />
-      <span>{words(label)}</span>
-      <span className="underline" aria-hidden="true" style={{ "--i": n } as CSSProperties} />
+    <>
+      <span className="choice-label">
+        <span className="marker" aria-hidden="true" />
+        <span>{words(label)}</span>
+        <span className="underline" aria-hidden="true" style={{ "--i": n } as CSSProperties} />
+      </span>
       <sup aria-hidden="true">{sup}</sup>
-    </span>
+    </>
   );
   const tone = (w: keyof typeof WORLDS) => ({ "--world": WORLDS[w].world, "--on": WORLDS[w].on }) as CSSProperties;
 

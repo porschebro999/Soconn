@@ -297,6 +297,15 @@ export function initHero(root: HTMLElement): () => void {
   const wallScale = (w: number, h: number) =>
     h <= 520 ? 0.28 : w <= 600 && h <= 760 ? 0.4 : h <= 760 ? 0.48 : w <= 900 ? 0.5 : 0.62;
 
+  // the world's layers and their parallax depths (reference: sky 10, back petals 22, cloud bank 34, motes 40, front petals 48)
+  const depthOn = !reduce && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const depthLayers = ([
+    [".world-view:not(.world-front) .sky", 10], [".world-view:not(.world-front) .petals", 22],
+    [".world-front .cloud-layer", 34], [".world-front .motes", 40], [".world-front .petals", 48],
+  ] as const).map(([s, d]) => [$(s), d] as const).filter(([el]) => el);
+  const depthCache: string[] = [];
+  let sx = 0, sy = 0, svx = 0, svy = 0;
+
   const tick = () => {
     if (!alive) return;
     const now = performance.now();
@@ -325,6 +334,20 @@ export function initHero(root: HTMLElement): () => void {
     my += (tmy - my) * Math.min(1, dt * 4);
     const look = E * E;
     const yawOff = mx * 5 * look;
+
+    // depth parallax on the world's layers, as on the reference: a spring (k 40, c 18, m 1) chases the pointer,
+    // each layer shifts by -pointer × depth px (half that vertically)
+    if (depthOn) {
+      for (let t = dt; t > 1e-4; t -= 1 / 120) {
+        const h = Math.min(t, 1 / 120);
+        svx += (40 * (tmx - sx) - 18 * svx) * h; sx += svx * h;
+        svy += (40 * (tmy - sy) - 18 * svy) * h; sy += svy * h;
+      }
+      depthLayers.forEach(([el, d], j) => {
+        const tf = `translate(${(-sx * d).toFixed(2)}px,${(-sy * d * 0.5).toFixed(2)}px)`;
+        if (depthCache[j] !== tf) { depthCache[j] = tf; el.style.transform = tf; }
+      });
+    }
 
     const pStr = (P * s).toFixed(2) + "px";
     if (lens.style.perspective !== pStr) lens.style.perspective = pStr;
