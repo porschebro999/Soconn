@@ -22,9 +22,6 @@ html.vt-ink::view-transition-group(root){animation-duration:1.6s}
 .cpop-btn{background-color:transparent;border:0;padding:0;margin:0;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
 
 
-/* ---------- homepage: case studies + footer follow the mode ---------- */
-html .cs{--cs-bg:var(--c-paper);--cs-fg:#555;--cs-hd:#111}
-html[data-mode="dark"] .cs{--cs-bg:#000;--cs-fg:#aaa;--cs-hd:var(--c-paper)}
 
 /* ---------- /services ---------- */
 html[data-mode="dark"] .svp{--svp-bg:#000;--svp-ink:var(--c-paper)}
@@ -76,10 +73,10 @@ html[data-mode="dark"] body:has(.wk){background:#000}
 .b-sec:hover{background:var(--ui-ink);border-color:var(--ui-ink);color:var(--ui-paper)}
 
 /* tertiary: [bracketed] uppercase text; pink with an underline on hover */
-.t-link,.cs-all a,.wk-vcs,.wk-bar a,.wk-bar button,.svp-explore{
+.t-link,.wk-vcs,.wk-bar a,.wk-bar button,.svp-explore{
   background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;
   transition:background-size var(--t-base) var(--ease-ui),color var(--t-fast)}
-.t-link:hover,.cs-all a:hover,.wk-vcs:hover,.wk-bar a:hover,.wk-bar button:hover,.svp-explore:hover{color:var(--ui-acc);background-size:100% 1px}
+.t-link:hover,.wk-vcs:hover,.wk-bar a:hover,.wk-bar button:hover,.svp-explore:hover{color:var(--ui-acc);background-size:100% 1px}
 
 /* headers: the same wordmark and uppercase nav on every page */
 .svp-head{text-transform:uppercase}
@@ -92,7 +89,7 @@ html[data-mode="dark"] body:has(.wk){background:#000}
 
 /* ---------- touch targets (phones/tablets): at least 24px tall without changing the type ---------- */
 @media (pointer:coarse),(max-width:1023px){
-  .ft-row a,.ft-reach a,.ft-bottom a,.hd-mode,.hd-menu,.hd-logo,.cs-all a,.wk-nav a,.wk-filters button,.svp-head nav a,.svp-head .mode-tg,.mn-foot a:not(.mn-cta){
+  .ft-row a,.ft-reach a,.ft-bottom a,.hd-mode,.hd-menu,.hd-logo,.wk-nav a,.wk-filters button,.svp-head nav a,.svp-head .mode-tg,.mn-foot a:not(.mn-cta){
     display:inline-flex;align-items:center;min-height:32px}
 }
 /* on dark surfaces the brighter pink reads better than the deep one */
@@ -161,7 +158,7 @@ body.contact-open{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.cp,.cp.is-open{transition:visibility 0s}}
 /* every width: WCAG 2.2 target size (24px) for text links and small controls, same type and rhythm */
-.ft-row a,.ft-reach a,.ft-bottom a,.hd-nav a,.cpop-btn,.mode-tg,.hd-menu,.cs-all a,.wk-nav a,.wk-filters button,.wk-vcs,.svp-head nav a,.wk-nav .wk-logo{
+.ft-row a,.ft-reach a,.ft-bottom a,.hd-nav a,.cpop-btn,.mode-tg,.hd-menu,.wk-nav a,.wk-filters button,.wk-vcs,.svp-head nav a,.wk-nav .wk-logo{
   display:inline-flex;align-items:center;min-height:24px}
 
 /* ---------- footer: the hero's dusk sky closes the page; same Helvetica caps + bracket labels ---------- */

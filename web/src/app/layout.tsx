@@ -4,6 +4,7 @@ import "./globals.css";
 import "./hero.css";
 import "./theme.css";
 import "./ui.css";
+import "./system.css";
 import { MODE_SCRIPT } from "@/lib/modeScript";
 import ContactPanel from "@/components/ui/ContactPanel";
 

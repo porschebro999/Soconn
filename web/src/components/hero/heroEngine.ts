@@ -10,11 +10,16 @@ import { WORLDS } from "@/lib/worlds";
 
 gsap.registerPlugin(CustomEase);
 CustomEase.create("reelOpen", "M0,0 C0.5,0 0.15,1 1,1"); // the reference's cubic-bezier(.5, 0, .15, 1)
+CustomEase.create("heroOut", "M0,0 C0.22,1 0.36,1 1,1"); // its cubic-bezier(.22, 1, .36, 1)
 
 type Reel = [string, string, string];
 
-/* card label colours: the reference's world colours (lib/worlds.ts) */
-const C: Record<string, { world: string; on: string }> = { BRAND: WORLDS.red, SOCIAL: WORLDS.yellow };
+/* card label colours follow the home sentence: brand reels in the "brands" blue, social reels in the "demand" red;
+   `pillar` is what a hovered sentence word brings forward (the other reels fade back) */
+const C: Record<string, { world: string; on: string; pillar: string }> = {
+  BRAND: { ...WORLDS.blue, pillar: "brand" },
+  SOCIAL: { ...WORLDS.red, pillar: "marketing" },
+};
 
 // Soconn's own client reels (9:16, 8s loops, 360×640). Slots cycle through them.
 const REELS: Reel[] = [
@@ -65,6 +70,7 @@ export function initHero(root: HTMLElement): () => void {
     c.reel = r;
     c.el.style.setProperty("--world", C[cat].world);
     c.el.style.setProperty("--on", C[cat].on);
+    c.el.dataset.world = C[cat].pillar;
     c.img.src = `/hero/posters/${id}.jpg`;
     c.v.classList.remove("live");
     c.v.src = `/hero/reels/${id}.mp4`;
@@ -78,7 +84,7 @@ export function initHero(root: HTMLElement): () => void {
     el.innerHTML = `<span class="card-frame"></span><span class="face">
         <img alt="" draggable="false" loading="eager" decoding="async">
         <video muted loop playsinline preload="none"></video>
-        <span class="card-label"><b></b><span></span></span>
+        <span class="card-label"><b></b><span></span><i>↗</i></span>
       </span>`;
     center.appendChild(el);
     const v = el.querySelector("video") as HTMLVideoElement;
@@ -173,7 +179,7 @@ export function initHero(root: HTMLElement): () => void {
     root.querySelectorAll<HTMLElement>("[data-count]").forEach((el, i) => {
       const to = Number(el.dataset.count), o = { v: 0 };
       el.textContent = "0";
-      tweens.push(gsap.to(o, { v: to, duration: 1.2, delay: 0.6 + i * 0.08, ease: "power3.out", onUpdate: () => { el.textContent = String(Math.round(o.v)); } }));
+      tweens.push(gsap.to(o, { v: to, duration: 1.6, delay: 0.8 + i * 0.1, ease: "heroOut", onUpdate: () => { el.textContent = String(Math.round(o.v)); } }));
     });
   };
 

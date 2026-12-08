@@ -1,0 +1,103 @@
+/* =====================================================================
+   SOCONN SYSTEM: the one set of colours, type, spacing and motion for the whole site.
+   Every new section draws from these tokens (prefix --sc-). The hero's values are the source:
+   paper #F3F3F1, ink #111, Instrument Serif for everything you read, Geist Mono for small labels,
+   and the four world colours, one per pillar. The painted sky is the site's signature surface.
+   ===================================================================== */
+:root{
+  /* surfaces */
+  --sc-paper:#F3F3F1;        /* page */
+  --sc-paper-deep:#E7E7E3;   /* frames, media placeholders */
+  --sc-surface:#FFFFFF;      /* cards */
+  --sc-night:#111111;        /* dark sections */
+  --sc-night-card:#1A1A1C;   /* cards on dark */
+  /* ink */
+  --sc-ink:#111111;
+  --sc-ink-soft:#6E6E73;     /* secondary text, labels (5:1 on paper) */
+  --sc-ink-mute:#8E8E93;     /* nav, inactive */
+  --sc-line:rgba(17,17,17,.12);
+  /* the four worlds: one per pillar, each with the colour that sits on it */
+  --sc-brand:#2F55FF;     --sc-brand-on:#FFFFFF;
+  --sc-marketing:#EF3B2D; --sc-marketing-on:#FFFFFF;
+  --sc-digital:#FFC81A;   --sc-digital-on:#111111;
+  --sc-ai:#111111;        --sc-ai-on:#F3F3F1;
+  /* sky */
+  --sc-sky-top:#005EEA; --sc-sky-low:#56BAFC;
+
+  /* type: Instrument Serif for all reading text, Geist Mono for labels */
+  --sc-serif:var(--font-serif),"Instrument Serif",Georgia,"Times New Roman",serif;
+  --sc-mono:var(--font-geist-mono),"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sc-t-display:clamp(48px,7.2vw,120px);   /* section titles      / .92  -.035em */
+  --sc-t-statement:clamp(34px,4.4vw,68px);  /* big paragraphs      / 1.04 -.028em */
+  --sc-t-sentence:clamp(32px,3.6vw,52px);   /* hero sentence       / 1.1  -.02em  */
+  --sc-t-h3:clamp(28px,2.6vw,40px);         /* card and row titles / 1.04 -.02em  */
+  --sc-t-nav:26px;                          /* links, buttons      / 1    -.02em  */
+  --sc-t-body:clamp(19px,1.45vw,22px);      /* body copy           / 1.3  -.01em  */
+  --sc-t-small:17px;                        /* captions in serif   / 1.3          */
+  --sc-t-label:11px;                        /* Geist Mono, .1em, uppercase         */
+  --sc-t-number:clamp(36px,3.4vw,52px);     /* figures, tabular                    */
+
+  /* space and shape */
+  --sc-gutter:clamp(20px,3vw,40px);         /* text inset from the page edge (the header's 40px) */
+  --sc-frame:16px;                          /* framed surfaces inset (the hero's world frame) */
+  --sc-section:clamp(104px,13vw,200px);     /* between sections */
+  --sc-radius:28px; --sc-radius-card:20px; --sc-pill:999px;
+
+  /* motion */
+  --sc-out:cubic-bezier(.22,1,.36,1);       /* everything that arrives */
+  --sc-inout:cubic-bezier(.65,0,.35,1);     /* things that travel */
+  --sc-spring:cubic-bezier(.34,1.56,.64,1); /* small arrows and nudges */
+
+  /* by role (these flip in dark mode) */
+  --sc-bg:var(--sc-paper); --sc-fg:var(--sc-ink); --sc-dim:var(--sc-ink-soft); --sc-rule:var(--sc-line); --sc-card:var(--sc-surface);
+}
+html[data-mode="dark"]{--sc-bg:#000;--sc-fg:#F3F3F1;--sc-dim:#8E8E93;--sc-rule:rgba(243,243,241,.16);--sc-card:#121214}
+@media (max-width:600px){:root{--sc-frame:10px;--sc-radius:22px}}
+
+/* ---------- type roles ---------- */
+.sc-label{font:400 var(--sc-t-label)/1.2 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sc-dim)}
+.sc-eyebrow{display:flex;align-items:baseline;gap:14px;font:400 var(--sc-t-label)/1.2 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sc-dim)}
+.sc-eyebrow b{font-weight:400;color:var(--sc-fg)}
+.sc-display{font:400 var(--sc-t-display)/.92 var(--sc-serif);letter-spacing:-.035em;margin:0;text-wrap:balance}
+.sc-statement{font:400 var(--sc-t-statement)/1.04 var(--sc-serif);letter-spacing:-.028em;margin:0}
+.sc-h3{font:400 var(--sc-t-h3)/1.04 var(--sc-serif);letter-spacing:-.02em;margin:0}
+.sc-body{font:400 var(--sc-t-body)/1.3 var(--sc-serif);letter-spacing:-.01em;margin:0}
+.sc-display i,.sc-statement i,.sc-h3 i{font-style:italic}
+
+/* ---------- links and buttons ---------- */
+/* text link: serif, a 1px rule that fills on hover, and the arrow that springs in (as on the hero cards) */
+.sc-link{display:inline-flex;align-items:baseline;gap:.35em;font:400 var(--sc-t-nav)/1 var(--sc-serif);letter-spacing:-.02em;color:inherit;
+  padding-bottom:4px;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;transition:background-size .5s var(--sc-out)}
+.sc-link i{font-style:normal;display:inline-block;transform:translate(-4px,4px);transition:transform .5s var(--sc-spring) .05s}
+.sc-link:hover,.sc-link:focus-visible{background-size:0 1px;background-position:100% 100%}
+.sc-link:hover i,.sc-link:focus-visible i{transform:none}
+/* pill: ink fill; hovering floods it with a world colour from the left */
+.sc-pill{--world:var(--sc-brand);--on:var(--sc-brand-on);position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:10px;
+  height:56px;padding:0 28px;border-radius:var(--sc-pill);background:var(--sc-ink);color:var(--sc-paper);
+  font:400 24px/1 var(--sc-serif);letter-spacing:-.02em;cursor:pointer;border:0;transition:color .35s}
+.sc-pill::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--world);transform:scaleX(0);transform-origin:100% 50%;transition:transform .5s var(--sc-out)}
+.sc-pill:hover::before,.sc-pill:focus-visible::before{transform:none;transform-origin:0 50%}
+.sc-pill:hover,.sc-pill:focus-visible{color:var(--on)}
+.sc-pill i{font-style:normal;display:inline-block;transition:transform .5s var(--sc-spring)}
+.sc-pill:hover i{transform:translate(3px,-3px)}
+
+/* ---------- world colours as attributes: [data-world] sets --world / --on ---------- */
+[data-world="brand"]{--world:var(--sc-brand);--on:var(--sc-brand-on)}
+[data-world="marketing"]{--world:var(--sc-marketing);--on:var(--sc-marketing-on)}
+[data-world="digital"]{--world:var(--sc-digital);--on:var(--sc-digital-on)}
+[data-world="ai"]{--world:var(--sc-ai);--on:var(--sc-ai-on)}
+html[data-mode="dark"] [data-world="ai"]{--world:#F3F3F1;--on:#111}
+
+/* ---------- the sky surface: the hero's painted sky, grain, cloud bank and petals, in a rounded frame ---------- */
+.sc-sky{position:relative;isolation:isolate;overflow:hidden;margin:0 var(--sc-frame);border-radius:var(--sc-radius);
+  background:linear-gradient(180deg,var(--sc-sky-top),var(--sc-sky-low));color:#fff}
+.sc-sky-layer{position:absolute;inset:-8% 0;pointer-events:none;will-change:transform}
+.sc-sky-layer>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 35%}
+.sc-sky-grain{position:absolute;inset:-4%;pointer-events:none;background:url(/hero/grain.png);opacity:.07;animation:sky-grain .9s steps(5) infinite}
+.sc-clouds{position:absolute;left:-6%;right:-6%;bottom:-2%;height:58%;pointer-events:none;will-change:transform}
+.sc-clouds img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.sc-petals{position:absolute;inset:0;pointer-events:none}
+.sc-petals .petal{opacity:.85}
+.sc-sky:not(.is-live) .petal,.sc-sky:not(.is-live) .sc-sky-grain{animation-play-state:paused}
+@media (max-width:600px),(pointer:coarse){.sc-sky-grain{opacity:.04;animation:none}}
+@media (prefers-reduced-motion:reduce){.sc-sky .petal,.sc-sky-grain{animation:none}.sc-sky .petal{opacity:0}}

@@ -46,7 +46,7 @@ body.sky-on .sky{opacity:1}
 .cloud-layer{position:absolute;left:-6%;right:-6%;bottom:-4%;height:82%;pointer-events:none}
 .cloud-layer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;
   opacity:0;transform:translateY(18%);transition:transform 1.6s cubic-bezier(.22,1,.36,1),opacity .9s}
-body.sky-on .cloud-layer img{opacity:.92;transform:none}
+body.sky-on .cloud-layer img{opacity:1;transform:none} /* reference: full opacity in the deal mode */
 /* petals drift across, motes rise (reference: petalDrift 21–39 s, moteRise 14–23 s) */
 .petals,.motes{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}
 body.sky-on .petals,body.sky-on .motes{opacity:1}
@@ -83,7 +83,13 @@ body:not(.sky-on) .petal,body:not(.sky-on) .mote,body:not(.sky-on) .sky::after{a
 /* hover frame: a world-colour border wipes in around the card (reference values) */
 .card-frame{position:absolute;inset:-9px;border:3px solid var(--world);border-radius:28px;pointer-events:none;opacity:.95;
   box-shadow:0 40px 80px -30px var(--world);clip-path:inset(0 100% 0 0 round 28px);transition:clip-path .55s cubic-bezier(.22,1,.36,1)}
+.card-label i{flex:0 0 auto;font-size:18px;font-style:normal;transform:translate(-6px,6px);transition:transform .5s cubic-bezier(.34,1.56,.64,1) .15s}
+/* hovering a word in the sentence fades the reels of the other pillars back into the paper */
+.face::after{content:"";position:absolute;inset:0;z-index:4;background:var(--h-paper);opacity:0;pointer-events:none;transition:opacity .5s}
+.hero[data-focus=brand] .card:not([data-world=brand]) .face::after,
+.hero[data-focus=marketing] .card:not([data-world=marketing]) .face::after{opacity:.6}
 @media (hover:hover){
+  .card:hover .card-label i{transform:none}
   .card:hover .card-label{clip-path:inset(0 round 12px)}
   .card:hover .card-frame{clip-path:inset(0 round 28px)}
 }
@@ -102,7 +108,7 @@ body:not(.sky-on) .petal,body:not(.sky-on) .mote,body:not(.sky-on) .sky::after{a
 .sentence{max-width:1100px;margin:0;font:400 clamp(32px,3.6vw,52px)/1.1 var(--serif);letter-spacing:-.02em;text-wrap:balance}
 .wm{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
 .wm>span{display:inline-block;transform:translateY(110%);
-  transition:transform .9s cubic-bezier(.22,1,.36,1) calc(.1s + var(--i) * 28ms),opacity .35s,color .35s}
+  transition:transform .8s cubic-bezier(.22,1,.36,1) calc(.05s + var(--i) * 35ms),opacity .35s,color .35s}
 body.ready .wm>span{transform:none}
 .nowrap{white-space:nowrap}
 .choice{position:relative;display:inline-block;isolation:isolate;font:inherit;color:inherit;white-space:nowrap;cursor:pointer;text-decoration:none}
@@ -111,16 +117,16 @@ body.ready .wm>span{transform:none}
 .marker{position:absolute;inset:.1em -.1em -.02em -.12em;z-index:-1;background:var(--world);transform:scaleX(0);transform-origin:0 50%;
   transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .underline{position:absolute;left:0;right:0;bottom:.02em;height:max(3px,.055em);background:var(--world);transform:scaleX(0);transform-origin:0 50%;
-  transition:transform .8s cubic-bezier(.22,1,.36,1) calc(.35s + var(--i) * 28ms),height .35s cubic-bezier(.22,1,.36,1)}
+  transition:transform .7s cubic-bezier(.22,1,.36,1) calc(.9s + var(--k) * 80ms),height .35s cubic-bezier(.22,1,.36,1)}
 body.ready .underline{transform:none}
 .choice sup{position:relative;top:.5em;vertical-align:top;margin-left:.12em;font:max(10px,.19em)/1 var(--mono);letter-spacing:.08em;color:var(--ink-soft);
-  opacity:0;transition:opacity .6s ease .9s,color .35s}
+  opacity:0;transition:opacity .5s ease calc(1s + var(--k) * 80ms),color .35s}
 body.ready .choice sup{opacity:1}
 /* hovering a choice dims the rest of the sentence and fills that choice with its colour */
 .sentence:has(.choice:hover,.choice:focus-visible) .wm>span{opacity:.28;transition-delay:0s}
 .sentence .choice:is(:hover,:focus-visible) .wm>span{opacity:1;color:var(--on)}
 .choice:is(:hover,:focus-visible) .marker{transform:none}
-.choice:is(:hover,:focus-visible) sup{color:var(--on)}
+.choice:is(:hover,:focus-visible) sup{color:var(--on);transition-delay:0s}
 .choice:focus-visible{outline:none}
 .choice:focus-visible .underline{height:max(4px,.09em)}
 
@@ -171,3 +177,26 @@ body.sky-on .loader{opacity:0;transform:translateY(-30px)}
   .petal,.mote,.sky::after{animation:none}
   .loader-brand{display:none}
 }
+
+/* ---------- sentence preview: a card that follows the pointer over a choice (reference values) ---------- */
+.hp-anchor{position:fixed;left:0;top:0;z-index:40;pointer-events:none}
+.hp{position:absolute;left:18px;bottom:22px;width:220px;border-radius:16px;overflow:hidden;background:#fff;transform-origin:0 100%;
+  box-shadow:0 30px 60px -28px rgba(0,0,0,.67),0 0 0 1px color-mix(in srgb,#111 6%,transparent);
+  opacity:0;transform:scale(.9);transition:opacity .18s,transform .18s}
+.hp[data-on]{opacity:1;transform:none;transition:opacity .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1)}
+.hp-media{position:relative;height:270px;background:#e7e7e3}
+.hp-media>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;display:block}
+.hp-media>[data-on]{opacity:1}
+.hp-media img.hp-site{object-position:50% 0;height:auto;min-height:100%;transition:opacity .25s,transform 9s linear}
+.hp-media img.hp-site[data-on]{transform:translateY(calc(-100% + 270px))}
+.hp[data-ai] .hp-media{display:none}
+.hp-meta{margin:0;padding:12px 14px 14px;font:12px/1.5 var(--sans,system-ui);color:#6e6e73}
+.hp-meta b{display:flex;align-items:center;gap:7px;margin-bottom:4px;font:500 11px var(--mono);letter-spacing:.1em;color:#111}
+.hp-meta b i{width:8px;height:8px;background:var(--world)}
+.hp[data-ai]{background:#1a1a1c}
+.hp[data-ai] .hp-meta{color:#a3a3a5}
+.hp-ask{display:none;margin:0;padding:22px 16px 6px;font:28px/1.1 var(--serif);color:#fff}
+.hp[data-ai] .hp-ask{display:block}
+.hp-caret{display:inline-block;width:2px;height:.9em;margin-left:4px;vertical-align:-.1em;background:#6ee7b7;animation:hp-blink 1s step-end infinite}
+@keyframes hp-blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){ .hp-caret{animation:none} .hp-media img.hp-site[data-on]{transform:none} }

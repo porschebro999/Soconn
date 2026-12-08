@@ -6,6 +6,7 @@
 import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { initHero } from "./heroEngine";
+import { initHeroPreview } from "./heroPreview";
 import { CLIENTS, PILLARS, PROJECTS } from "@/lib/content";
 import { WORLDS } from "@/lib/worlds";
 
@@ -52,7 +53,9 @@ export default function Hero() {
 
   useEffect(() => {
     if (!ref.current) return;
-    return initHero(ref.current);
+    const stopHero = initHero(ref.current);
+    const stopPreview = initHeroPreview(ref.current);
+    return () => { stopPreview(); stopHero(); };
   }, []);
 
   /* every word sits in its own mask and rises in order */
@@ -72,12 +75,13 @@ export default function Hero() {
       <span className="marker" aria-hidden="true" />
       <span className="choice-label">
         <span>{words(label)}</span>
-        <span className="underline" aria-hidden="true" style={{ "--i": n } as CSSProperties} />
+        <span className="underline" aria-hidden="true" />
       </span>
       <sup aria-hidden="true">{sup}</sup>
     </>
   );
-  const tone = (w: keyof typeof WORLDS) => ({ "--world": WORLDS[w].world, "--on": WORLDS[w].on }) as CSSProperties;
+  /* --k: the choice's number, which staggers its underline and small number (reference: 0.9 s / 1 s + 0.08 s each) */
+  const tone = (w: keyof typeof WORLDS, k: number) => ({ "--world": WORLDS[w].world, "--on": WORLDS[w].on, "--k": k }) as CSSProperties;
 
   return (
     <section className="hero" data-theme="light" id="top" ref={ref} aria-labelledby="home-heading">
@@ -118,25 +122,25 @@ export default function Hero() {
             <h1 id="home-heading" className="sentence">
               {words("We build")}{" "}
               <span className="nowrap">
-                <Link className="choice" href={pillar("brand")} style={tone("blue")}>
+                <Link className="choice" href={pillar("brand")} data-world="brand" style={tone("blue", 1)}>
                   {choice("brands", "01")}
                 </Link>
                 {words(",")}
               </span>{" "}
               {words("create")}{" "}
-              <Link className="choice" href={pillar("marketing")} style={tone("red")}>
+              <Link className="choice" href={pillar("marketing")} data-world="marketing" style={tone("red", 2)}>
                 {choice("demand", "02")}
               </Link>{" "}
               {words("and engineer")}{" "}
               <span className="nowrap">
-                <Link className="choice" href={pillar("digital")} style={tone("yellow")}>
+                <Link className="choice" href={pillar("digital")} data-world="digital" style={tone("yellow", 3)}>
                   {choice("growth", "03")}
                 </Link>
                 {words(",")}
               </span>{" "}
               {words("all under one roof. Or just")}{" "}
               <span className="nowrap">
-                <a className="choice" href="#contact" data-contact style={tone("ink")}>
+                <a className="choice" href="#contact" data-contact data-world="talk" style={tone("ink", 4)}>
                   {choice("talk to us", "04")}
                 </a>
                 {words(".")}

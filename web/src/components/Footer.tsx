@@ -4,11 +4,12 @@ import { CONTACT, NAV, PROJECTS, PILLARS, POSITIONING, CTA_LABEL } from "@/lib/c
 /** base: "" on the homepage (in-page anchors), "/" on other pages so section links lead home.
     Layout: the hero's dusk sky returns as the closing band. The wordmark and description on the left,
     contact details on the right, then the site index as single-line rows, then the legal bar.
-    Same text as before; only the arrangement changed. */
-export default function Footer({ base = "", className = "" }: { base?: string; className?: string }) {
+    Same text as before; only the arrangement changed. `band`: the header drops a band in the footer's colour
+    over it (the home page's ink footer). */
+export default function Footer({ base = "", className = "", band = false }: { base?: string; className?: string; band?: boolean }) {
   const year = new Date().getFullYear();
   return (
-    <footer id="contact" className={`footer ${className}`} aria-labelledby="ft-title">
+    <footer id="contact" className={`footer ${className}`} aria-labelledby="ft-title" data-theme={band ? "" : undefined}>
       <div className="ft-sky" aria-hidden="true" />
       <div className="wrap ft-in">
         <div className="ft-top">
