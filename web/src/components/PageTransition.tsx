@@ -1,7 +1,7 @@
 "use client";
 
 /* Going from one page to another, after avivashishta.com: the painted Marine Drive wipes across the screen from the left,
-   the new page's name rises in big serif bottom-left with "Mumbai" and the place on the right, the new page loads
+   a beam of light sweeps across it, the new page's name rises in big serif bottom-left with "Mumbai" and the place on the right, the new page loads
    under it, then the words lift away and the picture closes into a rounded frame and fades onto the page.
    Every same-site link to another page goes through it; hashes, the contact panel's [data-contact] links,
    new tabs, modified clicks and reduced motion are left alone. Mounted once in the root layout. */
@@ -21,7 +21,7 @@ const nameOf = (path: string) =>
   NAMES[path] ?? PILLARS.find((p) => path === `/services/${p.slug}`)?.title ?? NAMES["/" + path.split("/")[1]] ?? "Soconn";
 
 const COVER = 750; // ms for the wipe to cover the screen
-const HOLD = 1650; // ms from the click before it opens: the name is fully up by ~1 s and rests there, as on the reference
+const HOLD = 2900; // ms from the click before it opens: the picture holds for about two seconds with the name up, so Marine Drive is seen
 
 export default function PageTransition() {
   const router = useRouter();
@@ -100,6 +100,7 @@ export default function PageTransition() {
       <div className="pt-pic">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/hero/marine-drive.jpg" alt="" decoding="async" draggable={false} />
+        <span className="pt-shine" />
       </div>
       <p className="pt-name"><span className="pt-mask"><span>{name}.</span></span></p>
       <p className="pt-place">

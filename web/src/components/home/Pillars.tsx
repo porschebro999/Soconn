@@ -29,11 +29,21 @@ export default function Pillars() {
     const box = anchor.firstElementChild as HTMLElement;
     const f = follower(anchor);
     const rows = [...el.querySelectorAll<HTMLElement>(".pl-row")];
-    let current: string | null = null, warmed = false;
+    let current: string | null = null, warmed = false, px = -1, py = -1;
+    /* everything the card can show is made ready before the first hover: the image decoded, and each reel loaded and
+       played for a moment out of sight, so its decoder is up. Without this the first hover waited for the decode
+       and the card stuttered while it chased the pointer. */
     const warm = () => {
       if (warmed) return;
       warmed = true;
-      anchor.querySelectorAll<HTMLElement>("[data-src]").forEach((m) => m.setAttribute("src", m.dataset.src!));
+      anchor.querySelectorAll<HTMLElement>("[data-src]").forEach((m) => {
+        m.setAttribute("src", m.dataset.src!);
+        if (m instanceof HTMLImageElement) m.decode().catch(() => {});
+        if (m instanceof HTMLVideoElement) {
+          m.addEventListener("playing", () => { if (!m.hasAttribute("data-on")) m.pause(); }, { once: true });
+          m.play().catch(() => {});
+        }
+      });
     };
     const show = (k: string | null, row?: HTMLElement) => {
       if (k === current) return;
@@ -56,18 +66,32 @@ export default function Pillars() {
     const offs: Array<() => void> = [];
     rows.forEach((r) => {
       const k = r.dataset.world!;
-      const enter = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; warm(); f.move(e.clientX, e.clientY, current === null); show(k, r); };
-      const move = (e: PointerEvent) => { if (e.pointerType === "mouse") { f.move(e.clientX, e.clientY, current === null); show(k, r); } };
+      const enter = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; px = e.clientX; py = e.clientY; warm(); f.move(px, py, current === null); show(k, r); };
+      const move = (e: PointerEvent) => { if (e.pointerType === "mouse") { px = e.clientX; py = e.clientY; f.move(px, py, current === null); show(k, r); } };
       const leave = () => show(null);
       r.addEventListener("pointerenter", enter); r.addEventListener("pointermove", move); r.addEventListener("pointerleave", leave);
       offs.push(() => { r.removeEventListener("pointerenter", enter); r.removeEventListener("pointermove", move); r.removeEventListener("pointerleave", leave); });
     });
-    // the card is fixed: scrolling under a still pointer must not leave it behind
-    const onScroll = () => { if (current) show(null); };
+    /* scrolling under a still pointer: the card stays at the pointer (it is fixed) and shows whichever row is now under it */
+    let sraf = 0;
+    const track = (e: PointerEvent) => { if (e.pointerType === "mouse") { px = e.clientX; py = e.clientY; } };
+    window.addEventListener("pointermove", track, { passive: true });
+    let inView = false;
+    const seen = new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (!inView && current) show(null); });
+    seen.observe(el);
+    const onScroll = () => {
+      if (px < 0 || sraf || !inView) return;
+      sraf = requestAnimationFrame(() => {
+        sraf = 0;
+        const row = (document.elementFromPoint(px, py) as Element | null)?.closest<HTMLElement>(".pl-row");
+        if (row && el.contains(row)) { f.move(px, py, current === null); show(row.dataset.world!, row); }
+        else show(null);
+      });
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       offs.forEach((o) => o()); f.stop(); stopReveal(); near.disconnect();
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll); window.removeEventListener("pointermove", track); cancelAnimationFrame(sraf); seen.disconnect();
       anchor.querySelectorAll("video").forEach((v) => v.pause());
     };
   }, []);

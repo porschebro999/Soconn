@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { CONTACT, NAV, PROJECTS, PILLARS, POSITIONING, CTA_LABEL } from "@/lib/content";
 
-/** base: "" on the homepage (in-page anchors), "/" on other pages so section links lead home.
+/** base: kept for callers; the footer's links are all full paths now.
     Layout: the hero's dusk sky returns as the closing band. The wordmark and description on the left,
     contact details on the right, then the site index as single-line rows, then the legal bar.
     Same text as before; only the arrangement changed. `band`: the header drops a band in the footer's colour
     over it (the home page's ink footer). */
-export default function Footer({ base = "", className = "", band = false }: { base?: string; className?: string; band?: boolean }) {
+export default function Footer({ className = "", band = false }: { base?: string; className?: string; band?: boolean }) {
   const year = new Date().getFullYear();
   return (
     <footer id="contact" className={`footer ${className}`} aria-labelledby="ft-title" data-theme={band ? "" : undefined}>
@@ -49,7 +49,7 @@ export default function Footer({ base = "", className = "", band = false }: { ba
               {NAV.map((n) => (
                 <li key={n.href}><Link href={n.href}>{n.label}</Link></li>
               ))}
-              <li><a href={base + "#contact"} data-contact>{CTA_LABEL}</a></li>
+              <li><Link href="/contact">{CTA_LABEL}</Link></li>
             </ul>
           </nav>
           <div className="ft-row">

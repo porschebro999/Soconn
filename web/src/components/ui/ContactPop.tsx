@@ -1,17 +1,12 @@
 "use client";
 
-/* "Contact Us": opens the full-screen contact panel (ContactPanel, mounted in the root layout). */
-export default function ContactPop({ label = "Contact Us", className = "" }: { label?: string; className?: string }) {
+/* "Let's talk": goes to /contact (through the Marine Drive page transition, PageTransition.tsx). */
+import Link from "next/link";
+
+export default function ContactPop({ label = "Let’s talk", className = "" }: { label?: string; className?: string }) {
   return (
     <span className={`cpop ${className}`}>
-      <button
-        type="button"
-        className="cpop-btn"
-        aria-haspopup="dialog"
-        onClick={(e) => window.dispatchEvent(new CustomEvent("soconn:contact", { detail: { from: e.currentTarget } }))}
-      >
-        {label}
-      </button>
+      <Link className="cpop-btn" href="/contact">{label}</Link>
     </span>
   );
 }

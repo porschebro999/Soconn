@@ -1,58 +1,39 @@
 "use client";
 
-/* Home header, after avivashishta.com: the serif wordmark (42px), then the pages as a muted slash list (26px),
-   each filling with its world colour on hover; on the right a Light / Dark switch in the same style.
-   Hovering the wordmark swaps it for the one-line promise and hides the nav.
+/* Home header: "Soconn." on its own at the left (42px serif; hovering it swaps in the one-line promise);
+   on the right the pages as a muted slash list (26px), each filling with its world colour on hover, then "Let's talk".
    Over any section below the hero a band in that section's colour drops in behind it.
    Scrolling down hides the bar; scrolling up brings it back smaller (after dzinrstudio.com). */
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CTA_LABEL, NAV, POSITIONING } from "@/lib/content";
-import { getMode, switchMode, type Mode } from "@/lib/theme";
 import { WORLDS } from "@/lib/worlds";
 import "@/app/header.css";
 
 const NAV_WORLD = [WORLDS.blue, WORLDS.red, WORLDS.yellow];
 
-function ModeSwitch() {
-  const [mode, setMode] = useState<Mode>("light");
-  const btn = useRef<Record<Mode, HTMLButtonElement | null>>({ light: null, dark: null });
-  useEffect(() => {
-    setMode(getMode());
-    const on = (e: Event) => setMode((e as CustomEvent<Mode>).detail);
-    window.addEventListener("soconn:mode", on);
-    return () => window.removeEventListener("soconn:mode", on);
-  }, []);
-  const opt = (m: Mode, label: string, slash: boolean) => (
-    <span className="mode-option">
-      {slash && <span className="mode-slash" aria-hidden="true">/</span>}
-      <button
-        type="button"
-        ref={(el) => { btn.current[m] = el; }}
-        aria-pressed={mode === m}
-        onClick={() => { if (mode !== m) switchMode(btn.current[m]); }}
-      >
-        {label}
-      </button>
-    </span>
-  );
-  return (
-    <div className="mode-switch" role="group" aria-label="Colour mode">
-      {opt("light", "Light", false)}
-      {opt("dark", "Dark", true)}
-    </div>
-  );
-}
-
 export default function Header() {
   const head = useRef<HTMLElement>(null);
   const path = usePathname();
 
-  /* band + text colour from whatever section sits under the bar */
+  /* band + text colour from whatever section sits under the bar. The sections' places on the page are measured
+     once (and again when the page changes size), so scrolling only compares numbers: reading layout on every
+     scroll frame forced the browser to lay the page out each frame, which made scrolling heavy on slow laptops */
   useEffect(() => {
     const h = head.current!;
     let raf = 0, lastBg = "", lastBand = false, lastY = scrollY, mini = false, hidden = false;
+    type Box = { top: number; bottom: number; hero: boolean; bg: string };
+    let boxes: Box[] = [];
+    const measure = () => {
+      boxes = [...document.querySelectorAll<HTMLElement>("[data-theme]")].map((el) => {
+        const box = el.parentElement?.classList.contains("pin-spacer") ? el.parentElement : el; // a pinned section spans its spacer
+        const r = box.getBoundingClientRect();
+        return { top: r.top + scrollY, bottom: r.bottom + scrollY, hero: el.classList.contains("hero"), bg: getComputedStyle(el).backgroundColor };
+      });
+    };
+    let measureRaf = 0;
+    const remeasure = () => { if (!measureRaf) measureRaf = requestAnimationFrame(() => { measureRaf = 0; measure(); onScroll(); }); };
     const update = () => {
       raf = 0;
       /* after dzinrstudio.com: the full bar at the top of the page; scrolling down puts it away,
@@ -64,12 +45,11 @@ export default function Header() {
       const hid = m && !locked && (dy > 4 ? sy > 240 : dy < -4 ? false : hidden);
       if (m !== mini) { h.classList.toggle("is-mini", m); mini = m; }
       if (hid !== hidden) { h.classList.toggle("is-hidden", hid); hidden = hid; }
-      const y = Math.min(34, h.offsetHeight / 2);
+      const y = sy + (mini ? 24 : 34); // the middle of the bar, on the page
       let band = false, bg = "";
-      for (const el of document.querySelectorAll<HTMLElement>("[data-theme]")) {
-        const r = el.getBoundingClientRect();
-        if (r.top <= y && r.bottom > y) {
-          if (mini || !el.classList.contains("hero")) { band = true; bg = getComputedStyle(el).backgroundColor; }
+      for (const b of boxes) {
+        if (b.top <= y && b.bottom > y) {
+          if (mini || !b.hero) { band = true; bg = b.bg; }
           break;
         }
       }
@@ -83,15 +63,18 @@ export default function Header() {
       }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    // a mode switch recolours the sections under the bar
-    const onMode = () => { lastBg = ""; onScroll(); };
+    const ro = new ResizeObserver(remeasure); // the page's height changes as sections load, pin or reflow
+    ro.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    window.addEventListener("soconn:mode", onMode);
+    window.addEventListener("resize", remeasure);
+    window.addEventListener("hero:ready", remeasure);
+    measure();
     update();
     return () => {
-      window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll);
-      window.removeEventListener("soconn:mode", onMode); cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", remeasure);
+      window.removeEventListener("hero:ready", remeasure);
+      cancelAnimationFrame(raf); cancelAnimationFrame(measureRaf);
     };
   }, []);
 
@@ -102,12 +85,13 @@ export default function Header() {
           <a className="site-mark" href="#top" aria-label="Soconn Media, back to top">
             <span className="site-wordmark" aria-hidden="true">
               <span className="wordmark-name">
-                <span className="wordmark-first">Soconn</span>
-                <span className="wordmark-last"> Media</span>.
+                <span className="wordmark-first">Soconn</span>.
               </span>
               <span className="wordmark-name wordmark-line">{POSITIONING.promise}</span>
             </span>
           </a>
+        </div>
+        <div className="hd-r">
           <nav className="world-nav" aria-label="Main">
             {NAV.map((n, i) => (
               <span className="world-option" key={n.href}>
@@ -123,9 +107,7 @@ export default function Header() {
               </span>
             ))}
           </nav>
-        </div>
-        <div className="hd-r">
-          <ModeSwitch />
+
           <Link className="hd-talk" href="/contact">{CTA_LABEL} <i aria-hidden="true">↗</i></Link>
         </div>
       </header>

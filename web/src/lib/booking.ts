@@ -3,12 +3,39 @@
    (Asia/Kolkata, UTC+5:30, no daylight saving), whatever the visitor's own time zone.
    CALL holds the studio's calling hours: Monday to Friday, 11:00 am to the last call at 3:30 pm, 30 minutes,
    two hours' notice. Change them here and the calendar, the checks and the email all follow. */
-import { CONTACT, PILLARS } from "./content";
+import { CONTACT } from "./content";
 
-export const SERVICES: { id: string; label: string; world?: string }[] = [
-  ...PILLARS.map((p) => ({ id: p.title, label: p.title, world: p.key })),
-  { id: "Not sure yet", label: "Not sure yet" },
+/* What a visitor can ask for: Soconn's services, grouped under the four pillars (each chip in its pillar's colour),
+   and each with its own budget ranges, in rupees. The ranges are placeholders set against Indian agency prices in
+   2026 (the website ranges are theflohstudio's own); change them here and the form, the checks and the email follow.
+   `per` says what a range covers: one project, or one month. */
+type Range = { id: string; label: string };
+const r = (...labels: string[]): Range[] => labels.map((label, i) => ({ id: String(i + 1), label }));
+export type Service = { id: string; label: string; world?: string; per: string; budgets: Range[] };
+export const SERVICES: Service[] = [
+  { id: "Brand identity", label: "Brand identity", world: "brand", per: "one project",
+    budgets: r("₹25,000 – ₹50,000", "₹50,000 – ₹1,00,000", "₹1,00,000 – ₹2,00,000", "₹2,00,000 and more") },
+  { id: "Campaign & content creative", label: "Campaign & content creative", world: "brand", per: "one campaign",
+    budgets: r("₹20,000 – ₹40,000", "₹40,000 – ₹80,000", "₹80,000 – ₹1,50,000", "₹1,50,000 and more") },
+  { id: "Social media", label: "Social media", world: "marketing", per: "a month",
+    budgets: r("₹15,000 – ₹30,000", "₹30,000 – ₹60,000", "₹60,000 – ₹1,00,000", "₹1,00,000 and more") },
+  { id: "Performance ads", label: "Performance ads", world: "marketing", per: "a month, ad spend apart",
+    budgets: r("₹15,000 – ₹30,000", "₹30,000 – ₹60,000", "₹60,000 – ₹1,00,000", "₹1,00,000 and more") },
+  { id: "Website", label: "Website", world: "digital", per: "one project",
+    budgets: r("₹20,000 – ₹40,000", "₹40,000 – ₹70,000", "₹70,000 – ₹1,00,000", "₹1,00,000 and more") },
+  { id: "E-commerce store", label: "E-commerce store", world: "digital", per: "one project",
+    budgets: r("₹40,000 – ₹80,000", "₹80,000 – ₹1,50,000", "₹1,50,000 – ₹3,00,000", "₹3,00,000 and more") },
+  { id: "SEO", label: "SEO", world: "digital", per: "a month",
+    budgets: r("₹10,000 – ₹25,000", "₹25,000 – ₹50,000", "₹50,000 – ₹1,00,000", "₹1,00,000 and more") },
+  { id: "AI assistant", label: "AI assistant", world: "ai", per: "one build",
+    budgets: r("₹35,000 – ₹75,000", "₹75,000 – ₹1,50,000", "₹1,50,000 – ₹3,00,000", "₹3,00,000 and more") },
+  { id: "Automation & dashboards", label: "Automation & dashboards", world: "ai", per: "one build",
+    budgets: r("₹30,000 – ₹60,000", "₹60,000 – ₹1,20,000", "₹1,20,000 – ₹2,50,000", "₹2,50,000 and more") },
+  { id: "Not sure yet", label: "Not sure yet", per: "in all",
+    budgets: r("₹25,000 – ₹50,000", "₹50,000 – ₹1,00,000", "₹1,00,000 – ₹2,50,000", "₹2,50,000 and more") },
 ];
+export const serviceOf = (id: string) => SERVICES.find((x) => x.id === id);
+export const budgetLabel = (service: string, id: string) => serviceOf(service)?.budgets.find((b) => b.id === id)?.label || "";
 
 export const METHODS = [
   { id: "meet", label: "Google Meet" },
@@ -94,13 +121,13 @@ export const callLabel = (day: string, time: string) => `${dayLabel(day)}, ${tim
 /* the form's three steps and the fields each one asks for */
 export const STEPS = [
   { id: "time", label: "Pick a time", fields: ["day", "time"] },
-  { id: "brief", label: "Your brief", fields: ["services", "message"] },
+  { id: "brief", label: "Your brief", fields: ["services", "budget", "message"] },
   { id: "details", label: "Your details", fields: ["method", "name", "organisation", "email", "phone"] },
 ];
 export const stepOf = (field: string) => STEPS.findIndex((st) => st.fields.includes(field)) + 1;
 
 export type Booking = {
-  day: string; time: string; services: string[]; message: string; method: string;
+  day: string; time: string; services: string[]; budget: Record<string, string>; message: string; method: string;
   name: string; organisation: string; email: string; code: string; phone: string;
 };
 export type Errors = Partial<Record<keyof Booking, string>>;
@@ -116,6 +143,7 @@ export function validate(input: Record<string, unknown> | null | undefined, now:
     day: clean(i.day, 10),
     time: clean(i.time, 5),
     services: Array.isArray(i.services) ? i.services.filter((s): s is string => SERVICES.some((x) => x.id === s)) : [],
+    budget: {},
     message: cleanLong(i.message, 4000),
     method: METHODS.some((m) => m.id === i.method) ? (i.method as string) : "",
     name: clean(i.name, 80),
@@ -124,11 +152,15 @@ export function validate(input: Record<string, unknown> | null | undefined, now:
     code: PHONE_CODES.includes(i.code as string) ? (i.code as string) : "+91",
     phone: clean(i.phone, 24).replace(/[^\d\s-]/g, ""),
   };
+  // one range for each service asked for
+  const b = (i.budget && typeof i.budget === "object" ? i.budget : {}) as Record<string, unknown>;
+  data.services.forEach((sv) => { const v = b[sv]; if (typeof v === "string" && budgetLabel(sv, v)) data.budget[sv] = v; });
   const errors: Errors = {};
   const okDay = /^\d{4}-\d{2}-\d{2}$/.test(data.day) && !["closed", "out"].includes(dayOf(data.day, now));
   if (!okDay) errors.day = "Please pick a day.";
   else if (!CALL.slots.includes(data.time) || !isOpen(data.day, data.time, now)) errors.time = "Please pick a time.";
   if (!data.services.length) errors.services = "Pick at least one.";
+  else if (data.services.some((sv) => !data.budget[sv])) errors.budget = data.services.length > 1 ? "Pick the closest range for each." : "Pick the closest range.";
   if (data.message.length < 10) errors.message = "A sentence or two is enough to start.";
   if (!data.method) errors.method = "Google Meet or a phone call?";
   const digits = data.phone.replace(/\D/g, "");
@@ -147,7 +179,7 @@ export const subjectOf = (d: Booking) => `Call request: ${dayLabel(d.day, true)}
 export const textOf = (d: Booking) =>
   [
     `THE CALL\nWhen: ${callLabel(d.day, d.time)}\nHow: ${methodLabel(d.method)}${d.method === "phone" ? `\nCall them on: ${d.code} ${d.phone}` : ""}`,
-    `THE PROJECT\nInterested in: ${d.services.join(", ")}\nThe idea:\n${d.message}`,
+    `THE PROJECT\nInterested in: ${d.services.join(", ")}\nBudget:\n${d.services.map((sv) => `  ${sv}: ${budgetLabel(sv, d.budget[sv])} (${serviceOf(sv)?.per})`).join("\n")}\nThe idea:\n${d.message}`,
     `WHO\nName: ${d.name}\nBusiness: ${d.organisation}\nEmail: ${d.email}\nPhone: ${d.code} ${d.phone}`,
   ].join("\n\n");
 

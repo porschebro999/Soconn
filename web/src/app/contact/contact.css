@@ -90,9 +90,16 @@ html[data-mode="dark"] .tk-when{background:#1c1c1e}
 .tk-when span{font:400 var(--sc-t-label)/1.4 var(--sc-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sc-dim)}
 .tk-again{padding:0 0 2px;border:0;border-bottom:1px solid currentColor;background:none;color:inherit;cursor:pointer;font:400 20px/1 var(--sc-serif);letter-spacing:-.01em}
 .tk-row{display:grid;gap:14px}
+/* budget: one row of ranges per service chosen, under its name */
+.tk-budget{display:grid;gap:10px}
+.tk-budget+.tk-budget{padding-top:14px;border-top:1px solid var(--sc-rule)}
+.tk-budget-k{margin:0;font:400 22px/1.1 var(--sc-serif);letter-spacing:-.01em}
+.tk-budget-k span{font:400 var(--sc-t-label)/1 var(--sc-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sc-dim)}
+.tk-note-0{margin:0}
 .tk-label,.tk-field label{margin:0;font:400 var(--sc-t-label)/1.4 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sc-dim)}
 .tk-chips{display:flex;flex-wrap:wrap;gap:8px}
-.tk-chip{--world:var(--sc-fg);--on:var(--sc-bg);position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;
+.tk-chip:not([data-world]){--world:var(--sc-fg);--on:var(--sc-bg)}
+.tk-chip{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;
   border-radius:var(--sc-pill);border:1px solid var(--sc-rule);background:none;color:inherit;cursor:pointer;font:400 21px/1 var(--sc-serif);letter-spacing:-.01em;
   transition:color .35s,border-color .35s}
 .tk-chip::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--world);transform:scaleX(0);transform-origin:100% 50%;transition:transform .45s var(--sc-out)}

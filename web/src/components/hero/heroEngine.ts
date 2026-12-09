@@ -421,6 +421,11 @@ export function initHero(root: HTMLElement): () => void {
     if (!active) cards.forEach((c) => { c.playing = false; c.v.pause(); });
   }, { threshold: 0.02 });
   io.observe(root);
+  /* once the sky frame is wholly off screen, its ring, reels, petals and clouds leave rendering (content-visibility in
+     hero.css): about ninety GPU layers the browser would otherwise rebuild on every frame of scrolling further down */
+  const frameIo = new IntersectionObserver(([e]) => frame.classList.toggle("is-off", !e.isIntersecting));
+  frameIo.observe(frame);
+  offs.push(() => frameIo.disconnect());
 
   on(window, "keydown", (e) => { if (!chromeDone && (e.key === "Escape" || e.key === "Tab")) skip(); });
 

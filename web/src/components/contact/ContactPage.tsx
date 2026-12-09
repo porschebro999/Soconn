@@ -2,22 +2,23 @@
 
 /* /contact, after theflohstudio's contact page, in Soconn's paper, ink, Instrument Serif and world colours.
    A big "Let's talk" whose letters rise, a short intro with the studio's direct details, then one card in three steps:
-   1, Pick a time: a month calendar beside the chosen day's times (Monday to Friday, India time; see CALL in booking.ts).
-   2, Your brief: what they need (the four pillars, each in its world colour) and the idea.
+   1, Pick a time: a month calendar (any month, back or forward, any year) beside the chosen day's times (Monday to Friday, India time; see CALL in booking.ts).
+   2, Your brief: what they need (Soconn's services, each chip in its pillar's colour), a budget range for each one
+      chosen (ranges in SERVICES, booking.ts), and the idea.
    3, Your details: how to meet, and who we are meeting; contact details come last, once the reason is obvious.
    Confirming sends the request to the studio through /api/contact, and the studio confirms the time by email.
    Where sending is not set up, the same message opens ready to send in Gmail. */
 import { useEffect, useRef, useState } from "react";
 import { CONTACT } from "@/lib/content";
 import {
-  SERVICES, METHODS, CALL, PHONE_CODES, STEPS, stepOf, slotsOf, dayOf, monthGrid, monthKey, monthLabel, shiftMonth,
+  SERVICES, serviceOf, METHODS, CALL, PHONE_CODES, STEPS, stepOf, slotsOf, dayOf, monthGrid, monthKey, monthLabel, shiftMonth,
   todayKey, slotMs, timeLabel, endOf, dayLabel, callLabel, validate, gmailDraft, type Booking, type Errors,
 } from "@/lib/booking";
 import PageHeader from "@/components/PageHeader";
 import Footer from "@/components/Footer";
 
 type Form = Omit<Booking, "day" | "time"> & { website: string };
-const EMPTY: Form = { name: "", email: "", organisation: "", code: "+91", phone: "", services: [], message: "", method: "meet", website: "" };
+const EMPTY: Form = { name: "", email: "", organisation: "", code: "+91", phone: "", services: [], budget: {}, message: "", method: "meet", website: "" };
 const nextDay = (key: string) => todayKey(Date.parse(`${key}T12:00:00+05:30`) + 86400000);
 const only = (errors: Errors, keys: string[]) => Object.fromEntries(Object.entries(errors).filter(([k]) => keys.includes(k))) as Errors;
 const fmtPhone = (p: string) => p.replace(/(\d{5})(\d{5})/, "$1 $2");
@@ -39,14 +40,13 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
 
 function Calendar({ month, setMonth, day, onPick, now }: { month: string; setMonth: (m: string) => void; day: string; onPick: (d: string) => void; now: number }) {
   const [y, m] = month.split("-").map(Number);
-  const first = monthKey(todayKey(now));
   const today = todayKey(now);
   return (
     <div className="tk-cal">
       <div className="tk-cal-head">
         <p className="tk-cal-month" aria-live="polite">{monthLabel(month)}</p>
         <div className="tk-cal-nav">
-          <button type="button" aria-label="Previous month" disabled={month <= first} onClick={() => setMonth(shiftMonth(month, -1))}><Arrow left /></button>
+          <button type="button" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}><Arrow left /></button>
           <button type="button" aria-label="Next month" onClick={() => setMonth(shiftMonth(month, 1))}><Arrow /></button>
         </div>
       </div>
@@ -293,15 +293,43 @@ export default function ContactPage() {
                     <div className="tk-chips" role="group" aria-label="Services">
                       {SERVICES.map((s) => {
                         const on = f.services.includes(s.id);
+                        const pick = () => {
+                          const budget = { ...f.budget };
+                          if (on) delete budget[s.id];
+                          set({ services: on ? f.services.filter((v) => v !== s.id) : [...f.services, s.id], budget });
+                        };
                         return (
-                          <button key={s.id} type="button" className={`tk-chip${on ? " is-on" : ""}`} data-world={s.world} aria-pressed={on}
-                            onClick={() => set({ services: on ? f.services.filter((v) => v !== s.id) : [...f.services, s.id] })}>
+                          <button key={s.id} type="button" className={`tk-chip${on ? " is-on" : ""}`} data-world={s.world} aria-pressed={on} onClick={pick}>
                             {s.label}
                           </button>
                         );
                       })}
                     </div>
                     {errors.services && <p className="tk-err" role="alert">{errors.services}</p>}
+                  </div>
+                  <div className="tk-row">
+                    <p className="tk-label">Budget</p>
+                    {f.services.length === 0 ? <p className="tk-note tk-note-0">Pick what you need above, and its ranges show here.</p>
+                      : f.services.map((id) => {
+                        const sv = serviceOf(id)!;
+                        return (
+                          <div className="tk-budget" key={id}>
+                            <p className="tk-budget-k">{sv.label} <span>· {sv.per}</span></p>
+                            <div className="tk-chips" role="group" aria-label={`Budget for ${sv.label}`}>
+                              {sv.budgets.map((b) => {
+                                const on = f.budget[id] === b.id;
+                                return (
+                                  <button key={b.id} type="button" className={`tk-chip${on ? " is-on" : ""}`} data-world={sv.world} aria-pressed={on}
+                                    onClick={() => set({ budget: { ...f.budget, [id]: b.id } })}>
+                                    {b.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    {errors.budget && <p className="tk-err" role="alert">{errors.budget}</p>}
                   </div>
                   <Field id="tk-message" label="Tell us the idea" error={errors.message}>
                     <textarea id="tk-message" rows={4} value={f.message} onChange={(e) => set({ message: e.target.value })} aria-invalid={!!errors.message}

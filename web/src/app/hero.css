@@ -17,10 +17,10 @@
   --top:68px;
   --paper-deep:#e7e7e3; --ink-soft:#6e6e73; --ink-muted:#8e8e93;
 }
-body.loading{overflow:hidden;height:100svh}
+body.loading{overflow:hidden;height:var(--vh,100svh)}
 
 /* ---------- shell: the stage sits under the 68px header ---------- */
-.hero{position:relative;height:100svh;min-height:560px;--h-ink:#111;--h-paper:#F3F3F1;background:var(--h-paper);color:var(--h-ink);overflow:hidden;z-index:1}
+.hero{position:relative;height:var(--vh,100svh);min-height:560px;--h-ink:#111;--h-paper:#F3F3F1;background:var(--h-paper);color:var(--h-ink);overflow:hidden;z-index:1}
 .stage{position:absolute;inset:68px 0 0;padding-top:4px;display:flex;flex-direction:column}
 
 /* ---------- the world frame: full screen while loading, then closes to a rounded card ---------- */
@@ -34,6 +34,8 @@ body.loading .world-frame{background-color:var(--h-paper)}
   transform-origin:50% 45%;transition:transform 1.4s cubic-bezier(.5,0,.1,1)}
 .world-frame[data-open] .world-view{transform:scale(1.07)}
 .world-front{z-index:3}
+/* scrolled wholly out of view: nothing inside is drawn or kept as a layer (see heroEngine) */
+.world-frame.is-off>*{content-visibility:hidden}
 
 /* sky: the painted blue sky at 80% over the paper, with a moving film grain (reference: sky-light + grain) */
 .sky{position:absolute;inset:-4%;opacity:0;transition:opacity .25s ease-out}
@@ -50,12 +52,12 @@ body.sky-on .cloud-layer img{opacity:1;transform:none} /* reference: full opacit
 /* petals drift across, motes rise (reference: petalDrift 21–39 s, moteRise 14–23 s) */
 .petals,.motes{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}
 body.sky-on .petals,body.sky-on .motes{opacity:1}
-.petal{position:absolute;opacity:.85;border-radius:80% 0;animation:petal-drift 28s linear infinite;will-change:transform}
+.petal{position:absolute;opacity:.85;border-radius:80% 0;animation:petal-drift 28s linear infinite}
 .petal[data-flip]{animation-name:petal-drift-back}
 @keyframes petal-drift{0%{opacity:0;transform:translate(-6vw,-12vh) rotate(0)}8%{opacity:.85}50%{transform:translate(14vw,18vh) rotate(260deg)}92%{opacity:.85}100%{opacity:0;transform:translate(34vw,46vh) rotate(540deg)}}
 @keyframes petal-drift-back{0%{opacity:0;transform:translate(6vw,-12vh) rotate(0)}8%{opacity:.85}50%{transform:translate(-12vw,16vh) rotate(-240deg)}92%{opacity:.85}100%{opacity:0;transform:translate(-28vw,44vh) rotate(-500deg)}}
 .mote{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,246,214,.95),rgba(255,205,120,.45) 45%,transparent 70%);
-  animation:mote-rise 16s ease-in-out infinite;will-change:transform}
+  animation:mote-rise 16s ease-in-out infinite}
 @keyframes mote-rise{0%{opacity:0;transform:translate(0) scale(.6)}20%{opacity:.9}50%{opacity:.55;transform:translate(14px,-9vh) scale(1)}80%{opacity:.85}100%{opacity:0;transform:translate(-6px,-20vh) scale(.7)}}
 /* the world's layers follow the pointer at their own depth (set by the engine) */
 .sky,.petals,.cloud-layer,.motes{will-change:transform}

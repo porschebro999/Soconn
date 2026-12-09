@@ -43,7 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${geistMono.variable} ${serif.variable}`} suppressHydrationWarning>
       <head>
-        {/* light / dark before first paint, so the page never flashes the wrong mode */}
+        {/* always light, and the window height for the hero (--vh), before first paint */}
         <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
       </head>
       <body className="loading">

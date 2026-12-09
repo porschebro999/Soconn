@@ -99,5 +99,7 @@ html[data-mode="dark"] [data-world="ai"]{--world:#F3F3F1;--on:#111}
 .sc-petals{position:absolute;inset:0;pointer-events:none}
 .sc-petals .petal{opacity:.85}
 .sc-sky:not(.is-live) .petal,.sc-sky:not(.is-live) .sc-sky-grain{animation-play-state:paused}
+/* off screen the petals and grain leave rendering altogether (each is a GPU layer); they start again as the sky comes up */
+.sc-sky:not(.is-live) :is(.sc-petals,.sc-sky-grain){display:none}
 @media (max-width:600px),(pointer:coarse){.sc-sky-grain{opacity:.04;animation:none}}
 @media (prefers-reduced-motion:reduce){.sc-sky .petal,.sc-sky-grain{animation:none}.sc-sky .petal{opacity:0}}

@@ -7,7 +7,6 @@
    strip of the project's screens with a short note, services and the live link. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 import ContactPop from "@/components/ui/ContactPop";
 import SiteMenu from "@/components/SiteMenu";
 import NavLinks from "@/components/NavLinks";
@@ -348,7 +347,6 @@ export default function WorkPage() {
           <Link href="/" className="wk-logo" aria-label="Soconn Media, home"><span className="brand-logo" aria-hidden="true" /></Link>
           <NavLinks />
           <ContactPop label={CTA_LABEL} />
-          <ThemeToggle />
           <SiteMenu className="wk-menu" />
         </nav>
       </header>
