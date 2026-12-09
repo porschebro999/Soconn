@@ -48,6 +48,7 @@ export function initHero(root: HTMLElement): () => void {
   const body = document.body;
   const frame = $(".world-frame"), lens = $(".lens"), center = $(".center");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const phone = matchMedia("(max-width: 600px)").matches;
   let alive = true;
   let active = true; // hero on screen
   const offs: Array<() => void> = [];
@@ -88,9 +89,9 @@ export function initHero(root: HTMLElement): () => void {
       </span>`;
     center.appendChild(el);
     const v = el.querySelector("video") as HTMLVideoElement;
+    // once a reel has shown a frame it stays on screen (a stall or a pause holds that frame), so the card never
+    // blinks back to its poster; playback resumes as soon as data arrives
     v.addEventListener("playing", () => v.classList.add("live"));
-    // a stall shows the poster instead of a frozen frame, and playback resumes as soon as data arrives
-    v.addEventListener("waiting", () => v.classList.remove("live"));
     v.addEventListener("canplay", () => { if (c.playing && v.paused) v.play().catch(() => { c.playing = false; }); });
     const c: Card = {
       el, v, img: el.querySelector("img")!, lb: el.querySelector(".card-label b")!, lt: el.querySelector(".card-label span")!,
@@ -370,7 +371,9 @@ export function initHero(root: HTMLElement): () => void {
     // laps are counted from the landing, so no card changes reel at the moment the ring lands
     if (recycle && !turn0) turn0 = cards.map((_, i) => Math.floor(((i * 360) / SLOTS + spin + yawOff + 180) / 360));
     const yaws = cards.map((_, i) => Math.abs(reelAngle(i, spin + yawOff))).sort((x, y) => x - y);
-    const playCut = Math.min(55, yaws[Math.min(3, yaws.length - 1)] + 0.01);
+    // every reel on the front of the ring plays, so each one runs its full 8 s while it crosses the screen
+    // (about 160° at the ring's 18°/s); phones keep a narrower band, as fewer cards fit across them
+    const playCut = phone ? 50 : 85;
 
     cards.forEach((c, i) => {
       const a = reelAngle(i, spin + yawOff);
@@ -395,17 +398,17 @@ export function initHero(root: HTMLElement): () => void {
       write(c, "p", pe, () => (c.el.style.pointerEvents = pe));
 
       // videos wait until the ring has landed, then start centre-out one at a time (a video's first decode
-      // costs a frame on slow devices, so they never start together); only the 4 centre tiles play
-      const settled = E >= 1 && now - settledAt > 250 + yaws.indexOf(Math.abs(a)) * 300;
-      const centre = Math.abs(a) < playCut && vis > 0.9 && !reduce;
-      // a reel recycled into the centre buffers first and starts once it can play through
-      if (centre && E >= 1 && c.v.preload !== "auto") c.v.preload = "auto";
-      const playIt = settled && centre;
+      // costs a frame on slow devices, so they never start together); then every card on the front plays
+      const settled = E >= 1 && now - settledAt > 250 + Math.min(8, yaws.indexOf(Math.abs(a))) * 300;
+      const front = Math.abs(a) < playCut && vis > 0.5 && !reduce;
+      // a reel coming round buffers before it reaches the front and starts once it can play through
+      if (Math.abs(a) < playCut + 30 && E >= 1 && !reduce && c.v.preload !== "auto") c.v.preload = "auto";
+      const playIt = settled && front;
       if (playIt && !c.playing && c.v.readyState >= 3) {
         c.playing = true;
         c.v.play().catch(() => { c.playing = false; }); // a rejected start retries on the next frame
       }
-      else if (!playIt && c.playing && !c.el.matches(":hover")) { c.playing = false; c.v.pause(); c.v.classList.remove("live"); }
+      else if (!playIt && c.playing && !c.el.matches(":hover")) { c.playing = false; c.v.pause(); }
     });
   };
   gsap.ticker.add(tick);
@@ -415,7 +418,7 @@ export function initHero(root: HTMLElement): () => void {
   /* pause everything while the hero is scrolled away */
   const io = new IntersectionObserver(([e]) => {
     active = e.isIntersecting;
-    if (!active) cards.forEach((c) => { c.playing = false; c.v.pause(); c.v.classList.remove("live"); });
+    if (!active) cards.forEach((c) => { c.playing = false; c.v.pause(); });
   }, { threshold: 0.02 });
   io.observe(root);
 

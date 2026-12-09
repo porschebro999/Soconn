@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV, POSITIONING } from "@/lib/content";
+import { CTA_LABEL, NAV, POSITIONING } from "@/lib/content";
 import { getMode, switchMode, type Mode } from "@/lib/theme";
 import { WORLDS } from "@/lib/worlds";
 import "@/app/header.css";
@@ -124,9 +124,14 @@ export default function Header() {
             ))}
           </nav>
         </div>
-        <ModeSwitch />
+        <div className="hd-r">
+          <ModeSwitch />
+          <Link className="hd-talk" href="/contact">{CTA_LABEL} <i aria-hidden="true">↗</i></Link>
+        </div>
       </header>
 
+      {/* phones and small tablets: the bar has no room left, so "Let's talk" rides at the bottom right of the screen */}
+      <Link className="hd-talk hd-talk-m" href="/contact">{CTA_LABEL} <i aria-hidden="true">↗</i></Link>
       <div className="pill" aria-hidden="true">Play</div>
     </>
   );

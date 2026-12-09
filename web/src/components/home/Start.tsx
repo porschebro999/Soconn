@@ -1,6 +1,6 @@
 "use client";
 
-/* (05) Start a project: the sky one last time, with a white card that is the enquiry form written as a sentence.
+/* (04) Start a project: the sky one last time, with a white card that is the enquiry form written as a sentence.
    The visitor fills in the blanks, picks what they need (the four pillars, in their world colours) and when,
    and it is sent like the contact panel's form: /api/contact, or their own email app when sending is not set up. */
 import { useEffect, useRef, useState } from "react";
@@ -75,7 +75,7 @@ export default function Start() {
     <section ref={ref} id="start" className="hm sp" data-theme aria-labelledby="sp-title">
       <SkyFrame className="sp-sky">
         <div className="sp-in">
-          <p className="sc-eyebrow sp-eyebrow" data-in><b>(05)</b> Start a project</p>
+          <p className="sc-eyebrow sp-eyebrow" data-in><b>(04)</b> Start a project</p>
           <h2 id="sp-title" className="sc-display sp-title" data-in>So, what are we <i>building?</i></h2>
 
           <div className="sp-card" data-in>

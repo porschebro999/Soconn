@@ -1,10 +1,9 @@
 /* =====================================================================
-   HOME, below the hero. Five sections on the Soconn system (system.css):
-   (01) studio: the screen in the sky, then the studio on ink · (02) what we do · (03) how we work, on the sky ·
-   (04) why · (05) start a project, on the sky.
+   HOME, below the hero. Four sections on the Soconn system (system.css), on the hero's paper:
+   (01) the studio, text only · (02) what we do · (03) how we work, on the sky · (04) start a project, on the sky.
    Every section: mono eyebrow on a hairline, serif display, 12-column grid, world colours as fills and markers.
    Motion is transform / opacity / clip-path only.
-   ===================================================================== */
+   ======================================================================= */
 .hm{position:relative;background:var(--sc-bg);color:var(--sc-fg);padding:var(--sc-section) var(--sc-gutter) 0;font-family:var(--sc-serif)}
 .hm-head{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding-top:14px;border-top:1px solid var(--sc-rule);
   margin-bottom:clamp(40px,6vw,96px)}
@@ -17,74 +16,15 @@
   .hm [data-in].is-in{opacity:1;transform:none}
 }
 
-/* ---------- (01) the studio: the screen in the sky (pinned, Studio.tsx), then the studio on ink ---------- */
-.sv{position:relative;background:var(--sc-night);color:#F3F3F1;font-family:var(--sc-serif)}
-html[data-mode="dark"] .sv{background:#0c0c0d}
-.sv-stage{position:relative;height:100svh;min-height:560px;overflow:hidden}
-.sv-world{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,var(--sc-sky-top),var(--sc-sky-low))}
-.sv-sky{position:absolute;inset:0;transform-origin:50% 42%;will-change:transform}
-.sv-sky img{width:100%;height:100%;object-fit:cover;object-position:60% 35%;display:block}
-.sv-grain{position:absolute;inset:-4%;pointer-events:none;background:url(/hero/grain.png);opacity:.07;animation:sky-grain .9s steps(5) infinite}
-.sv-top{position:absolute;z-index:4;left:calc(var(--sc-frame) + var(--sc-gutter));right:calc(var(--sc-frame) + var(--sc-gutter));top:calc(var(--sc-frame) + 22px);
-  display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding-top:14px;border-top:1px solid rgba(255,255,255,.4)}
-.sv-top .sc-eyebrow,.sv-top .sc-label{color:rgba(255,255,255,.86)}
-.sv-top .sc-eyebrow b{color:#fff}
-/* the screen: three upright reels side by side, a thin bezel, standing in the dip of the cloud bank */
-.sv-screen{position:absolute;z-index:2;left:50%;top:51%;width:min(60vw,calc((100svh - 280px) * 16 / 9));aspect-ratio:16/9;
-  translate:-50% -50%;container-type:inline-size;padding:.55cqw;border-radius:1.4cqw;background:#0b0b0c;
-  box-shadow:0 40px 90px -30px rgba(0,30,90,.7),0 0 0 1px rgba(255,255,255,.08);transform-origin:50% 50%;will-change:transform}
-.sv-reels{position:absolute;inset:.55cqw;display:grid;grid-template-columns:repeat(3,1fr);gap:.3cqw;overflow:hidden;border-radius:1cqw;background:#000}
-.sv-col{position:relative;overflow:hidden}
-.sv-col video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.sv-col video[data-set="b"]{opacity:0}
-.sv.is-static .sv-col video[data-set="b"]{opacity:1}
-.sv-shade{position:absolute;inset:.55cqw;border-radius:1cqw;pointer-events:none;
-  background:radial-gradient(120% 90% at 50% 50%,rgba(0,0,0,.12),rgba(0,0,0,.5)),linear-gradient(rgba(0,0,0,.14),rgba(0,0,0,.14))}
-.sv-ui{position:absolute;inset:2.2cqw 2.6cqw;display:grid;grid-template-columns:1fr auto;align-content:space-between;pointer-events:none;
-  font:400 max(9px,.95cqw)/1.2 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.8)}
-.sv-ui span:nth-child(even){text-align:right}
-.sv-ui b{font-weight:400;color:#fff}
-/* what the screen says: three words spread across it, a pillar tag under some */
-.sv-say{position:absolute;inset:0;pointer-events:none}
-.sv-ph{position:absolute;left:3.4cqw;right:3.4cqw;top:50%;margin:0;translate:0 -50%;display:flex;justify-content:space-between;align-items:flex-start;
-  font:400 8.4cqw/1 var(--sc-serif);letter-spacing:-.03em;color:#fff;text-shadow:0 .4cqw 3cqw rgba(0,0,0,.35)}
-.sv-w{position:relative;display:inline-flex;flex-direction:column;white-space:nowrap}
-.sv-w:nth-child(2){align-items:center}
-.sv-w:last-child{align-items:flex-end}
-.sv-w small{margin-top:1.6cqw;font:400 max(8px,.95cqw)/1.2 var(--sc-mono);letter-spacing:.12em;text-transform:uppercase;text-shadow:none;color:rgba(255,255,255,.9)}
-@media (scripting:enabled){ .sv:not(.is-static) .sv-ph:not(:first-child) .sv-w{opacity:0} }
-.sv.is-static .sv-ph:not(:last-child){display:none}
-.sv-clouds{position:absolute;z-index:3;left:-8%;right:-8%;bottom:-6%;aspect-ratio:3/1;pointer-events:none;will-change:transform}
-.sv-clouds img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
-.sv.is-static .sv-world{clip-path:inset(var(--sc-frame) round 28px)}
-/* portrait screens: a 4:5 screen and the words stacked down the middle, so the whole line reads from the first frame */
-@media (orientation:portrait){
-  .sv-screen{top:46%;width:min(88vw,calc((100svh - 300px) * 4 / 5));aspect-ratio:4/5;padding:1cqw;border-radius:3cqw}
-  .sv-reels,.sv-shade{inset:1cqw;border-radius:2.2cqw}
-  .sv-ui{inset:4cqw 4.4cqw;font-size:max(8px,1.9cqw)}
-  .sv-ph{flex-direction:column;align-items:center;gap:3cqw;font-size:13.5cqw;text-align:center}
-  .sv-w,.sv-w:nth-child(2),.sv-w:last-child{align-items:center}
-  .sv-w small{margin-top:1.4cqw;font-size:max(8px,1.9cqw)}
-}
-
-/* the studio on ink: the wordmark on the left, who we are on the right */
-.sv-body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:48px;
-  padding:clamp(96px,11vw,180px) var(--sc-gutter) var(--sc-section)}
-.sv-side{grid-column:1/span 5;display:flex;flex-direction:column;gap:clamp(48px,7vw,120px)}
-.sv-side .sc-eyebrow{color:#8E8E93}
-.sv-mark{align-self:center;width:min(100%,460px);margin:auto 0;font-size:clamp(40px,min(5.2vw,9svh),68px);line-height:0;animation:sv-float 7s ease-in-out infinite}
-.sv-mark .brand-logo{display:block;width:100%;height:auto;background:linear-gradient(100deg,var(--sc-brand),var(--sc-marketing) 30%,var(--sc-digital) 55%,#F3F3F1 75%,var(--sc-brand));
-  background-size:300% 100%;animation:sv-sheen 14s linear infinite}
-@keyframes sv-float{50%{translate:0 -12px}}
-@keyframes sv-sheen{to{background-position:300% 0}}
-.sv-main{grid-column:6/-1}
-.sv-txt{margin:0;font:400 var(--sc-t-statement)/1.06 var(--sc-serif);letter-spacing:-.028em;text-wrap:pretty}
-.sv-after{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:24px;row-gap:36px;align-items:end;margin-top:clamp(48px,6vw,88px)}
-.sv-sub{grid-column:1/span 4;margin:0;font:400 var(--sc-t-body)/1.3 var(--sc-serif);letter-spacing:-.01em;color:#8E8E93}
-.sv-team{grid-column:5/-1}
-.sv-team .sc-label{color:#8E8E93;margin:0 0 12px}
-.sv-team ul{list-style:none;margin:0;padding:0;font:400 var(--sc-t-h3)/1.1 var(--sc-serif);letter-spacing:-.02em}
-.sv-after .sc-link{grid-column:1/-1;justify-self:start;color:#F3F3F1}
+/* ---------- (01) the studio: text only, on the hero's paper (after dzinrstudio.com / madeinevolve.com) ---------- */
+.st{padding-top:clamp(48px,6vw,96px);padding-bottom:0} /* close under the hero sentence, as the references run on */
+.st-txt{margin:0;font:400 var(--sc-t-statement)/1.06 var(--sc-serif);letter-spacing:-.028em;text-indent:clamp(120px,16vw,260px);text-wrap:pretty}
+.st-k{display:inline-block;width:clamp(120px,16vw,260px);margin-left:calc(clamp(120px,16vw,260px) * -1);vertical-align:.9em;text-indent:0;line-height:1}
+.st-foot{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:28px;align-items:start;
+  margin-top:clamp(56px,7vw,112px);padding-top:clamp(20px,2vw,28px);border-top:1px solid var(--sc-rule)}
+.st-line{grid-column:1/span 6;margin:0;font:400 var(--sc-t-h3)/1.04 var(--sc-serif);letter-spacing:-.02em}
+.st-side{grid-column:8/-1;display:flex;flex-direction:column;align-items:flex-start;gap:24px}
+.st-side .sc-body{color:var(--sc-dim)}
 
 /* ---------- (02) what we do ---------- */
 .pl-intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:32px;align-items:end;margin-bottom:clamp(48px,6vw,96px)}
@@ -160,27 +100,7 @@ html[data-mode="dark"] .sv{background:#0c0c0d}
   .pr-card{width:calc((100% - 32px) / 3)}
 }
 
-/* ---------- (04) why: one reason at a time ---------- */
-.wy{padding-bottom:var(--sc-section)}
-.wy-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:40px;align-items:start}
-.wy-side{grid-column:1/span 5;position:sticky;top:120px}
-.wy-count{margin:clamp(24px,3vw,40px) 0 0;font:400 var(--sc-t-number)/1 var(--sc-serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.wy-count span+span{color:var(--sc-dim)}
-.wy-list{grid-column:7/-1;list-style:none;margin:0;padding:0}
-.wy-row{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:16px;row-gap:12px;padding:30px 0 36px}
-.hm .wy-row.is-in:not([data-active]){opacity:.34}
-.wy-row::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--sc-rule);transform:scaleX(0);transform-origin:0 50%;
-  transition:transform 1.2s var(--sc-out) .1s}
-.wy-row.is-in::before{transform:none}
-.wy-n{grid-row:1/span 2;padding-top:.9em;font:400 var(--sc-t-label)/1 var(--sc-mono);letter-spacing:.1em;color:var(--sc-dim)}
-/* the marker covers the whole line of type, as the hero's does, and wraps with it */
-.wy-t span{padding:0 .08em;margin:0 -.08em;-webkit-box-decoration-break:clone;box-decoration-break:clone;
-  background:linear-gradient(var(--world),var(--world)) 0 60%/0 86% no-repeat;transition:background-size .8s var(--sc-out),color .4s}
-.wy-row[data-active] .wy-t span{background-size:100% 86%;color:var(--on)}
-@media (hover:hover){ .wy-row:hover .wy-t span{background-size:100% 86%;color:var(--on)} .hm .wy-row.is-in:hover{opacity:1} }
-.wy-d{margin:0;max-width:34em;font:400 var(--sc-t-body)/1.3 var(--sc-serif);letter-spacing:-.01em;color:var(--sc-dim)}
-
-/* ---------- (05) start a project, on the sky ---------- */
+/* ---------- (04) start a project, on the sky ---------- */
 .sp{padding:var(--sc-section) 0 16px}
 .sp-sky{min-height:calc(100svh - 32px)}
 .sp-in{position:relative;z-index:2;min-height:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
@@ -240,12 +160,7 @@ html[data-mode="dark"] .footer.ft-sc{background:#0c0c0d}
   .pl-title{grid-column:3/-1}
   .pl-line{grid-column:3/span 9;margin-top:10px}
   .pl-arrow{grid-column:12;grid-row:1}
-  .wy-side{grid-column:1/-1;position:static}
-  .wy-list{grid-column:1/-1}
-  .sv-side,.sv-main{grid-column:1/-1}
-  .sv-mark{align-self:flex-start;width:min(100%,340px)}
-  .sv-after{grid-template-columns:minmax(0,1fr)}
-  .sv-sub,.sv-team,.sv-after .sc-link{grid-column:1}
+  .st-line,.st-side{grid-column:1/-1}
 }
 @media (max-width:600px){
   .hm-head{margin-bottom:36px}
@@ -253,15 +168,12 @@ html[data-mode="dark"] .footer.ft-sc{background:#0c0c0d}
   .pl-title{font-size:clamp(36px,10.5vw,56px)}
   .pl-line{grid-column:3/-1;font-size:18px}
   .pl-arrow{display:none}
-  .wy-row{grid-template-columns:40px minmax(0,1fr)}
+  .st-txt{text-indent:0}
+  .st-k{display:block;width:auto;margin:0 0 18px}
   .sp-in{padding-top:64px}
   .sf-line{font-size:24px}
   .sf-foot .sc-pill{width:100%;justify-content:center}
-  .sv-clouds{left:-40%;right:-40%}
-  .sv-top{flex-direction:column;gap:6px}
-  .sv-grain{opacity:.04;animation:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .pl-fill,.pl-title,.pl-arrow,.wy-row::before,.wy-t span,.sf-chip::before{transition-duration:.01ms}
-  .sv-grain,.sv-mark,.sv-mark .brand-logo{animation:none}
+  .pl-fill,.pl-title,.pl-arrow,.sf-chip::before{transition-duration:.01ms}
 }

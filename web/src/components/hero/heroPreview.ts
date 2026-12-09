@@ -28,12 +28,12 @@ export function initHeroPreview(root: HTMLElement): () => void {
   const label = card.querySelector(".hp-meta b span") as HTMLElement;
   const meta = card.querySelector(".hp-meta > span") as HTMLElement;
 
-  // one element per pillar; videos load only once the pointer first reaches the sentence
+  // one element per pillar; videos load a few seconds after the hero lands, or as soon as the pointer reaches the sentence
   const els: Record<string, HTMLVideoElement | HTMLImageElement> = {};
   Object.entries(PREVIEWS).forEach(([k, p]) => {
     if (p.video) {
       const v = document.createElement("video");
-      v.muted = true; v.loop = true; v.playsInline = true; v.preload = "none"; v.poster = p.poster ?? "";
+      v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto"; v.poster = p.poster ?? "";
       v.dataset.src = p.video;
       els[k] = v; media.appendChild(v);
     } else if (p.site) {
@@ -49,6 +49,8 @@ export function initHeroPreview(root: HTMLElement): () => void {
     Object.values(els).forEach((el) => { if (el.dataset.src) el.setAttribute("src", el.dataset.src); });
   };
   document.body.appendChild(anchor);
+  // buffered ahead of the first hover (fine pointers only), so the card shows the reel the moment it opens
+  const early = window.setTimeout(() => { if (fine.matches) warm(); }, 4000);
 
   /* the anchor chases the pointer on a spring */
   let tx = 0, ty = 0, x = 0, y = 0, vx = 0, vy = 0, raf = 0, last = 0;
@@ -84,7 +86,7 @@ export function initHeroPreview(root: HTMLElement): () => void {
     Object.entries(els).forEach(([key, el]) => el.toggleAttribute("data-on", key === k));
     if (prev) pause(prev);
     const el = els[k];
-    if (el instanceof HTMLVideoElement) { el.currentTime = 0; el.play().catch(() => {}); }
+    if (el instanceof HTMLVideoElement) el.play().catch(() => {}); // from where it left off: a seek would stall and blink
     card.setAttribute("data-on", "");
   };
   const pause = (k: string) => { const el = els[k]; if (el instanceof HTMLVideoElement) el.pause(); };
@@ -111,6 +113,7 @@ export function initHeroPreview(root: HTMLElement): () => void {
 
   return () => {
     offs.forEach((f) => f());
+    clearTimeout(early);
     cancelAnimationFrame(raf);
     Object.values(els).forEach((el) => { if (el instanceof HTMLVideoElement) { el.pause(); el.removeAttribute("src"); el.load(); } });
     anchor.remove();

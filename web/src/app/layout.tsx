@@ -7,6 +7,7 @@ import "./ui.css";
 import "./system.css";
 import { MODE_SCRIPT } from "@/lib/modeScript";
 import ContactPanel from "@/components/ui/ContactPanel";
+import PageTransition from "@/components/PageTransition";
 
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 /* Instrument Serif is the one typeface of the site; Geist Mono only for small labels and the loader counter */
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="loading">
         {children}
         <ContactPanel />
+        <PageTransition />
       </body>
     </html>
   );

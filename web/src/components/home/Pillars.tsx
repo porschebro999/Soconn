@@ -41,7 +41,7 @@ export default function Pillars() {
       anchor.querySelectorAll<HTMLElement>(".hp-media > *").forEach((m) => {
         const on = m.dataset.k === k;
         m.toggleAttribute("data-on", on);
-        if (m instanceof HTMLVideoElement) { if (on) { m.currentTime = 0; m.play().catch(() => {}); } else m.pause(); }
+        if (m instanceof HTMLVideoElement) { if (on) m.play().catch(() => {}); else m.pause(); } // no seek back: it would stall and blink
       });
       if (!k || !row) { box.removeAttribute("data-on"); return; }
       box.style.setProperty("--world", getComputedStyle(row).getPropertyValue("--world"));
@@ -50,6 +50,9 @@ export default function Pillars() {
       (box.querySelector(".hp-meta > span") as HTMLElement).textContent = MEDIA[k].meta;
       box.setAttribute("data-on", "");
     };
+    // the reels buffer while the section is still on its way up the screen, so a hover shows them at once
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { warm(); near.disconnect(); } }, { rootMargin: "800px 0px" });
+    near.observe(el);
     const offs: Array<() => void> = [];
     rows.forEach((r) => {
       const k = r.dataset.world!;
@@ -63,7 +66,7 @@ export default function Pillars() {
     const onScroll = () => { if (current) show(null); };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      offs.forEach((o) => o()); f.stop(); stopReveal();
+      offs.forEach((o) => o()); f.stop(); stopReveal(); near.disconnect();
       window.removeEventListener("scroll", onScroll);
       anchor.querySelectorAll("video").forEach((v) => v.pause());
     };
@@ -103,7 +106,7 @@ export default function Pillars() {
         <div className="hp">
           <div className="hp-media">
             {Object.entries(MEDIA).map(([k, m]) =>
-              m.video ? <video key={k} data-k={k} data-src={m.video} poster={m.poster} muted loop playsInline preload="none" />
+              m.video ? <video key={k} data-k={k} data-src={m.video} poster={m.poster} muted loop playsInline preload="auto" />
               : m.site ? <img key={k} data-k={k} className="hp-site" data-src={m.site} alt="" decoding="async" />
               : null)}
           </div>
