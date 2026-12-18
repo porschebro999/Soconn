@@ -50,7 +50,7 @@
   -webkit-mask-image:linear-gradient(to bottom,transparent,#000 40%);mask-image:linear-gradient(to bottom,transparent,#000 40%)}
 .ab-strap::after{content:"Soconn. Soconn. Soconn. Soconn. Soconn.";position:absolute;inset:0;display:grid;place-items:end center;overflow:hidden;white-space:nowrap;
   writing-mode:vertical-rl;font:400 9px/1 var(--sc-mono);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.85)}
-.ab-hang{--hx:50%;position:relative;transform-origin:50% 0;will-change:transform}
+.ab-hang{--hx:50%;position:relative;transform-origin:50% 0}
 .ab-clip{position:absolute;top:-16px;left:50%;z-index:2;width:16px;height:26px;margin-left:-8px;border-radius:5px;
   background:linear-gradient(90deg,#9c9ca2,#e4e4e7 45%,#a8a8ae);box-shadow:0 2px 4px rgba(0,0,0,.25)}
 .ab-pass-card{--rx:0deg;--ry:0deg;position:relative;width:clamp(264px,21vw,300px);transform-style:preserve-3d;cursor:grab;touch-action:none;
@@ -58,7 +58,9 @@
   transform:rotateX(var(--rx)) rotateY(calc(var(--ry) + var(--flip,0deg)));transition:transform .6s var(--sc-out)}
 .ab-hang[data-held] .ab-pass-card{cursor:grabbing}
 .ab-pass-card[data-back]{--flip:180deg}
-.ab-pass-face{position:relative;overflow:hidden;border-radius:18px;background:#fff;color:var(--sc-ink);
+/* isolation: the holo's multiply blends inside the card, not with the page behind it. Without it iOS WebKit
+   composited the blend through the whole 3D context: white/black tiles and page reloads on iPhone (2026-12-19) */
+.ab-pass-face{position:relative;overflow:hidden;border-radius:18px;background:#fff;color:var(--sc-ink);isolation:isolate;
   -webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 34px 60px -30px rgba(17,17,17,.5),0 0 0 1px rgba(17,17,17,.06)}
 .ab-pass-front{display:grid;grid-template-rows:124px auto}
 .ab-pass-sky{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px;color:#fff;
