@@ -1,146 +1,114 @@
 /* =====================================================================
-   /services — layout after madeinevolve.com/services, in black & white with
-   Soconn pink as the one accent: serif display, small Helvetica lists,
-   a pinned full-screen greyscale image stage, a black close.
+   /services on the shared page skeleton (DESIGN-RULES.md): the sky opening, the statement, the four pillars as
+   stacking cards, the shared footer.
+   Every value comes from the --sc-* tokens in system.css.
    ===================================================================== */
-.svp{
-  --svp-bg:var(--c-paper); --svp-ink:var(--c-ink); --svp-acc:var(--c-accent); --svp-close:var(--c-ink);
-  --svp-serif:var(--serif);
-  --svp-sans:var(--serif);
-  background:var(--svp-bg);color:var(--svp-ink);font-family:var(--svp-serif);
-  min-height:100vh;position:relative;overflow-x:clip}
-body:has(.svp){background:var(--c-paper)}
-.svp .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.svp a{color:inherit;text-decoration:none}
-.svp ::selection{background:var(--svp-acc);color:var(--c-paper)}
+.svp{min-height:100vh;background:var(--sc-bg);color:var(--sc-fg);font-family:var(--sc-serif);overflow-x:clip}
+body:has(.svp){background:var(--sc-bg)}
+.svp :where(a:not(.sc-pill)){color:inherit;text-decoration:none} /* low weight, so the shared footer keeps its own link colours */
 
-/* ---------- header ---------- */
-.svp-head{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:28px;height:36px;padding:0 var(--edge);
-  font:400 12px/1 var(--svp-sans);letter-spacing:-.01em;color:var(--svp-ink);transition:color .4s}
-.svp-logo{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.svp-logo i{font-style:normal;font-size:6px;letter-spacing:3px}
-.svp-head nav{display:flex;gap:18px}
-.svp-head nav a{opacity:.92}
-.svp-head nav a:hover,.svp-head nav a[aria-current]{opacity:1}
-.svp-logo i{color:var(--svp-acc)}
-.svp-r{margin-left:auto;display:flex;align-items:center;gap:24px}
-/* a soft backing so the bar never sits on top of page text: white on the intro, dark over images and the black close */
-.svp-head::before{content:"";position:absolute;inset:0 0 -14px 0;z-index:-1;pointer-events:none;transition:opacity .4s;
-  background:linear-gradient(var(--c-paper) 0,rgba(248,248,246,.94) 60%,rgba(248,248,246,0))}
-.svp-head::after{content:"";position:absolute;inset:0 0 -14px 0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s;
-  background:linear-gradient(var(--c-ink) 0,rgba(10,10,10,.97) 70%,rgba(10,10,10,0))}
-.svp.head-light .svp-head{color:var(--c-paper)}
-.svp.head-light .svp-head::before{opacity:0}
-.svp.head-light .svp-head::after{opacity:1}
+/* ---------- 3. the statement ---------- */
+.svp-intro{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--sc-gutter);padding:var(--sc-section) var(--sc-gutter)}
+.svp-intro .sc-label{grid-column:1 / span 3;padding-top:.8em}
+.svp-state{grid-column:4 / span 9;text-wrap:pretty}
+.svp-state em{font-style:italic}
 
-/* ---------- pinned stage ---------- */
-.svp-stage{position:relative;height:100vh;height:100svh;overflow:hidden}
-.svp-media{position:absolute;inset:0;z-index:1;background:#111}
-.svp-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.svp-src{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;visibility:hidden;filter:grayscale(1) contrast(1.08)}
-.svp.no-gl .svp-canvas{display:none}
-.svp.no-gl .svp-src{visibility:visible;transition:opacity .9s}
-.svp.no-gl .svp-src.is-on{opacity:1}
-.svp-shade{position:absolute;inset:0;opacity:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,.08) 24%,rgba(0,0,0,0) 46%,rgba(0,0,0,.28) 70%,rgba(0,0,0,.62) 100%)}
+/* What we do: the statement's words are lit by the scroll (ServicesPage), the heading's rise out of a blur */
+.svp-state .w,.svc-head .w{display:inline-block;white-space:pre}
 
-/* service names row */
-.svp-names{position:absolute;z-index:4;left:0;right:0;top:27%;display:flex;justify-content:center;gap:clamp(12px,1.25vw,22px);
-  font:400 clamp(20px,2.3vw,40px)/1 var(--svp-serif);text-transform:uppercase;letter-spacing:-.035em;white-space:nowrap}
-.svp-name{position:relative}
-.svp-name-t{display:inline-block;transition:opacity .5s}
-.svp-name sup{color:var(--svp-acc);font:400 max(9px,.26em)/1 var(--svp-sans);vertical-align:top;margin-left:.15em;position:relative;top:.1em}
-.svp.is-stage .svp-name .svp-name-t{opacity:.42}
-.svp.is-stage .svp-name.is-on .svp-name-t{opacity:1}
-.svp-sub{position:absolute;left:0;top:calc(100% + 14px);min-width:200px;text-transform:none;letter-spacing:-.01em;
-  opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .45s,transform .6s cubic-bezier(.22,1,.36,1),visibility 0s .45s;pointer-events:none}
-.svp-name:last-child .svp-sub{left:auto;right:0;text-align:right}
-.svp.is-stage .svp-name.is-on .svp-sub{opacity:1;visibility:visible;transform:none;transition:opacity .5s .1s,transform .7s .1s cubic-bezier(.22,1,.36,1);pointer-events:auto}
-.svp-sub ul{list-style:none;margin:0;padding:0;font:400 12px/15px var(--svp-sans)}
-.svp-explore{display:inline-block;margin-top:16px;font:400 12px/1.2 var(--svp-sans);letter-spacing:-.2px;text-transform:uppercase}
-.svp-explore::before{content:"["}
-.svp-explore::after{content:"]"}
+/* ---------- 3. the pillars, as the reference's case cards (avivashishta.com/projects, measured at 1365 and 1440:
+   the full width between the page edges, ~500 tall, 22 px padding, 24 px corners, a 1 px line, 1 : 1.15 columns, 48 px title, 11 px mono labels, the frame's
+   picture at 16 : 9.3). Pinned 96 px down, 18 px lower each; --cover (0 to 1, set as the next card slides over)
+   eases a card back 5 % and dims it. ---------- */
+.svc-stack{padding:0 var(--sc-gutter) var(--sc-section)}   /* the page's text edges, as the statement above: cards run the full width between them */
+.svc-head{margin:0 0 clamp(24px,2.4vw,36px);font:400 var(--sc-t-title)/1 var(--sc-serif);letter-spacing:-.02em;}
+.svc-head i{font-style:italic}
+.svc-cases{display:flex;flex-direction:column;gap:14px}
+.svc{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;padding:22px;border-radius:24px;
+  background:#fff;box-shadow:inset 0 0 0 1px rgba(17,17,17,.1);transition:box-shadow .3s}
+.svc:hover{box-shadow:inset 0 0 0 1.5px var(--world)}
+@media (min-width:1001px) and (prefers-reduced-motion:no-preference){
+  .svc{position:sticky;top:calc(96px + var(--i) * 18px);transform-origin:50% 0;transform:scale(calc(1 - var(--cover,0) * .05));will-change:transform}
+  .svc::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#111;opacity:calc(var(--cover,0) * .08);pointer-events:none}
+}
+.svc-text{display:flex;flex-direction:column;gap:14px;min-width:0;padding:8px 6px 4px}
+.svc-top{display:flex;align-items:center;gap:14px}
+.svc-n{display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:6px;background:var(--world);color:#fff;font:400 11px/1 var(--sc-mono);letter-spacing:.1em}
+.svc[data-world=automation] .svc-n{color:#111}
+.svc-kicker{font:400 11px/1.5 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:#6e6e73}
+.svc-kicker{padding-left:14px;border-left:1px solid rgba(17,17,17,.1)}
+.svc-t{margin:0;font:400 clamp(34px,3.4vw,48px)/1 var(--sc-serif);letter-spacing:-.02em}
+.svc-t span{margin:0 -.12em;padding:0 .12em;background:linear-gradient(var(--world),var(--world)) 0 0/0 100% no-repeat;
+  transition:background-size .5s cubic-bezier(.22,1,.36,1),color .3s}
+.svc:hover .svc-t span{background-size:100% 100%;color:#fff}
+.svc[data-world=automation]:hover .svc-t span{color:#111}
+/* as the reference's case cards: one line of what it is (15 px sans), the services as small chips at the foot, and the
+   link under the frame (user ask 2026-12-16: clean, nothing extra) */
+.svc-copy{margin:0;max-width:560px;font:400 var(--sc-t-small)/1.6 var(--sc-sans);color:var(--sc-ink-soft);text-wrap:pretty}
+.svc-chips{display:flex;flex-wrap:wrap;gap:6px;margin:auto 0 0;padding:0;list-style:none}
+.svc-chips li{padding:4px 8px;border-radius:6px;background:var(--sc-paper);font:400 11px/1.5 var(--sc-mono);letter-spacing:.04em;color:var(--sc-ink-soft)}
+.svc-cap{text-align:right}
+.svc-cap a{display:inline-flex;gap:.4em;font:400 11px/1.5 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sc-ink-soft);
+  background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .4s cubic-bezier(.22,1,.36,1),color .3s}
+.svc-cap a:hover,.svc-cap a:focus-visible{color:var(--sc-ink);background-size:100% 1px}
 
-/* intro grid: labels · lists · image card · paragraph */
-.svp-grid{position:absolute;z-index:3;left:0;right:0;top:47%;bottom:0;display:grid;
-  grid-template-columns:15.6% 19.6% 31.5% 1fr;grid-template-rows:auto 1fr;column-gap:0;padding:0 0 0 var(--edge)}
-.svp-row{display:contents}
-.svp-label,.svp-list{font:400 12px/1 var(--svp-sans);letter-spacing:-.01em}
-.svp-row:nth-child(1) .svp-label,.svp-row:nth-child(1) .svp-list{grid-row:1}
-.svp-row:nth-child(2) .svp-label,.svp-row:nth-child(2) .svp-list{grid-row:2;margin-top:64px}
-.svp-label{grid-column:1}
-.svp-list{grid-column:2;list-style:none;margin:0 14px 0 0;padding:0;align-self:start}
-.svp-list li{padding:3px 0 3px;border-bottom:1px solid rgba(10,10,10,.22);line-height:13px}
-.svp-list li:first-child{border-top:1px solid rgba(10,10,10,.22)}
-.svp-card{grid-column:3;grid-row:1 / span 2;align-self:stretch;margin-right:4.4%}
-.svp-copy{grid-column:4;grid-row:1 / span 2;padding-right:5.5%;font:400 15px/21px var(--svp-serif);letter-spacing:-.01em;text-align:left;max-width:34em}
-.svp-copy p{margin:0}
-.svp-copy .i2{text-indent:38%}
-.svp-copy .i3{text-indent:0}
+/* the browser frame */
+.svc-shots{margin:0;display:flex;flex-direction:column;align-self:center;gap:10px;min-width:0}
+.svc-browser{border-radius:16px;overflow:hidden;background:var(--sc-paper-deep);box-shadow:0 30px 60px -36px rgba(0,0,0,.47),inset 0 0 0 1px rgba(17,17,17,.1)}
+.svc-bar{display:flex;gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid rgba(17,17,17,.1)}
+.svc-bar i{width:8px;height:8px;border-radius:50%;background:var(--sc-paper-deep)}
+.svc-view{position:relative;aspect-ratio:16/9.3}
+.svc-view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.02);
+  transition:opacity .8s,transform 1.2s cubic-bezier(.22,1,.36,1)}
+.svc-view img[data-on]{opacity:1;transform:none}
+.svc-dots{display:flex;justify-content:center;gap:6px;padding:10px;background:#fff}
+.svc-dots button{width:6px;height:6px;padding:0;border:0;border-radius:3px;background:var(--sc-paper-deep);cursor:pointer;transition:background .3s,width .4s cubic-bezier(.22,1,.36,1)}
+.svc-dots button[aria-pressed="true"]{width:18px;background:var(--world)}
+@media (prefers-reduced-motion:reduce){ .svc,.svc-view img,.svc-t span{transition:none} }
 
-/* statement */
-.svp-lines{position:absolute;z-index:4;left:var(--edge);right:var(--edge);bottom:3.2vh;color:var(--c-paper);pointer-events:none}
-.svp-line{position:absolute;left:0;right:0;bottom:0;margin:0;font:400 clamp(26px,3.05vw,54px)/.98 var(--svp-serif);text-transform:uppercase;
-  letter-spacing:-.04em;text-indent:40%;opacity:0;visibility:hidden}
-.svp-line small{color:var(--svp-acc);font:400 10px/1 var(--svp-sans);letter-spacing:.08em;vertical-align:middle;margin:0 1.6em 0 1.1em;text-indent:0}
-.svp-line span{display:inline}
-.svp.is-stage .svp-line{transition:opacity .35s,visibility 0s .35s,transform .35s;transform:translateY(10px)}
-.svp.is-stage .svp-line.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .7s .12s,transform .9s .12s cubic-bezier(.22,1,.36,1)}
-
-/* without motion the stage is just the intro: card shows the first image, extras below */
-.svp:not(.is-motion) .svp-media{display:none}
-.svp:not(.is-motion) .svp-card{background-size:cover;background-position:center;filter:grayscale(1) contrast(1.08)}
-.svp.is-motion .svp-card{background:none!important}
-.svp:not(.is-motion) .svp-lines,.svp:not(.is-motion) .svp-sub{display:none}
-.svp-static{display:none}
-.svp:not(.is-motion) .svp-static{display:block;padding:var(--s-6) var(--edge) var(--s-12)}
-.svp-static article{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:28px 0;border-top:1px solid rgba(10,10,10,.22)}
-.svp-static img{grid-row:span 3;width:100%;aspect-ratio:16/10;object-fit:cover;filter:grayscale(1) contrast(1.08)}
-.svp-static h2{font:400 clamp(28px,3vw,48px)/1 var(--svp-serif);text-transform:uppercase;margin:0}
-.svp-static ul{list-style:none;padding:0;margin:0;font:400 12px/16px var(--svp-sans)}
-.svp-static p{margin:0;font-size:18px;line-height:1.3}
-.svp.is-motion .svp-media{will-change:clip-path}
-
-/* ---------- black close ---------- */
-.svp-venn{position:relative;z-index:5;background:var(--svp-close);color:var(--c-paper);padding:var(--s-12) 0 0}
-.svp-venn svg{display:block;width:100%;height:auto;max-height:92vh;margin:0 auto;overflow:visible}
-.svp-c{fill:none;stroke:rgba(248,248,246,.8);stroke-width:1.3;stroke-dasharray:1.2 5.5;stroke-linecap:round}
-.svp-lab circle{fill:var(--svp-acc);stroke:none}
-.svp-lab text{font:400 11px var(--svp-sans);letter-spacing:.06em;fill:var(--c-paper)}
-.svp-lab-s{display:none}
-
-/* footer, re-dressed for the black panel */
-
-/* ---------- phones ---------- */
+@media (max-width:1000px){ .svc{grid-template-columns:1fr} }
 @media (max-width:760px){
-  .svp-head{gap:12px;height:44px}
-  .svp-head nav{display:none}
-  .svp-names{top:15%;flex-wrap:wrap;white-space:normal;padding:0 var(--edge);row-gap:8px;font-size:clamp(20px,6.4vw,30px)}
-  .svp-name{position:static}
-  .svp-names{position:absolute}
-  .svp-sub,.svp-name:last-child .svp-sub{left:var(--edge);right:var(--edge);top:calc(100% + 16px);text-align:center;min-width:0}
-  .svp-sub ul{columns:2;column-gap:18px;text-align:left;font-size:11px;line-height:14px;max-width:320px;margin:0 auto}
-  .svp-sub li{break-inside:avoid;padding-bottom:3px}
-  .svp-grid{top:33%;grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:0 var(--edge)}
-  .svp-row{display:none}
-  .svp-copy{grid-column:1;grid-row:1;padding:0;font-size:15px;line-height:21px;margin-bottom:18px;text-align:left}
-  .svp-copy .i2{text-indent:20%}
-  .svp-card{grid-column:1;grid-row:2;margin:0 0 0 0}
-  .svp-line{font-size:clamp(20px,6vw,28px);text-indent:18%}
-  .svp-line small{font-size:10px;margin:0 1em}
-  .svp-venn{padding-top:var(--s-6)}
-  .svp-venn svg{width:112%;margin-left:-6%}
-  .svp-lab text{font-size:40px;letter-spacing:.04em}
-  .svp-lab circle{r:7px}
-  .svp-lab-l{display:none}
-  .svp-lab-s{display:inline}
-  .svp-static article{grid-template-columns:1fr}
+  .svp-intro .sc-label,.svp-state{grid-column:1 / -1}
 }
 
-/* strategy core inside the four pillar circles, and the note under the diagram */
-.svp-venn-k{padding:0 var(--edge);margin-bottom:var(--s-4);font:400 12px/1 var(--svp-sans);letter-spacing:-.2px;text-transform:uppercase;color:rgba(248,248,246,.6)}
-.svp-core-c{fill:var(--svp-acc);stroke:none}
-.svp-core text{font:400 13px var(--svp-sans);letter-spacing:.1em;fill:var(--c-paper)}
-.svp-venn-note{max-width:40em;margin:var(--s-6) auto 0;padding:0 var(--edge) var(--s-12);font:400 clamp(16px,1.3vw,19px)/1.45 var(--svp-serif);text-align:center;color:rgba(248,248,246,.85)}
-.svp-static .svp-explore{grid-column:2}
-@media (max-width:760px){.svp-core text{font-size:34px}.svp-static .svp-explore{grid-column:1}}
+/* ---------- 4. where we work: the globe (Reach.tsx, Globe.tsx; user ask 2026-12-16, the Trust step) ---------- */
+/* one section's space between sections, as on the home page and About, and no rule between them (user ask 2026-12-17) */
+.svw,.svx{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--sc-gutter);padding:0 var(--sc-gutter) var(--sc-section)}
+/* the globe in the middle, facts either side (user ask 2026-12-17, after Originkit's globe), no card behind it */
+.svw{align-items:center}
+.svw-k{grid-column:1 / span 3;padding-top:.8em}
+.svw-head{grid-column:1 / -1;display:grid;justify-items:center;gap:14px;text-align:center;margin-bottom:clamp(8px,2vw,24px)}
+.svw-head .sc-title{max-width:22ch;margin:0}
+.svw-l{grid-column:1 / span 3}
+.svw-r{grid-column:10 / -1;display:flex;flex-direction:column;gap:clamp(24px,2.6vw,36px)}
+.svw-facts{display:grid;gap:0;margin:0}
+.svw-facts>div{display:grid;gap:6px;padding:16px 0;border-top:1px solid var(--sc-rule)}
+.svw-facts>div:last-child{border-bottom:1px solid var(--sc-rule)}
+.svw-facts dd{margin:0;display:grid;gap:4px;font:400 var(--sc-t-body)/1.45 var(--sc-sans);color:var(--sc-fg);text-wrap:pretty}
+.svw-sub{font:400 var(--sc-t-small)/1.5 var(--sc-sans);color:var(--sc-dim)}
+.svw-city b{font-weight:500;margin-right:.35em}
+.svw-link{align-self:flex-start;display:inline-flex;gap:.4em;font:500 var(--sc-t-button)/1 var(--sc-sans);padding-bottom:4px;
+  background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;transition:color .3s}
+.svw-link:hover,.svw-link:focus-visible{color:var(--sc-brand)}
+/* the globe sits on a card of the site's night sky (sky-night.webp's blues), so its lit dots and arcs carry */
+.svw-stage{grid-column:4 / span 6;position:relative;display:grid;justify-items:center;width:100%;max-width:640px;justify-self:center}
+.svw-globe{display:block;width:100%;aspect-ratio:1;cursor:grab;touch-action:none}   /* dragged any way, touch too */
+.svw-globe[data-held]{cursor:grabbing}
+.svw-hint{margin:6px 0 0;color:var(--sc-dim)}
+
+/* ---------- 5. one call to action (Reach.tsx, the Action step) ---------- */
+.svx-body{grid-column:4 / -1;display:grid;gap:clamp(20px,2vw,28px);justify-items:start}
+.svx-body .sc-display{max-width:14ch}
+.svx-lede{margin:0;max-width:52ch;font:400 var(--sc-t-lead)/1.25 var(--sc-serif);color:var(--sc-ink-soft);text-wrap:pretty}
+.svx-acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:8px}
+.svx-mail{font:400 var(--sc-t-small)/1.4 var(--sc-sans);color:var(--sc-dim);text-decoration:underline;text-underline-offset:3px;transition:color .3s}
+.svx-mail:hover,.svx-mail:focus-visible{color:var(--sc-fg)}
+
+@media (max-width:1000px){
+  .svw-stage{grid-column:1 / -1;max-width:560px}
+  .svw-l{grid-column:1 / span 6}
+  .svw-r{grid-column:7 / -1}
+}
+@media (max-width:760px){
+  .svw-k,.svx-body,.svw-l,.svw-r{grid-column:1 / -1}
+}

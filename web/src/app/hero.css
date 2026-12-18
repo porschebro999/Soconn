@@ -24,7 +24,7 @@ body.loading{overflow:hidden;height:var(--vh,100svh)}
 .stage{position:absolute;inset:68px 0 0;padding-top:4px;display:flex;flex-direction:column}
 
 /* ---------- the world frame: full screen while loading, then closes to a rounded card ---------- */
-.world-frame{position:relative;z-index:1;isolation:isolate;flex:1 1 0;min-height:0;margin:20px 16px 0;background:var(--paper-deep);
+.world-frame{position:relative;z-index:1;isolation:isolate;flex:1 1 0;min-height:0;margin:20px 16px 0;background:var(--h-paper); /* page colour: wherever the sky leaves a gap (a frame mid-move), nothing shows (user saw a grey band under the header) */
   clip-path:inset(0 round 28px);transition:clip-path 1.1s cubic-bezier(.5,0,.1,1),background-color .6s}
 .world-frame[data-open]{clip-path:inset(calc(var(--ft,92px) * -1) calc(var(--fr,16px) * -1) calc(var(--fb,180px) * -1) calc(var(--fl,16px) * -1) round 0)}
 body.loading .world-frame{background-color:var(--h-paper)}
@@ -52,15 +52,18 @@ body.sky-on .cloud-layer img{opacity:1;transform:none} /* reference: full opacit
 /* petals drift across, motes rise (reference: petalDrift 21–39 s, moteRise 14–23 s) */
 .petals,.motes{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}
 body.sky-on .petals,body.sky-on .motes{opacity:1}
-.petal{position:absolute;opacity:.85;border-radius:80% 0;animation:petal-drift 28s linear infinite}
+/* particles (user ask 2026-12-15: bigger, solid and sharp): a two-tone leaf, the lit half lighter, folded along its
+   midrib, so its edge and shape read at a glance; colour in --c (the world colour, or the evening / night one below) */
+.petal{position:absolute;border-radius:80% 0;animation:petal-drift 28s linear infinite;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 62%,#fff) 0 47%,var(--c) 53%)}
 .petal[data-flip]{animation-name:petal-drift-back}
-@keyframes petal-drift{0%{opacity:0;transform:translate(-6vw,-12vh) rotate(0)}8%{opacity:.85}50%{transform:translate(14vw,18vh) rotate(260deg)}92%{opacity:.85}100%{opacity:0;transform:translate(34vw,46vh) rotate(540deg)}}
-@keyframes petal-drift-back{0%{opacity:0;transform:translate(6vw,-12vh) rotate(0)}8%{opacity:.85}50%{transform:translate(-12vw,16vh) rotate(-240deg)}92%{opacity:.85}100%{opacity:0;transform:translate(-28vw,44vh) rotate(-500deg)}}
-.mote{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,246,214,.95),rgba(255,205,120,.45) 45%,transparent 70%);
+@keyframes petal-drift{0%{opacity:0;transform:translate(-6vw,-12vh) rotate(0)}8%{opacity:1}50%{transform:translate(14vw,18vh) rotate(260deg)}92%{opacity:1}100%{opacity:0;transform:translate(34vw,46vh) rotate(540deg)}}
+@keyframes petal-drift-back{0%{opacity:0;transform:translate(6vw,-12vh) rotate(0)}8%{opacity:1}50%{transform:translate(-12vw,16vh) rotate(-240deg)}92%{opacity:1}100%{opacity:0;transform:translate(-28vw,44vh) rotate(-500deg)}}
+.mote{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,rgba(255,236,190,.95) 26%,rgba(255,205,120,.4) 46%,transparent 68%);
   animation:mote-rise 16s ease-in-out infinite}
 @keyframes mote-rise{0%{opacity:0;transform:translate(0) scale(.6)}20%{opacity:.9}50%{opacity:.55;transform:translate(14px,-9vh) scale(1)}80%{opacity:.85}100%{opacity:0;transform:translate(-6px,-20vh) scale(.7)}}
 /* the world's layers follow the pointer at their own depth (set by the engine) */
-.sky,.petals,.cloud-layer,.motes{will-change:transform}
+.sky,.cloud-layer{will-change:transform}   /* not the particles: a layer kept as a still picture blurred them as the world scaled */
 /* nothing in the sky animates until it is on screen */
 body:not(.sky-on) .petal,body:not(.sky-on) .mote,body:not(.sky-on) .sky::after{animation-play-state:paused}
 
@@ -73,14 +76,15 @@ body:not(.sky-on) .petal,body:not(.sky-on) .mote,body:not(.sky-on) .sky::after{a
 .card[data-outside] .face{transform:rotateY(180deg) translateZ(0)}
 .face{position:absolute;inset:0;border-radius:20px;overflow:hidden;background:#1d1d1f;transform:translateZ(0);
   box-shadow:0 18px 36px -24px rgba(0,0,0,.45)}
-.face img,.face video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
-/* a clip fades in over its poster the first time it plays, then stays (a pause holds its frame, no blink back) */
-.face video{opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
-.face video.live{opacity:1;visibility:visible;transition:opacity .5s}
+.face img,.face canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+/* a clip takes over from its poster the moment it plays: the poster is the reel's own first frame, so the swap is
+   invisible (a cross-fade would ghost a still frame over a moving one), and a pause holds its frame, no blink back */
+.face canvas{opacity:0;visibility:hidden}
+.face canvas.live{opacity:1;visibility:visible}
 /* hover label: slides open in the card's world colour */
 .card-label{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;
   background:var(--world);color:var(--on);clip-path:inset(0 100% 0 0 round 12px);transition:clip-path .5s cubic-bezier(.22,1,.36,1) 50ms}
-.card-label b{flex:0 0 auto;font:500 12px var(--mono);letter-spacing:.12em}
+.card-label b{flex:0 0 auto;font:400 var(--sc-t-label)/1 var(--sc-mono);letter-spacing:.1em;}
 .card-label span{flex:1 1 0;min-width:0;font:21px/1.1 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* hover frame: a world-colour border wipes in around the card (reference values) */
 .card-frame{position:absolute;inset:-9px;border:3px solid var(--world);border-radius:28px;pointer-events:none;opacity:.95;
@@ -97,7 +101,7 @@ body:not(.sky-on) .petal,body:not(.sky-on) .mote,body:not(.sky-on) .sky::after{a
 }
 
 /* hover pill that follows the cursor */
-.pill{position:fixed;left:0;top:0;z-index:70;pointer-events:none;font:400 15px/1 var(--serif);color:var(--c-paper);background:rgba(10,10,10,.82);
+.pill{position:fixed;left:0;top:0;z-index:70;pointer-events:none;font:500 var(--sc-t-button)/1 var(--sc-sans);letter-spacing:0;color:var(--c-paper);background:rgba(10,10,10,.82);
   padding:9px 12px;border-radius:99px;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:opacity .2s,transform .25s var(--out)}
 .pill.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 
@@ -136,13 +140,14 @@ body.ready .choice sup{opacity:1}
 body.ready .meta-wrap{opacity:1;transform:none}
 .meta{display:flex;gap:clamp(20px,2.6vw,40px);margin:0}
 .meta>div{display:flex;flex-direction:column-reverse;align-items:flex-end;gap:6px}
-.meta dt{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
-.meta dd{margin:0;font:400 clamp(36px,3.4vw,52px)/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.meta dt{font:400 var(--sc-t-label)/1.5 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.meta dd{margin:0;font:400 var(--sc-t-number)/1 var(--sc-serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 
 /* ---------- loader: counter bottom-right ---------- */
 .loader{position:absolute;right:5vw;bottom:4vh;z-index:25;display:flex;flex-direction:column;align-items:flex-end;color:var(--h-ink);pointer-events:none;
   transition:opacity .5s,transform .6s cubic-bezier(.6,0,.8,.4)}
 .loader small{font:400 12px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 4px}
+.count{opacity:0;transition:opacity .25s}.count.is-ready{opacity:1}
 .count{display:flex;align-items:flex-end;font:400 clamp(80px,12vw,180px)/1.1 var(--mono);letter-spacing:-.09em;font-variant-numeric:tabular-nums}
 .digit{height:1.1em;overflow:hidden;display:inline-block;margin-right:-.09em;letter-spacing:0}
 .digit:nth-child(3){margin-right:0}
@@ -153,7 +158,7 @@ body.sky-on .loader{opacity:0;transform:translateY(-30px)}
 
 /* ---------- loader: the wordmark rolls in letter by letter, top-left ---------- */
 .loader-brand{position:absolute;left:4vw;top:3.2vh;z-index:102;margin:0;display:flex;pointer-events:none;transform-origin:0 0;
-  font:400 clamp(64px,9vw,150px)/.95 var(--serif);letter-spacing:-.03em;color:var(--h-ink);will-change:transform}
+  font:400 clamp(64px,9vw,150px)/.95 var(--serif);letter-spacing:-.03em;color:var(--h-ink)}   /* no will-change: a promoted layer keeps its 150 px drawing and shrinks it, which greys the thin strokes at the header size */
 .lb-mask{display:inline-block;overflow:hidden;vertical-align:bottom}
 .lb-mask>span{display:inline-block;transform-origin:0 100%;animation:lb-letter 1s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.15s + var(--i) * 60ms)}
 @keyframes lb-letter{from{transform:translateY(105%) rotate(8deg)}to{transform:none}}
@@ -192,15 +197,28 @@ body.sky-on .loader{opacity:0;transform:translateY(-30px)}
 .hp-media img.hp-site{object-position:50% 0;height:auto;min-height:100%;transition:transform 9s linear}
 .hp-media img.hp-site[data-on]{transform:translateY(calc(-100% + 270px))}
 .hp[data-ai] .hp-media{display:none}
-.hp-meta{margin:0;padding:12px 14px 14px;font:12px/1.5 var(--sans,system-ui);color:#6e6e73}
+.hp-meta{margin:0;padding:12px 14px 14px;font:400 12px/1.5 var(--font-geist-sans),ui-sans-serif,system-ui,sans-serif;color:#6e6e73}
 .hp-meta b{display:flex;align-items:center;gap:7px;margin-bottom:4px;font:500 11px var(--mono);letter-spacing:.1em;color:#111}
 .hp-meta b i{width:8px;height:8px;background:var(--world)}
 .hp[data-ai]{background:#1a1a1c}
 .hp[data-ai] .hp-meta{color:#a3a3a5}
-.hp[data-ai] .hp-meta b{color:#fff}
-.hp[data-ai] .hp-meta b i{background:#fff}
+.hp[data-ai] .hp-meta b{display:none}   /* the reference's prompt card has no label row */
 .hp-ask{display:none;margin:0;padding:22px 16px 6px;font:28px/1.1 var(--serif);color:#fff}
 .hp[data-ai] .hp-ask{display:block}
 .hp-caret{display:inline-block;width:2px;height:.9em;margin-left:4px;vertical-align:-.1em;background:#6ee7b7;animation:hp-blink 1s step-end infinite}
 @keyframes hp-blink{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){ .hp-caret{animation:none} .hp-media img.hp-site[data-on]{transform:none} }
+
+/* evening and night (lib/skyPhase.ts sets html[data-sky]), user asks 2026-12-15: the same painting and the same
+   front cloud bank as the day, in the phase's colours, at full strength and without film grain; the particles take the
+   sky's colours: sunset coral and gold leaves at evening, moonlit silver ones at night. */
+:root:not([data-sky=day]) .sky img{opacity:1}
+:root:not([data-sky=day]) .sky::after,:root:not([data-sky=day]) .sc-sky-grain{display:none}   /* no film grain on them: it shifted their shades ~5 levels */
+:root[data-sky=evening] :is(.hero,.pr-sky) .petal{--c:#F2775A!important}
+:root[data-sky=evening] :is(.hero,.pr-sky) .petal:nth-child(2n){--c:#FFB938!important}
+:root[data-sky=evening] .hero .mote{background:radial-gradient(circle,#fff 0 18%,rgba(255,214,190,.95) 26%,rgba(255,140,110,.4) 46%,transparent 68%)}
+:root[data-sky=night] .mote{display:none}   /* no stars or glowing spots at night (user asks 2026-12-16) */
+/* at night the petals are moonlit: silver and periwinkle (user ask 2026-12-16) */
+:root[data-sky=night] .petal{--c:#B9C8F5!important}   /* no filter: a drop-shadow on every drifting petal costs too much on phones */
+:root[data-sky=night] .petal:nth-child(3n){--c:#8FA6F2!important}
+:root[data-sky=night] .petal:nth-child(4n+1){--c:#EEF2FF!important}

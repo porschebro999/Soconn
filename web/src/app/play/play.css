@@ -1,0 +1,100 @@
+/* =====================================================================
+   /play: "Super Soconn" (components/play/Game.tsx), from the --sc-* tokens and the brand kit's type roles only.
+   One screen: the label and the score line, the game's canvas, the message under it.
+   ===================================================================== */
+.pgp{color:var(--sc-fg)}
+:where(.pgp) p{margin:0}
+/* full screen (user ask 2026-12-16): the game fills the window under the header, edge to edge; "Full screen" takes the
+   whole display where the browser allows it (Game.tsx) */
+.pg{display:flex;flex-direction:column;gap:10px;height:100svh;min-height:420px;padding:80px 12px 12px;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pg-top{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-top:12px;border-top:1px solid var(--sc-rule)}
+.pg-top h1{margin:0;color:var(--sc-fg);white-space:nowrap}
+.pg-hud{display:flex;align-items:baseline;gap:18px}
+.pg-sound{padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--sc-dim);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px}
+.pg-sound:focus-visible{outline:2px solid var(--sc-brand);outline-offset:3px}
+.pg-msg{align-self:center;max-width:46em;text-align:center;font:400 var(--sc-t-small)/1.6 var(--sc-sans);color:var(--sc-dim)}
+
+/* the canvas: 16 by 9 on a computer, as tall as fits on a phone */
+.pg-stage{position:relative;flex:1;min-height:0;width:100%;border-radius:var(--sc-radius-card);overflow:hidden;background:#000;
+  touch-action:none;cursor:pointer;outline:none;box-shadow:0 0 0 1px var(--sc-rule),0 30px 60px -40px rgba(17,17,17,.45)}
+.pg-cv{display:block;width:100%;height:100%;image-rendering:pixelated}
+
+/* the cards over the canvas: the brief before, the score after */
+.pg-card{position:absolute;z-index:2;left:50%;top:50%;translate:-50% -50%;width:min(92%,480px);max-height:94%;overflow:auto;
+  display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:clamp(20px,3.4vw,34px);
+  border-radius:var(--sc-radius-card);background:color-mix(in srgb,var(--sc-paper) 94%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  box-shadow:0 0 0 1px var(--sc-rule),0 30px 60px -36px rgba(17,17,17,.4);cursor:default;animation:pg-in .6s var(--sc-out) both}
+@keyframes pg-in{from{opacity:0;transform:translateY(14px)}}
+.pg-name{display:grid;gap:6px;width:100%}
+.pg-name input{width:100%;padding:6px 0;border:0;border-bottom:1px solid var(--sc-rule);outline:none;background:none;
+  font:400 var(--sc-t-lead)/1.2 var(--sc-serif);color:var(--sc-fg)}
+.pg-name input:focus{border-color:var(--sc-brand)}
+.pg-name input[aria-invalid=true]{border-color:var(--sc-marketing)}
+.pg-name-hint,.ab-pass-hint{font:400 var(--sc-t-small)/1.4 var(--sc-sans);color:var(--sc-marketing);min-height:1.4em}
+.pg-name input::placeholder{color:#a1a1a6;font-style:italic}
+.pg-score{display:flex;align-items:baseline;gap:10px;font:400 var(--sc-t-display)/.85 var(--sc-serif);letter-spacing:-.04em}
+.pg-score b{font-weight:400}
+.pg-score small{font:400 var(--sc-t-label)/1 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sc-dim)}
+.pg-stats{display:grid;grid-template-columns:repeat(4,auto);gap:4px 22px;margin:0}
+.pg-stats dd{margin:0;font:400 var(--sc-t-nav)/1.1 var(--sc-serif);letter-spacing:-.02em}
+.pg-acts{display:flex;flex-wrap:wrap;gap:10px}
+.pg-btn{display:inline-flex;align-items:center;padding:12px 18px;border:1px solid var(--sc-rule);border-radius:var(--sc-pill);background:none;
+  font:500 var(--sc-t-button)/1.5 var(--sc-sans);color:var(--sc-fg);text-decoration:none;cursor:pointer}
+.pg-more{display:flex;flex-wrap:wrap;gap:8px 20px}
+.pg-more a{color:var(--sc-fg);text-decoration:underline;text-underline-offset:3px}
+.pg-btn:focus-visible,.pg-more a:focus-visible{outline:2px solid var(--sc-brand);outline-offset:3px}
+
+/* the touch buttons under the game (a phone or a tablet): move on the left, B (run, fire) and A (jump) on the right */
+.pg-pad{width:100%;display:flex;justify-content:space-between;gap:16px;touch-action:none}
+.pg-pad[hidden]{display:none}
+.pg-pad>div{display:flex;gap:10px}
+.pg-key{width:64px;height:64px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--sc-ink);color:var(--sc-paper);
+  font:500 20px/1 var(--sc-sans);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.pg-key:active{background:var(--sc-brand)}
+.pg-key-l,.pg-key-r{border-radius:16px;background:color-mix(in srgb,var(--sc-ink) 88%,transparent)}
+.pg-key-run{background:#3a3a3c}
+@media (hover:hover) and (pointer:fine){ .pg-pad{display:none} }
+@media (hover:none),(pointer:coarse){ .pg-msg-keys{display:none} }
+@media (hover:hover) and (pointer:fine){ .pg-msg-touch{display:none} }
+
+@media (max-width:600px){
+  .pg{padding:76px 8px 10px;gap:8px}
+  .pg-hud{gap:10px}
+  /* a phone held upright: a taller window on the level, and the cards sit over it */
+  .pg-card{width:94%;gap:12px}
+  .pg-stats{grid-template-columns:repeat(2,auto)}
+}
+
+/* the whole display: the game only, with the touch buttons over its foot */
+.pg-fs{padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--sc-dim);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px}
+.pg-fs:focus-visible{outline:2px solid var(--sc-brand);outline-offset:3px}
+.pg:fullscreen{height:100vh;padding:0;gap:0;background:#000}
+.pg:fullscreen .pg-top{position:absolute;z-index:3;top:auto;bottom:10px;right:14px;width:auto;border:0;padding:0}
+.pg:fullscreen .pg-top h1,.pg:fullscreen .pg-hud>span,.pg:fullscreen .pg-msg{display:none}
+.pg:fullscreen :is(.pg-sound,.pg-fs){color:rgba(255,255,255,.75)}
+.pg:fullscreen .pg-stage{border-radius:0;box-shadow:none}
+.pg:fullscreen .pg-pad{position:absolute;z-index:3;left:0;right:0;bottom:44px;padding:0 18px;pointer-events:none}
+.pg:fullscreen .pg-key{pointer-events:auto;opacity:.82}
+
+/* phones (user ask 2026-12-16: full screen): the site's floating Let's Talk would sit on the jump button, so it steps
+   aside while a game is running and is back on the start and game-over screens (user ask 2026-12-18). Upright, the level gets a stage its own shape with the buttons under it;
+   sideways, the buttons sit over the game's lower corners. */
+body:has(.pg-stage[data-phase="play"]) .hd-talk-m{opacity:0;pointer-events:none;transition-delay:0s}
+@media (hover:none),(pointer:coarse){
+  .pg-hud>span{display:none}
+}
+@media ((hover:none) or (pointer:coarse)) and (orientation:portrait){
+  .pg-stage{flex:0 0 auto;aspect-ratio:8/7}
+  .pg-pad{margin-top:14px}
+  .pg-key{width:76px;height:76px;font-size:22px}
+  .pg-msg-touch{margin-top:auto;padding-bottom:8px}
+}
+@media ((hover:none) or (pointer:coarse)) and (orientation:landscape){
+  .pg{position:relative}
+  .pg-pad{position:absolute;z-index:3;left:12px;right:12px;bottom:26px;padding:0 14px;pointer-events:none}
+  .pg-key{pointer-events:auto;opacity:.8;width:56px;height:56px}
+  .pg-msg-touch{display:none}
+}

@@ -3,12 +3,14 @@
 /* Home stage, after avivashishta.com: the reel ring deals out on a paper loading screen, then the world
    (Marine Drive sky + ring) closes into a rounded frame under the header, and one sentence with four
    coloured choices sits below it with three real numbers on the right. */
+import ShootingStars from "@/components/ui/ShootingStars";
 import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { initHero } from "./heroEngine";
 import { initHeroPreview } from "./heroPreview";
 import { CLIENTS, PILLARS, PROJECTS } from "@/lib/content";
 import { WORLDS } from "@/lib/worlds";
+import { swapSky } from "@/lib/skyPhase";
 
 
 const LOADER_WORD = "Soconn.";
@@ -16,17 +18,17 @@ const LOADER_WORD = "Soconn.";
 /* drifting petals and light motes, placed as on the reference (red and yellow, its world colours) */
 type Petal = { l: number; t: number; w: number; c: "red" | "yellow"; d: number; dl: number; flip?: boolean };
 const PETALS_BACK: Petal[] = [
-  { l: 4, t: 14, w: 9, c: "red", d: 29, dl: 0, flip: true }, { l: 14, t: 4, w: 7, c: "yellow", d: 34, dl: -12 },
-  { l: 24, t: 26, w: 8, c: "red", d: 31, dl: -21 }, { l: 36, t: 10, w: 6, c: "yellow", d: 37, dl: -5, flip: true },
-  { l: 46, t: 30, w: 9, c: "red", d: 27, dl: -16 }, { l: 56, t: 6, w: 7, c: "yellow", d: 33, dl: -27 },
-  { l: 66, t: 20, w: 8, c: "red", d: 30, dl: -9, flip: true }, { l: 76, t: 2, w: 6, c: "yellow", d: 36, dl: -24 },
-  { l: 86, t: 24, w: 9, c: "red", d: 28, dl: -3 }, { l: 94, t: 12, w: 7, c: "yellow", d: 35, dl: -18, flip: true },
-  { l: 30, t: 44, w: 6, c: "red", d: 39, dl: -31 }, { l: 60, t: 40, w: 7, c: "yellow", d: 32, dl: -13 },
+  { l: 4, t: 14, w: 15, c: "red", d: 29, dl: 0, flip: true }, { l: 14, t: 4, w: 12, c: "yellow", d: 34, dl: -12 },
+  { l: 24, t: 26, w: 14, c: "red", d: 31, dl: -21 }, { l: 36, t: 10, w: 10, c: "yellow", d: 37, dl: -5, flip: true },
+  { l: 46, t: 30, w: 15, c: "red", d: 27, dl: -16 }, { l: 56, t: 6, w: 12, c: "yellow", d: 33, dl: -27 },
+  { l: 66, t: 20, w: 14, c: "red", d: 30, dl: -9, flip: true }, { l: 76, t: 2, w: 10, c: "yellow", d: 36, dl: -24 },
+  { l: 86, t: 24, w: 15, c: "red", d: 28, dl: -3 }, { l: 94, t: 12, w: 12, c: "yellow", d: 35, dl: -18, flip: true },
+  { l: 30, t: 44, w: 10, c: "red", d: 39, dl: -31 }, { l: 60, t: 40, w: 12, c: "yellow", d: 32, dl: -13 },
 ];
 const PETALS_FRONT: Petal[] = [
-  { l: 10, t: 50, w: 14, c: "yellow", d: 23, dl: -6, flip: true }, { l: 40, t: 62, w: 12, c: "red", d: 26, dl: -19 },
-  { l: 70, t: 56, w: 16, c: "red", d: 21, dl: -11 }, { l: 88, t: 46, w: 13, c: "yellow", d: 24, dl: -2, flip: true },
-  { l: 52, t: 70, w: 11, c: "yellow", d: 28, dl: -23 },
+  { l: 10, t: 50, w: 22, c: "yellow", d: 23, dl: -6, flip: true }, { l: 40, t: 62, w: 19, c: "red", d: 26, dl: -19 },
+  { l: 70, t: 56, w: 26, c: "red", d: 21, dl: -11 }, { l: 88, t: 46, w: 21, c: "yellow", d: 24, dl: -2, flip: true },
+  { l: 52, t: 70, w: 18, c: "yellow", d: 28, dl: -23 },
 ];
 // [left %, top %, size px, duration s, delay s]
 const MOTES: Array<[number, number, number, number, number]> = [
@@ -34,10 +36,10 @@ const MOTES: Array<[number, number, number, number, number]> = [
   [53, 66, 12, 15, -11], [61, 44, 7, 19, -7], [69, 74, 16, 14, -1], [77, 36, 6, 21, -15], [85, 58, 11, 16, -8],
   [92, 46, 7, 18, -4], [13, 82, 9, 22, -17], [48, 84, 13, 17, -6], [72, 22, 5, 23, -19],
 ];
-const petalStyle = (p: Petal): CSSProperties => ({
+const petalStyle = (p: Petal) => ({
   left: `${p.l}%`, top: `${p.t}%`, width: p.w, height: +(p.w * 0.62).toFixed(2),
-  background: WORLDS[p.c].world, animationDuration: `${p.d}s`, animationDelay: `${p.dl}s`,
-});
+  "--c": WORLDS[p.c].world, animationDuration: `${p.d}s`, animationDelay: `${p.dl}s`,
+}) as CSSProperties;
 
 /* real numbers only, counted from content.ts */
 const STATS = [
@@ -53,6 +55,7 @@ export default function Hero() {
 
   useEffect(() => {
     if (!ref.current) return;
+    swapSky(ref.current);   // before the hero waits on its sky pictures, so it waits on the right ones
     const stopHero = initHero(ref.current);
     const stopPreview = initHeroPreview(ref.current);
     return () => { stopPreview(); stopHero(); };
@@ -91,8 +94,9 @@ export default function Hero() {
           <div className="world-view">
             <div className="sky">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/hero/sky-blue.webp" alt="" fetchPriority="high" decoding="async" />
+              <img src="/hero/sky-blue.webp" data-sky="sky" alt="" fetchPriority="high" decoding="async" />
             </div>
+            <ShootingStars />
             <div className="petals" aria-hidden="true">
               {PETALS_BACK.map((p, i) => <span className="petal" key={i} data-flip={p.flip ? "" : undefined} style={petalStyle(p)} />)}
             </div>
@@ -104,7 +108,7 @@ export default function Hero() {
           <div className="world-view world-front" aria-hidden="true">
             <div className="cloud-layer">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/hero/clouds-front-blue.webp" alt="" decoding="async" />
+              <img src="/hero/clouds-front-blue.webp" data-sky="clouds" alt="" decoding="async" />
             </div>
             <div className="petals">
               {PETALS_FRONT.map((p, i) => <span className="petal" key={i} data-flip={p.flip ? "" : undefined} style={petalStyle(p)} />)}
@@ -120,25 +124,27 @@ export default function Hero() {
         <div className="below">
           <div className="sentence-wrap">
             <h1 id="home-heading" className="sentence">
-              {words("We build")}{" "}
+              {words("Bring the idea. We build the")}{" "}
               <span className="nowrap">
-                <Link className="choice" href={pillar("brand")} data-world="brand" style={tone("blue", 1)}>
-                  {choice("brands", "01")}
+                <Link className="choice" href={pillar("tech")} data-world="tech" style={tone("blue", 1)}>
+                  {choice("product", "01")}
                 </Link>
                 {words(",")}
               </span>{" "}
-              {words("create")}{" "}
-              <Link className="choice" href={pillar("marketing")} data-world="marketing" style={tone("red", 2)}>
-                {choice("demand", "02")}
+              {words("add the")}{" "}
+              <span className="nowrap">
+                <Link className="choice" href={pillar("ai")} data-world="ai" style={tone("red", 2)}>
+                  {choice("intelligence", "02")}
+                </Link>
+                {words(",")}
+              </span>{" "}
+              <Link className="choice" href={pillar("automation")} data-world="automation" style={tone("yellow", 3)}>
+                {choice("automate", "03")}
               </Link>{" "}
-              {words("and engineer")}{" "}
               <span className="nowrap">
-                <Link className="choice" href={pillar("digital")} data-world="digital" style={tone("yellow", 3)}>
-                  {choice("growth", "03")}
-                </Link>
-                {words(",")}
+                {words("the busywork.")}
               </span>{" "}
-              {words("all under one roof. Or just")}{" "}
+              {words("Or just")}{" "}
               <span className="nowrap">
                 <a className="choice" href="#contact" data-contact data-world="talk" style={tone("ink", 4)}>
                   {choice("talk to us", "04")}

@@ -1,11 +1,11 @@
 /* =====================================================================
    SOCONN THEME — colour tokens and the light pages.
    The hero keeps its own sky and lavender loading screen (hero.css); every section
-   below it sits on var(--c-paper) in black, white and the pink accent.
+   below it sits on var(--c-paper) in black, white and the brand blue.
    The earlier purple "dusk to night" section styles were removed with those sections.
    ===================================================================== */
 :root{
-  /* brand palette: black, white and the pink accent. Legacy names below map onto it. */
+  /* brand palette: black, white and the brand blue. Legacy names below map onto it. */
   --pink:var(--c-accent); --violet:var(--c-accent-ink); --peri:var(--c-accent-soft); --apricot:var(--c-accent-soft); --aqua:var(--c-accent-soft);
   --lav:var(--c-lavender); --peach:#FFF1E9; --cream:#FFF8F2;
   --ink:var(--c-night); --night:#0F0D2A; --night-2:#1C1650; --muted:#6B6890; --muted-2:#55527A;
@@ -16,7 +16,7 @@
   --bg:var(--lav); --paper:var(--lav); --paper-2:#EEEAFF; --ink-2:var(--night);
 }
 body{background:var(--c-paper);color:var(--ink)}
-::selection{background:var(--c-accent-soft);color:var(--ink)}
+::selection{background:var(--sc-brand);color:#fff}   /* selected text: the brand blue */
 
 /* white pages */
 :root{--lav:var(--c-paper);--bg:var(--c-paper);--paper:var(--c-paper);--ivory:var(--c-paper)}

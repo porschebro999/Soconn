@@ -13,19 +13,19 @@ export const CONTACT = {
   linkedin: null as string | null,
 };
 
-export const FOUNDERS = ["Svayam Shah", "Mahek Gupta", "Jinay Modi"];
+export const FOUNDERS = ["Mahek Gupta", "Svayam Shah", "Jinay Modi"];   // in this order everywhere (user ask 2026-12-17)
 
 /* ---------- positioning ---------- */
 export const POSITIONING = {
-  line: "Brand. Marketing. Digital. Intelligence.",
-  promise: "We build brands. Create demand. Engineer growth.",
+  line: "Technology. AI. Automation. Growth.",
+  promise: "We build products. Add intelligence. Automate the work.",
   support:
-    "Strategy, creativity, marketing and technology working together to move businesses forward.",
+    "Technology, AI, automation and design working together to move businesses forward.",
   long:
-    "We bring strategy, creativity, marketing and technology together to help businesses build stronger brands, reach the right audiences and operate smarter.",
+    "We bring technology, AI, automation and design together to help businesses build better products, run smarter operations and grow.",
   short:
-    "A creative and digital growth studio in Mumbai. Brand, marketing, digital and intelligent systems, planned together and built under one roof.",
-};
+    "A technology and digital growth studio in Mumbai. Software, AI, automation and digital experience, planned together and built under one roof.",
+}
 
 /* Primary navigation. The logo is Home; "Let's Talk" opens the contact panel. */
 export const NAV = [
@@ -95,8 +95,8 @@ export const PROJECTS: Project[] = [
     category: "Interior design studio",
     place: "Mumbai",
     status: "In development",
-    url: "https://studio-yellow-pataka.vercel.app/",
-    urlLabel: "studio-yellow-pataka.vercel.app",
+    url: "https://studio-yellow-pataka-european.vercel.app/",
+    urlLabel: "studio-yellow-pataka-european.vercel.app",
     device: "desktop",
     main: { src: "/work/pataka.webp", w: 1600, h: 1000 },
     second: { src: "/work/pataka_02.webp", w: 1600, h: 1000 },
@@ -263,7 +263,7 @@ export const SERVICES: Service[] = [
       "Audience growth",
       "Brand communication",
     ],
-    color: "#FF4F8B",
+    color: "#2F55FF",
     ink: "#f8f8f6",
   },
   {
@@ -316,8 +316,8 @@ export const SERVICES: Service[] = [
       "Search visibility",
       "Content optimisation",
     ],
-    color: "#ff4f8b",
-    ink: "#0a0a0a",
+    color: "#2F55FF",
+    ink: "#f8f8f6",
   },
   {
     n: "05",
@@ -345,13 +345,13 @@ export const STRATEGY = {
   title: "Strategy",
   line: "Every engagement starts with the business, not the deliverable.",
   copy:
-    "Before anything is designed, posted or built, we work out who you are for, what is holding growth back and which levers matter. Strategy is what connects the four pillars, so the brand, the marketing, the website and the systems behind them pull in the same direction.",
+    "Before anything is designed, posted or built, we work out who you are for, what is holding growth back and which levers matter. Strategy is what connects the four pillars, so the product, the intelligence, the systems and the growth behind them pull in the same direction.",
   deliver: ["Business and audience research", "Brand positioning", "Digital and marketing strategy", "Campaign planning", "Roadmaps and priorities"],
 };
 
 export type Pillar = {
   n: string;
-  key: "brand" | "marketing" | "digital" | "ai";
+  key: "tech" | "ai" | "automation" | "growth";
   slug: string;
   title: string;
   short: string;
@@ -365,131 +365,116 @@ export type Pillar = {
   work: string[];
 };
 
+/* the four pillars, tech first (user's list, 2026-12-14): technology, AI, automation, then digital experience and growth.
+   Keys double as world colours (system.css): tech blue, ai red, automation yellow, growth ink. */
 export const PILLARS: Pillar[] = [
   {
     n: "01",
-    key: "brand",
-    slug: "brand-creative",
-    title: "Brand & Creative",
-    short: "Brand",
-    headline: "A brand people recognise before they read the name.",
+    key: "tech",
+    slug: "technology-digital-products",
+    title: "Technology & Digital Products",
+    short: "Technology",
+    headline: "Websites, apps and software, engineered in-house.",
     copy:
-      "Positioning, identity and creative direction built as one system, so every post, page, pack and pitch looks and sounds unmistakably like you.",
+      "Websites, web applications, SaaS products, mobile apps and online stores, planned around the people who use them and built in-house, from the first screen to the last line of code.",
     problem:
-      "Most growing businesses look slightly different everywhere they appear: a logo from one year, a website from another, social posts made in a hurry. Inconsistency quietly costs trust.",
+      "Most businesses run on a patchwork: a website from one agency, a spreadsheet for operations and tools that never talk to each other. Every gap costs time, data and customers.",
     approach: [
-      "Start from positioning: what you stand for and who you are for",
-      "Build the identity as a system, not a single logo",
-      "Direct every creative output against that system",
+      "Start from the users and the job the product has to do",
+      "Design and build in-house, mobile first, on a modern stack",
+      "Ship in stages, measure, and keep improving after launch",
     ],
-    receive: ["Brand strategy and positioning", "Identity and logo system", "Brand guidelines", "Campaign and content creative"],
+    receive: ["Product plan and architecture", "A designed and engineered website, app or platform", "Store and payments, where you sell", "Hosting, handover and support"],
     deliver: [
-      "Brand strategy and positioning",
-      "Brand identity",
-      "Logo systems and guidelines",
-      "Creative direction",
-      "Visual communication and graphic design",
-      "Campaign creatives",
-      "Brand storytelling",
-      "Content production",
+      "Website and web application development",
+      "Custom software development",
+      "SaaS product development",
+      "Mobile applications",
+      "E-commerce solutions",
     ],
-    connects: "The brand system becomes the rulebook for every social post, campaign, website and interface that follows.",
-    work: [],
-  },
-  {
-    n: "02",
-    key: "marketing",
-    slug: "marketing-growth",
-    title: "Marketing & Growth",
-    short: "Marketing",
-    headline: "Content and campaigns that build an audience, then move it.",
-    copy:
-      "Social media run end to end, from strategy and calendars to reels, community and paid campaigns, measured on what it does for the business.",
-    problem:
-      "Posting regularly is not the same as marketing. Without a plan, a voice and a way to measure, social and ads turn into a cost rather than a channel.",
-    approach: [
-      "Set goals, audiences and content pillars before the first post",
-      "Plan monthly calendars and produce the content in-house",
-      "Run paid campaigns alongside organic, and report on both",
-    ],
-    receive: ["Content strategy and calendars", "Posts, carousels and reels", "Community management", "Campaign management and reporting"],
-    deliver: [
-      "Social media strategy",
-      "Instagram and Facebook management",
-      "Content calendars",
-      "Reels and short-form video",
-      "Content creation and copywriting",
-      "Community management",
-      "Influencer marketing",
-      "Meta Ads and Google Ads",
-      "Performance marketing and campaign management",
-      "Marketing analytics and reporting",
-    ],
-    connects: "Campaigns send people somewhere: the website and search work make sure that visit turns into an enquiry.",
-    work: ["hifab", "moi", "teddy", "twf", "niyant", "sheetal", "mayank", "ccb", "runbhumi"],
-  },
-  {
-    n: "03",
-    key: "digital",
-    slug: "digital-search",
-    title: "Digital & Search",
-    short: "Digital",
-    headline: "Websites that are found, understood and acted on.",
-    copy:
-      "Websites, online stores and landing pages designed and engineered in-house, with the technical and on-page SEO that helps the right people find them.",
-    problem:
-      "A website is often the first serious conversation a customer has with a business. Slow, generic or invisible in search, it loses that conversation before it starts.",
-    approach: [
-      "Plan the structure around what visitors need to decide",
-      "Design and develop in-house, mobile first",
-      "Build search foundations in from the start, then optimise",
-    ],
-    receive: ["Website or store, designed and built", "UI/UX design", "Technical and on-page SEO", "Conversion improvements"],
-    deliver: [
-      "Website design and development",
-      "E-commerce development",
-      "Landing pages",
-      "UI/UX design",
-      "Website redesigns",
-      "Technical SEO",
-      "On-page and content SEO",
-      "Local SEO",
-      "Conversion optimisation",
-    ],
-    connects: "The site is where brand, content and campaigns meet, and where automation picks up every lead it captures.",
+    connects: "The product is where everything meets: AI makes it smarter, automation connects it to the rest of the business, and growth brings people to it.",
     work: ["hifab", "aurica", "pataka", "terra", "moi", "niyant", "teddy", "smits", "prashant"],
   },
   {
-    n: "04",
+    n: "02",
     key: "ai",
-    slug: "ai-automation",
-    title: "AI & Automation",
+    slug: "ai-intelligent-solutions",
+    title: "AI & Intelligent Solutions",
     short: "AI",
-    headline: "Systems that answer, follow up and report while you work.",
+    headline: "AI that knows your business and works inside it.",
     copy:
-      "Custom AI agents, WhatsApp and CRM automation and workflow tools that take repetitive work off your team and make sure no lead goes cold.",
+      "AI agents and copilots, knowledge systems built on your own documents, support that answers around the clock, and vision and analytics that see what your team doesn’t have time to.",
     problem:
-      "Enquiries arrive on WhatsApp, Instagram, email and forms. Answering, logging and following up by hand is slow, and leads slip through the gaps.",
+      "Generic AI tools don’t know your products, policies or customers. Without your data and a clear job to do, they give confident answers that are wrong.",
     approach: [
-      "Map how enquiries and work actually flow through the business",
-      "Automate the repetitive steps and connect the tools you already use",
-      "Add AI where it saves real time, and keep people in the loop",
+      "Pick the jobs where AI saves real time or money",
+      "Ground it in your own data with retrieval, not guesswork",
+      "Keep people in the loop, and measure every answer",
     ],
-    receive: ["Mapped workflows", "Working automations and integrations", "AI assistants trained on your business", "Dashboards to see it all"],
+    receive: ["A map of where AI pays off", "Agents and copilots inside the tools you use", "A knowledge base your team and customers can ask", "Dashboards on what the AI does"],
     deliver: [
-      "Custom AI agents",
-      "AI-powered customer support",
-      "Lead management automation",
-      "WhatsApp automation",
-      "CRM integrations",
-      "Automated follow-ups",
-      "Workflow and business process automation",
-      "Marketing automation",
-      "Analytics dashboards",
-      "Custom software integrations",
+      "AI agents and copilots",
+      "RAG-based knowledge systems",
+      "AI customer support",
+      "AI-powered business applications",
+      "Computer vision and intelligent analytics",
     ],
-    connects: "Automation closes the loop: leads from campaigns and the website are captured, answered and tracked without manual work.",
+    connects: "AI sits on top of the products and systems we build, and automation turns its answers into actions.",
     work: [],
+  },
+  {
+    n: "03",
+    key: "automation",
+    slug: "automation-systems",
+    title: "Automation & Systems",
+    short: "Automation",
+    headline: "Systems that run the repetitive work for you.",
+    copy:
+      "Business processes, CRMs and ERPs connected and automated, so leads are captured, work moves on its own and every team sees the numbers in one place.",
+    problem:
+      "Enquiries arrive on WhatsApp, Instagram, email and forms, and orders and data sit in separate tools. Copying, chasing and reporting by hand is slow, and things slip through the gaps.",
+    approach: [
+      "Map how leads, orders and work actually flow today",
+      "Automate the repetitive steps and connect the tools you already use",
+      "Build the internal tools and dashboards that are missing",
+    ],
+    receive: ["Mapped processes", "Working automations and integrations", "Lead management that never lets one go cold", "Internal tools and live dashboards"],
+    deliver: [
+      "Business process automation",
+      "CRM and ERP integrations",
+      "Workflow automation",
+      "Lead management systems",
+      "Internal business tools and dashboards",
+    ],
+    connects: "Automation is the wiring: it links the product, the AI and the marketing, so data flows once and nothing is done twice.",
+    work: [],
+  },
+  {
+    n: "04",
+    key: "growth",
+    slug: "digital-experience-growth",
+    title: "Digital Experience & Growth",
+    short: "Growth",
+    headline: "Brands people choose, and the campaigns that grow them.",
+    copy:
+      "Brand identity and strategy, UI/UX design, and the digital and performance marketing that puts it all in front of the right people, measured on what it does for the business.",
+    problem:
+      "Good products still lose to better-known ones. A brand that looks different everywhere, screens that confuse and campaigns without a plan quietly cost trust and sales.",
+    approach: [
+      "Start from positioning: what you stand for and who you are for",
+      "Design the brand and the interface as one system",
+      "Run marketing against clear goals, and report on results",
+    ],
+    receive: ["Brand strategy and identity", "UI/UX design for web and app", "Campaigns, content and creative", "Performance reporting"],
+    deliver: [
+      "Brand identity and strategy",
+      "UI/UX design",
+      "Digital marketing",
+      "Performance marketing",
+      "Creative and communication",
+    ],
+    connects: "Growth brings people to the product, and the systems behind it turn that attention into customers.",
+    work: ["hifab", "moi", "teddy", "twf", "niyant", "sheetal", "mayank", "ccb", "runbhumi"],
   },
 ];
 
@@ -518,13 +503,13 @@ export const PROCESS = [
   {
     n: "03",
     title: "Create",
-    copy: "Identity, content, websites and systems are designed and built in-house.",
+    copy: "Products, systems and content are designed and built in-house, and you see the work at every milestone.",
     out: ["Design and build", "Content production", "Reviews at every milestone"],
   },
   {
     n: "04",
     title: "Activate",
-    copy: "The work goes live: launched, published, promoted and connected.",
+    copy: "The work goes live: launched, connected, promoted and handed over properly.",
     out: ["Launch and QA", "Publishing and campaigns", "Integrations switched on"],
   },
   {
@@ -578,19 +563,19 @@ const w = (line: string): Word[] =>
 
 export const SERVICE_PAGE = {
   intro:
-    "We bring strategy, creativity, marketing and technology together to help businesses build stronger brands, reach the right audiences and operate smarter. Not isolated services:",
+    "We bring technology, AI, automation and design together to help businesses build better products, run smarter operations and grow. Not isolated services:",
   intro2: "four connected pillars on one strategy,",
   intro3: "planned together, made in-house and measured on what they do for your business.",
   portrait: "/hero/posters/42310.jpg",
   areas: [
-    { key: "brand", name: "Brand", img: "/services/brand.jpg",
-      line: w("IDENTITY _and CREATIVE DIRECTION BUILT AS ONE SYSTEM, SO EVERYTHING _looks LIKE YOU.") },
-    { key: "marketing", name: "Marketing", img: "/hero/posters/34485.jpg",
-      line: w("SOCIAL, CONTENT _and CAMPAIGNS RUN END TO END, _and MEASURED ON RESULTS.") },
-    { key: "digital", name: "Digital", img: "/hero/posters/42653.jpg",
-      line: w("WEBSITES BUILT _in-house, WITH SEARCH FOUNDATIONS _so THE RIGHT PEOPLE FIND THEM.") },
-    { key: "ai", name: "AI & Automation", img: "/hero/posters/5437.jpg",
-      line: w("AGENTS _and AUTOMATION THAT ANSWER, FOLLOW UP _and REPORT. NO LEAD GOES COLD.") },
+    { key: "tech", name: "Technology", img: "/hero/posters/42653.jpg",
+      line: w("WEBSITES, APPS _and SOFTWARE ENGINEERED _in-house, FROM THE FIRST SCREEN _to THE LAST LINE.") },
+    { key: "ai", name: "AI", img: "/hero/posters/5437.jpg",
+      line: w("AGENTS, COPILOTS _and KNOWLEDGE SYSTEMS THAT _know YOUR BUSINESS.") },
+    { key: "automation", name: "Automation", img: "/hero/posters/34485.jpg",
+      line: w("PROCESSES, CRMS _and DASHBOARDS CONNECTED, _so THE REPETITIVE WORK RUNS ITSELF.") },
+    { key: "growth", name: "Growth", img: "/services/brand.jpg",
+      line: w("BRAND, UI/UX _and CAMPAIGNS THAT PUT IT _in FRONT OF THE RIGHT PEOPLE.") },
   ] as { key: Pillar["key"]; name: string; img: string; line: Word[] }[],
 };
 
@@ -671,3 +656,66 @@ export const SOCIAL: Record<string, { about: string; cover: SocialItem; items: S
   },
 };
 
+
+/* ---------- the gallery in the film room (home): the six projects hung on its walls ----------
+   Images are the client mockups in /work/gallery. Every line is what the site itself shows or what Soconn built. */
+export type GalleryWork = {
+  id: string; img: string; w: number; h: number;
+  name: string; kind: string; place?: string;
+  story: string; did: string[]; status: "Live" | "In development";
+  url: string; urlLabel: string;
+};
+export const GALLERY: GalleryWork[] = [
+  {
+    id: "niyant", img: "/work/gallery/niyant.webp", w: 1600, h: 901,
+    name: "Niyant Dave & Associates", kind: "Home interiors", place: "Mumbai",
+    story: "An interiors practice whose rooms say more than any paragraph could. So we built a quiet, image-first site: big rooms, few words, and a short walk from a project you love to a conversation with the studio.",
+    did: ["Website", "Social"], status: "Live",
+    url: "https://www.niyantdavedesigns.com", urlLabel: "niyantdavedesigns.com",
+  },
+  {
+    id: "hifab", img: "/work/gallery/hifab.webp", w: 1600, h: 900,
+    name: "HIFAB", kind: "Façade engineering", place: "Ahmedabad",
+    story: "Thirty-five years of façades deserved more than a brochure. The site opens on the buildings themselves, names every one, and takes visitors from the finished tower straight into the factory where it was made.",
+    did: ["Website", "Social"], status: "In development",
+    url: "https://hifab.vercel.app/", urlLabel: "hifab.vercel.app",
+  },
+  {
+    id: "prashant", img: "/work/gallery/prashant.webp", w: 1600, h: 900,
+    name: "Prashant Glass", kind: "Architectural & decorative glass", place: "Mumbai",
+    story: "Glass is hard to sell on a screen, so we let people look through it. Pick fluted, frosted, textured, tinted or mirror, and watch the same room change behind the pane, then ask for a quote.",
+    did: ["Website"], status: "In development",
+    url: "https://prashant-glass.vercel.app/", urlLabel: "prashant-glass.vercel.app",
+  },
+  {
+    id: "moi", img: "/work/gallery/moi.webp", w: 1199, h: 1312,
+    name: "Moi Desserts", kind: "Dessert studio & café", place: "Ahmedabad",
+    story: "Moi began in 2019 in a small kitchen. We built a mobile-first shop that keeps that story in it, the founder's note beside the cakes, because people buy from people long before they buy dessert.",
+    did: ["Website", "Social"], status: "Live",
+    url: "https://moidesserts.in", urlLabel: "moidesserts.in",
+  },
+  {
+    id: "aurica", img: "/work/gallery/aurica.webp", w: 1600, h: 901,
+    name: "Aurica", kind: "European tile collections",
+    story: "A tile is chosen with the eye before the hand. So the site opens in a finished room, not a catalogue: collections from Spain and Italy shown on walls you could stand beside, a shortlist to build as you browse, and the team one WhatsApp away.",
+    did: ["Website"], status: "Live",
+    url: "https://auricaceramica.com", urlLabel: "auricaceramica.com",
+  },
+  {
+    id: "terra", img: "/work/gallery/terra.webp", w: 1600, h: 900,
+    name: "Terra Nova Sourcing", kind: "Luxury materials sourcing",
+    story: "Twenty-five years of sourcing finishing materials for projects in India and overseas, retold around the client's project instead of the catalogue, with one clear next step: discuss your project.",
+    did: ["Website"], status: "Live",
+    url: "https://terranovasourcing.in/", urlLabel: "terranovasourcing.in",
+  },
+];
+
+/* ---------- /work: each project's picture (user ask 2026-12-18) ----------
+   The home gallery's mockups, plus three that are only for /work and never hang in the home gallery:
+   Teddy Eyewear, Studio Yellow Pataka and Smits Bathline. */
+export const WORK_COVER: Record<string, GalleryShot> = {
+  ...Object.fromEntries(GALLERY.map((g) => [g.id, [g.img, g.w, g.h] as GalleryShot])),
+  teddy: ["/work/gallery/teddy.webp", 1671, 941],
+  pataka: ["/work/gallery/pataka.webp", 1671, 941],
+  smits: ["/work/gallery/smits.webp", 1672, 941],
+};

@@ -1,7 +1,7 @@
 "use client";
 
-/* /services/[slug] — one page per pillar, in the Services page's editorial dress (Lusitana display,
-   small Helvetica chrome, pink accent) so it reads as a chapter of /services rather than a new site.
+/* /services/[slug] — one page per pillar, a chapter of /services on the shared page skeleton (DESIGN-RULES.md):
+   the sky opening with the pillar's name, the pillar's world colour as the one accent, the shared close and footer.
    Order: what it is → the problem it solves → what we deliver → how we approach it → what you receive →
    how it connects → real work → enquiry. Work is drawn only from projects tagged with this pillar;
    without any, the page says so instead of borrowing imagery. */
@@ -9,9 +9,12 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PILLARS, PROJECTS, SOCIAL, STRATEGY, type Pillar, type Project } from "@/lib/content";
-import { useRise, Li } from "@/lib/useRise";
+import { useRise } from "@/lib/useRise";
 import Footer from "@/components/Footer";
-import PageHeader from "@/components/PageHeader";
+import Header from "@/components/Header";
+import PageOpen from "@/components/PageOpen";
+import { reveal, skyMotion } from "@/components/home/motion";
+import Arrow from "@/components/ui/Arrow";
 
 export default function PillarPage({ pillar }: { pillar: Pillar }) {
   const root = useRef<HTMLDivElement>(null);
@@ -20,6 +23,9 @@ export default function PillarPage({ pillar }: { pillar: Pillar }) {
   useEffect(() => {
     document.body.classList.remove("loading");
     window.__lenis?.start();
+    const el = root.current!;
+    skyMotion(el);
+    return reveal(el);
   }, []);
 
   const i = PILLARS.findIndex((p) => p.key === pillar.key);
@@ -28,18 +34,16 @@ export default function PillarPage({ pillar }: { pillar: Pillar }) {
   const work = pillar.work.map((id) => PROJECTS.find((p) => p.id === id)).filter((p): p is Project => !!p && (!!p.main || !!p.phones || !!SOCIAL[p.id]));
 
   return (
-    <div className="svp pl" ref={root}>
-      <PageHeader />
+    <div className="svp pl sc-page" data-world={pillar.key} ref={root}>
+      <Header />
 
       <main>
         {/* what it is */}
-        <section className="pl-hero" aria-labelledby="pl-t">
-          <p className="pl-crumb"><Link href="/services">What we do</Link> <span aria-hidden="true">/</span> {pillar.n}</p>
-          <h1 id="pl-t" className="pl-title" data-rise><Li>{pillar.title}</Li></h1>
-          <div className="pl-hero-cols">
-            <p className="pl-headline">{pillar.headline}</p>
-            <p className="pl-copy">{pillar.copy}</p>
-          </div>
+        <PageOpen at="/services" title={pillar.title} label={`What we do / ${pillar.n}`} lede={pillar.headline}
+          place="Atal Bridge, Ahmedabad" coords="23.03° N · 72.58° E" />
+        <section className="pl-sec pl-what" aria-label="What it is">
+          <p className="pl-k"><Link href="/services">[What we do]</Link></p>
+          <p className="pl-big">{pillar.copy}</p>
         </section>
 
         {/* the problem */}
@@ -98,7 +102,7 @@ export default function PillarPage({ pillar }: { pillar: Pillar }) {
         {/* work */}
         <section className="pl-sec pl-work" aria-labelledby="pl-wk">
           <p className="pl-k" id="pl-wk">[Relevant work]</p>
-          {work.length && pillar.key === "digital" ? (
+          {work.length && pillar.key === "tech" ? (
             <ul className="pl-work-grid">
               {work.map((p) => (
                 <li key={p.id}>
@@ -113,7 +117,7 @@ export default function PillarPage({ pillar }: { pillar: Pillar }) {
                 </li>
               ))}
             </ul>
-          ) : work.length && pillar.key === "marketing" ? (
+          ) : work.length && pillar.key === "growth" ? (
             // social work: each client's posts and reels, opened in the Work page's social view
             <ul className="pl-work-grid pl-work-soc">
               {work.filter((p) => SOCIAL[p.id]).map((p) => {
@@ -146,20 +150,13 @@ export default function PillarPage({ pillar }: { pillar: Pillar }) {
           )}
         </section>
 
-        {/* enquiry */}
-        <section className="pl-cta" aria-labelledby="pl-ct">
-          <p className="pl-k">[Let’s talk]</p>
-          <h2 id="pl-ct" className="pl-cta-t" data-rise><Li>Talk to us about</Li> <Li>{pillar.title}</Li></h2>
-          <div className="pl-cta-row">
-            <a href="#contact" className="b-pri pl-cta-b" data-contact>Start a project <span aria-hidden="true">→</span></a>
-            <Link href={`/services/${next.slug}`} className="pl-next">Next: {next.title} →</Link>
-          </div>
-        </section>
+        <nav className="pl-sec pl-nextrow" aria-label="Next pillar">
+          <p className="pl-k">[Next]</p>
+          <Link href={`/services/${next.slug}`} className="sc-link pl-next">{next.title} <i aria-hidden="true"><Arrow /></i></Link>
+        </nav>
 
-        <div className="svp-venn pl-foot">
-          <Footer base="/" className="svp-footer" />
-        </div>
       </main>
+      <Footer />
     </div>
   );
 }

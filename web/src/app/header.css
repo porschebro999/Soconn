@@ -8,12 +8,21 @@
   --hd-band:#000; --hd-c:#111; --hd-mute:#8e8e93;
   position:fixed;inset:0 0 auto 0;z-index:60;height:68px;
   display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 40px 0;
-  color:var(--hd-c);pointer-events:none;
-  transition:color .4s cubic-bezier(1,0,0,1),opacity .6s ease,transform .55s cubic-bezier(.22,1,.36,1),height .45s cubic-bezier(.22,1,.36,1),padding .45s cubic-bezier(.22,1,.36,1)}
+  color:var(--hd-c);pointer-events:none;text-transform:none;
+  transition:color .4s cubic-bezier(.22,1,.36,1),opacity .6s ease,transform .55s cubic-bezier(.22,1,.36,1),height .5s cubic-bezier(.22,1,.36,1),padding .5s cubic-bezier(.22,1,.36,1)}
 :where(.hd a,.hd button){pointer-events:auto;color:inherit;text-decoration:none}
 /* the band drops in from the top */
-.hd::before{content:"";position:absolute;inset:0;background:var(--hd-band);z-index:-1;
-  clip-path:inset(0 0 100%);transition:clip-path .4s cubic-bezier(1,0,0,1);pointer-events:none}
+/* the band is 84 % opaque, exactly the reference's scrolled header: the page and its grain show faintly through.
+   At the top of a page there is no band, so the grain runs unbroken behind the bar (as on the reference) */
+.hd::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--hd-band) 84%,transparent);z-index:-1;
+  clip-path:inset(0 0 100%);transition:clip-path .5s cubic-bezier(.22,1,.36,1);pointer-events:none}
+/* the band carries the page's grain, so the paper's texture runs on unbroken behind the bar (user ask 2026-12-18: on a
+   MacBook the band read as a flat strip covering the grain) */
+.hd::before{background-image:var(--grain-band);animation:hd-grain .9s steps(5) infinite}
+@keyframes hd-grain{0%,100%{background-position:0 0}20%{background-position:-7px 5px}40%{background-position:5px -7px}60%{background-position:-2px -5px}80%{background-position:7px 2px}}
+@media (prefers-reduced-motion:reduce){.hd::before{animation:none}}
+@media (max-width:600px),(pointer:coarse){.hd::before{animation:none;background-image:var(--grain-band-m)}}   /* the page's grain is .07 there */
+body.loading .hd::before{background-image:none}
 .hd.hb::before{clip-path:inset(0)}
 .hd.hb{--hd-c:#f3f3f1;--hd-mute:#8e8e93;padding-bottom:0}
 .hd.hb.on-light{--hd-c:#111}
@@ -44,47 +53,69 @@
 
 /* "Let's talk": an ink pill at the far right (after dzinrstudio.com), in the bar's own colour so it flips on a dark band */
 .hd-r{display:flex;align-items:center;gap:clamp(16px,2vw,28px)}
-.hd-talk{display:inline-flex;align-items:center;gap:.35em;height:40px;padding:0 18px;border-radius:999px;background:var(--hd-c);color:var(--hd-pill)!important;
-  font:400 22px/1 var(--serif);letter-spacing:-.02em;white-space:nowrap;transition:background-color .3s,color .3s,height .45s cubic-bezier(.22,1,.36,1),font-size .45s cubic-bezier(.22,1,.36,1)}
-.hd-talk i{font-style:normal;display:inline-block;transform:translate(-3px,3px);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
-.hd-talk:hover,.hd-talk:focus-visible{background:#2F55FF;color:#fff!important}
-.hd-talk:hover i,.hd-talk:focus-visible i{transform:none}
+.hd-talk{--world:#2F55FF;position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:.35em;height:40px;padding:0 18px;border-radius:999px;
+  background:var(--hd-c);color:var(--hd-pill)!important;font:500 var(--sc-t-button)/1 var(--sc-sans);letter-spacing:0;white-space:nowrap;
+  /* the swell and the label timing are shared with every button (system.css) */
+  transition:background-color .3s,color .12s linear .3s,height .45s cubic-bezier(.22,1,.36,1),font-size .45s cubic-bezier(.22,1,.36,1),opacity .3s}
+.hd-talk i{font-style:normal;display:inline-block;line-height:1;transform:translateY(-.06em);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.hd-talk:hover,.hd-talk:focus-visible{color:#fff!important;
+  transition:background-color .3s,color .2s linear .4s,height .45s cubic-bezier(.22,1,.36,1),font-size .45s cubic-bezier(.22,1,.36,1),opacity .3s}
+.hd-talk:hover i,.hd-talk:focus-visible i{transform:translate(2px,calc(-.06em - 2px))}
 .hd{--hd-pill:#f3f3f1}
 .hd.hb{--hd-pill:#111}
 .hd.hb.on-light{--hd-pill:#f3f3f1}
-.hd-talk-m{display:none}
+.hd-talk-m{display:none;text-transform:none}
 @media (max-width:860px){
   .hd .hd-talk{display:none}
   .hd-talk-m{display:inline-flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:59;height:46px;padding:0 20px;
     background:#111;color:#f3f3f1!important;text-decoration:none;box-shadow:0 14px 30px -14px rgba(0,0,0,.55);transition:opacity .6s ease .3s,background-color .3s}
-  body.loading .hd-talk-m,body.menu-open .hd-talk-m{opacity:0;pointer-events:none}
+  body.loading .hd-talk-m,body.menu-open .hd-talk-m,body.talk-off .hd-talk-m{opacity:0;pointer-events:none;transition-delay:0s}
+  /* and while someone types (the phone's keyboard is up, and the pill would sit on the field) */
+  body:has(:is(input,textarea,select):focus) .hd-talk-m{opacity:0;pointer-events:none;transition-delay:0s}
+}
+body.talk-dark .hd-talk-m{background:#f3f3f1;color:#111!important;--world:var(--sc-brand)}
+body.talk-dark .hd-talk-m:is(:hover,:focus-visible,.is-tap){color:#fff!important}
+/* touch tablets held sideways keep the full bar, which slides away as the page scrolls down: the floating pill takes
+   over while the bar is away, so Let's talk is always on screen (user ask 2026-12-18) */
+@media (min-width:861px) and (pointer:coarse){
+  .hd-talk-m{display:inline-flex;position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:59;height:46px;padding:0 20px;
+    background:#111;color:#f3f3f1!important;text-decoration:none;box-shadow:0 14px 30px -14px rgba(0,0,0,.55);transition:opacity .4s ease,background-color .3s;
+    opacity:0;pointer-events:none}
+  .hd.is-hidden ~ .hd-talk-m{opacity:1;pointer-events:auto}
+  body.loading .hd-talk-m,body.menu-open .hd-talk-m,body.talk-off .hd-talk-m,body:has(:is(input,textarea,select):focus) .hd-talk-m{opacity:0;pointer-events:none}
 }
 
-/* compact bar (after dzinrstudio.com): past the top it shrinks onto a band with a hairline; scrolling down hides it */
-.hd.is-mini{height:54px;padding-top:0}
-.hd.is-mini::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;opacity:.12;pointer-events:none}
+/* compact bar (after dzinrstudio.com): past the top it shrinks onto a band with a hairline; scrolling down hides it.
+   The shrink is a scale of the two sides (wordmark from its left edge, links and button from the right) on the same
+   0.5 s curve as the bar's height and band, so the text never re-lays out mid-way (user ask 2026-12-14: smoother) */
+.hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;opacity:0;pointer-events:none;transition:opacity .5s}
+.hd.is-mini{height:60px;padding-top:0}
+.hd.is-mini::after{opacity:.1}
 .hd.is-hidden{transform:translateY(-101%)}
-.wordmark-name,.world-nav{transition-property:transform,opacity,font-size;transition-duration:.6s,.4s,.45s}
-.hd.is-mini .wordmark-name{font-size:30px}
-.hd.is-mini .world-nav{font-size:20px}
-.hd.is-mini .site-wordmark{margin-bottom:-8px;padding-bottom:8px}
-.hd.is-mini .hd-talk{height:34px;font-size:18px}
+.site-wordmark{transform-origin:0 60%;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.hd-r{transform-origin:100% 50%;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.hd.is-mini .site-wordmark{transform:scale(.81)}
+.hd.is-mini .hd-r{transform:scale(.9)}
+.hd.is-mini .hd-talk{font-size:var(--sc-t-body)} /* scaled with the bar it would read 12.6px: a touch up, still under the links (user ask 2026-12-16) */
 
 /* loading screen: the bar is hidden while the loader wordmark is on screen; it fades in as that wordmark
    lands on the header's (see .loader-brand in hero.css) */
-body.loading .hd{opacity:0}
+body.loading:not(.landed) .hd{opacity:0}
+body.landed .hd{transition:none}   /* the wordmark is there at once, in place of the loader's (heroEngine landBrand) */
+.world-nav{transition:opacity .6s ease}
 body.loading .world-nav,body.loading .hd-talk,body.loading .wordmark-last{opacity:0}
-.hd-talk{transition-property:background-color,color,height,font-size,opacity}
 body.landing .wordmark-first{visibility:hidden}
 
+/* phones and tablets: big type passes right under the bar, so its band is all but solid (at 84 % the words behind it
+   showed through the wordmark, user's iPhone screenshot 2026-12-18) */
+@media (max-width:1100px){ .hd::before{background-color:color-mix(in srgb,var(--hd-band) 97%,transparent)} }
 @media (max-width:600px){
   .hd{gap:12px;padding:18px 20px 0;height:51px}
   .wordmark-last{display:none}
   .wordmark-name{font-size:32px}
   .world-nav{font-size:19px}
   .hd.is-mini{height:46px;padding-top:0}
-  .hd.is-mini .wordmark-name{font-size:24px}
-  .hd.is-mini .world-nav{font-size:15px}
+  .hd.is-mini .site-wordmark{transform:scale(.75)}
 }
 /* our page names are longer than the reference's: the type steps down so the bar stays on one line */
 @media (max-width:480px){ .world-nav{font-size:17px} }

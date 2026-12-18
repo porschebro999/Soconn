@@ -5,15 +5,14 @@
    and it is sent like the contact panel's form: /api/contact, or their own email app when sending is not set up. */
 import { useEffect, useRef, useState } from "react";
 import { CONTACT, PILLARS } from "@/lib/content";
-import SkyFrame from "./SkyFrame";
-import { reveal, skyMotion } from "./motion";
-import { gsap } from "@/lib/gsap";
+import { reveal } from "./motion";
+import Arrow from "@/components/ui/Arrow";
 
 const NEEDS = [
-  { key: "brand", label: "a brand" },
-  { key: "marketing", label: "marketing" },
-  { key: "digital", label: "a website" },
-  { key: "ai", label: "automation" },
+  { key: "tech", label: "a website or app" },
+  { key: "ai", label: "AI" },
+  { key: "automation", label: "automation" },
+  { key: "growth", label: "growth" },
 ] as const;
 const WHEN = ["in 8 weeks", "in 3 months", "when it’s right"];
 type Field = "name" | "brand" | "email" | "phone";
@@ -31,12 +30,12 @@ export default function Start() {
   const [when, setWhen] = useState(WHEN[1]);
   const [bad, setBad] = useState<Field[]>([]);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "mailto" | "error">("idle");
+  const [booked, setBooked] = useState<{ when?: string; meet?: string }>({}); // the call the server put in the calendar
 
   useEffect(() => {
     const el = ref.current!;
     const stop = reveal(el);
-    const ctx = gsap.context(() => skyMotion(el), el);
-    return () => { stop(); ctx.revert(); };
+    return stop;
   }, []);
 
   const interest = () => PILLARS.filter((p) => needs.includes(p.key)).map((p) => p.title);
@@ -56,8 +55,8 @@ export default function Start() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: v.name, phone: v.phone, email: v.email, interest: interest(), message: message() }),
       });
-      if (r.ok) { setStatus("sent"); return; }
       const j = await r.json().catch(() => ({}));
+      if (r.ok) { setBooked(j); setStatus("sent"); return; }
       if (j?.fallback) { window.location.href = mailto(); setStatus("mailto"); return; }
       setStatus("error");
     } catch { setStatus("error"); }
@@ -73,16 +72,19 @@ export default function Start() {
 
   return (
     <section ref={ref} id="start" className="hm sp" data-theme aria-labelledby="sp-title">
-      <SkyFrame className="sp-sky">
+      {/* on the paper, as a letter: the sky above belongs to How we work, so this one reads as its own page */}
         <div className="sp-in">
-          <p className="sc-eyebrow sp-eyebrow" data-in><b>(04)</b> Start a project</p>
-          <h2 id="sp-title" className="sc-display sp-title" data-in>So, what are we <i>building?</i></h2>
+          <div className="hm-head" data-in>
+            <p className="sc-eyebrow"><b>(04)</b> Start a project</p>
+            <p className="sc-label hm-head-r">Tell us in one line</p>
+          </div>
+          <h2 id="sp-title" className="sc-title sp-title" data-in>So, what are we <i>building?</i></h2>
 
           <div className="sp-card" data-in>
             {status === "sent" || status === "mailto" ? (
               <div className="sf-done" role="status">
                 <p className="sc-h3">{status === "sent" ? "Thank you. It’s with the team." : "Your email app should now be open."}</p>
-                <p className="sf-note">{status === "sent" ? "We’ll write back to " + v.email + "." : <>If it didn’t open, write to <a href={mailto()}>{CONTACT.email}</a>.</>}</p>
+                <p className="sf-note">{status === "sent" ? (booked.when ? <>We’ve booked a call for {booked.when}. The invite{booked.meet ? <>, with the <a href={booked.meet} target="_blank" rel="noopener noreferrer">Google Meet link</a>,</> : ""} is on its way to {v.email}. Need another time? Reply to it.</> : "We’ll write back to " + v.email + ".") : <>If it didn’t open, write to <a href={mailto()}>{CONTACT.email}</a>.</>}</p>
               </div>
             ) : (
               <form className="sf" onSubmit={submit} noValidate>
@@ -114,14 +116,13 @@ export default function Start() {
                       : <>Or write to <a href={CONTACT.mailto}>{CONTACT.email}</a></>}
                   </p>
                   <button className="sc-pill" type="submit" data-world={needs[0] ?? "brand"} disabled={status === "sending"}>
-                    {status === "sending" ? "Sending…" : "Send to Soconn"} <i aria-hidden="true">↗</i>
+                    {status === "sending" ? "Sending…" : "Send to Soconn"} <i aria-hidden="true"><Arrow /></i>
                   </button>
                 </div>
               </form>
             )}
           </div>
         </div>
-      </SkyFrame>
     </section>
   );
 }

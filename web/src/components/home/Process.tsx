@@ -7,7 +7,9 @@ import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { PROCESS, STRATEGY } from "@/lib/content";
 import SkyFrame from "./SkyFrame";
+import { swapSky } from "@/lib/skyPhase";
 import { onHeroReady, reveal, skyMotion } from "./motion";
+import Arrow from "@/components/ui/Arrow";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -16,9 +18,9 @@ export default function Process() {
 
   useEffect(() => {
     const el = ref.current!;
+    swapSky(el);   // the sky of the visitor's time of day, as in the hero
     const stopReveal = reveal(el);
     const ctx = gsap.context(() => {
-      skyMotion(el);
       const mm = gsap.matchMedia();
       mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
         const sky = el.querySelector<HTMLElement>(".sc-sky")!;
@@ -44,6 +46,7 @@ export default function Process() {
           },
         });
       });
+      skyMotion(el);
     }, el);
     const off = onHeroReady(() => ScrollTrigger.refresh());
     return () => { ctx.revert(); off(); stopReveal(); };
@@ -56,7 +59,7 @@ export default function Process() {
           <div className="pr-head">
             <div>
               <p className="sc-eyebrow pr-eyebrow"><b>(03)</b> How we work</p>
-              <h2 id="pr-title" className="sc-display">From the first call<br />to <i>what goes live.</i></h2>
+              <h2 id="pr-title" className="sc-title">From the first call<br />to <i>what goes live.</i></h2>
             </div>
             <p className="pr-count" aria-hidden="true"><span className="pr-cur">01</span> / {pad(PROCESS.length)}</p>
           </div>
@@ -79,7 +82,7 @@ export default function Process() {
             ))}
             <li className="pr-card pr-end">
               <p className="pr-end-line">{STRATEGY.line}</p>
-              <a className="sc-pill" href="#contact" data-contact data-world="brand">Start a project <i aria-hidden="true">↗</i></a>
+              <a className="sc-pill" href="#contact" data-contact data-world="brand">Start a project <i aria-hidden="true"><Arrow /></i></a>
             </li>
           </ol>
         </div>

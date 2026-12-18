@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import WorkPage from "@/components/workPage/WorkPage";
+import SmoothScroll from "@/components/SmoothScroll";
 import "./work.css";
 
 export const metadata: Metadata = {
@@ -9,5 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <WorkPage />;
+  return (
+    <>
+      <SmoothScroll />
+      <WorkPage />
+    </>
+  );
 }

@@ -53,7 +53,7 @@ html[data-mode="dark"] body:has(.wk){background:#000}
 :focus-visible{outline:2px solid var(--c-focus);outline-offset:3px;border-radius:0}
 .b-pri:focus-visible,.b-sec:focus-visible,.btn:focus-visible,.mn-cta:focus-visible,.skip-intro:focus-visible{border-radius:var(--pill)}
 
-/* nav links: a 1px underline draws in from the left; the current page keeps a pink one */
+/* nav links: a 1px underline draws in from the left; the current page keeps a blue one */
 .hd-nav a,.hd-menu,.cpop-btn,.mode-tg-l,.svp-head nav a,.wk-nav a,.ft-row a,.ft-reach a,.ft-bottom a,.mn-foot a:not(.mn-cta){
   background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;
   transition:background-size var(--t-base) var(--ease-ui),color var(--t-fast),opacity var(--t-fast)}
@@ -65,18 +65,18 @@ html[data-mode="dark"] body:has(.wk){background:#000}
 /* primary: solid pill · secondary: outlined pill */
 .b-pri,.b-sec,.btn,.mn-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--btn-h);padding:0 20px;
   border-radius:var(--pill);font:400 12px/1 var(--ui-font);letter-spacing:-.2px;text-transform:uppercase;white-space:nowrap;cursor:pointer}
-.b-pri,.mn-cta{background:var(--ui-ink);color:var(--ui-paper);border:1px solid var(--ui-ink);
-  transition:background-color var(--t-base) var(--ease-ui),border-color var(--t-base) var(--ease-ui),color var(--t-base) var(--ease-ui)}
-.b-pri:hover,.mn-cta:hover{background:var(--ui-acc);border-color:var(--ui-acc);color:var(--c-paper)}
-.b-sec{background:transparent;color:inherit;border:1px solid currentColor;
-  transition:background-color var(--t-base) var(--ease-ui),border-color var(--t-base) var(--ease-ui),color var(--t-base) var(--ease-ui)}
-.b-sec:hover{background:var(--ui-ink);border-color:var(--ui-ink);color:var(--ui-paper)}
+/* primary pills take the site's one button hover (system.css): a blue swell rises through them */
+.b-pri,.mn-cta{--world:#2F55FF;position:relative;isolation:isolate;overflow:hidden;background:var(--ui-ink);color:var(--ui-paper);border:1px solid var(--ui-ink);
+  transition:border-color .3s,color .12s linear .3s}
+.b-pri:hover,.mn-cta:hover{border-color:var(--world);color:#fff;transition:border-color .15s .06s,color .12s linear .06s}
+.b-sec{background:transparent;color:inherit;border:1px solid currentColor}
 
-/* tertiary: [bracketed] uppercase text; pink with an underline on hover */
+
+/* tertiary: [bracketed] uppercase text; blue with an underline on hover */
 .t-link,.wk-vcs,.wk-bar a,.wk-bar button,.svp-explore{
   background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;
   transition:background-size var(--t-base) var(--ease-ui),color var(--t-fast)}
-.t-link:hover,.wk-vcs:hover,.wk-bar a:hover,.wk-bar button:hover,.svp-explore:hover{color:var(--ui-acc);background-size:100% 1px}
+.t-link:hover,.wk-vcs:hover,.svp-explore:hover{color:var(--ui-acc);background-size:100% 1px}
 
 /* headers: the same wordmark and uppercase nav on every page */
 .svp-head{text-transform:uppercase}
@@ -85,14 +85,14 @@ html[data-mode="dark"] body:has(.wk){background:#000}
 
 /* menu CTA sits on black: the primary pill flips to paper */
 .site-menu .mn-cta{background:var(--ui-paper);border-color:var(--ui-paper);color:var(--ui-ink)}
-.site-menu .mn-cta:hover{background:var(--ui-acc);border-color:var(--ui-acc);color:var(--c-paper)}
+.site-menu .mn-cta:hover{border-color:var(--world);color:#fff}
 
 /* ---------- touch targets (phones/tablets): at least 24px tall without changing the type ---------- */
 @media (pointer:coarse),(max-width:1023px){
   .ft-row a,.ft-reach a,.ft-bottom a,.hd-mode,.hd-menu,.hd-logo,.wk-nav a,.wk-filters button,.svp-head nav a,.svp-head .mode-tg,.mn-foot a:not(.mn-cta){
     display:inline-flex;align-items:center;min-height:32px}
 }
-/* on dark surfaces the brighter pink reads better than the deep one */
+/* on dark surfaces the lighter blue reads better */
 html[data-mode="dark"] :focus-visible,.footer :focus-visible,.site-menu :focus-visible,.hero :focus-visible{outline-color:var(--c-accent)}
 
 /* ---------- contact panel (ContactPanel.tsx): full screen, ink on paper-white type, opens like the menu ---------- */
@@ -130,7 +130,7 @@ body.contact-open{overflow:hidden}
 .cp-err{min-height:14px;color:var(--c-accent-soft);text-transform:none;font-size:13px;letter-spacing:0}
 .cp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3);margin-top:var(--s-2)}
 .cp .b-pri{background:var(--c-paper);color:var(--c-ink);border-color:var(--c-paper);height:56px;padding:0 28px;gap:12px}
-.cp .b-pri:hover{background:var(--c-accent);color:var(--c-paper)}
+.cp .b-pri:hover{color:#fff}
 .cp .b-pri[disabled]{opacity:.55;cursor:progress}
 .cp .b-sec{color:var(--c-paper);border-color:rgba(248,248,246,.4)}
 .cp-fail{color:var(--c-accent-soft);text-transform:none;font-size:14px;line-height:1.4;letter-spacing:0}

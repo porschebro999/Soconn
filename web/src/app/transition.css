@@ -2,8 +2,9 @@
    PAGE TRANSITION (PageTransition.tsx), after avivashishta.com:
    cover: the painted Marine Drive wipes in from the left (.75s) as it settles from 1.12 to 1 over the hold, a soft beam of
    light sweeps across it from left to right (as on the reference), the page name rises
-   bottom-left and "Mumbai" with the place on the right · reveal: the words lift away, the picture closes
-   into the hero's rounded frame (16px, radius 28) and fades onto the new page.
+   bottom-left and "Mumbai" with the place on the right · lift + land: the words fade, then the picture's frame shrinks
+   into the new page's opening card, which shows the same picture (PageOpen), and stays · reveal (pages without a
+   picture card): the picture closes into a rounded frame and fades onto the new page.
    ===================================================================== */
 .pt{position:fixed;inset:0;z-index:200;pointer-events:none;visibility:hidden;color:#fff;font-family:var(--sc-serif);
   clip-path:inset(0 100% 0 0);opacity:1}
@@ -11,10 +12,16 @@
 .pt[data-state="cover"]{clip-path:inset(0 0 0 0);transition:clip-path .75s cubic-bezier(.77,0,.18,1)}
 .pt[data-state="reveal"]{clip-path:inset(68px var(--sc-frame) var(--sc-frame) var(--sc-frame) round var(--sc-radius));opacity:0;
   transition:clip-path .8s cubic-bezier(.65,0,.35,1) .25s,opacity .45s ease .6s}
+/* into a page with a picture card (PageOpen): the words lift with the picture still full screen, then the picture
+   shrinks into the card's exact rectangle (--ct/--cr/--cb/--cl, measured at that moment) and is handed over without a fade */
+.pt[data-state="lift"]{clip-path:inset(0 0 0 0 round 0px)}
+.pt[data-state="land"]{clip-path:inset(var(--ct) var(--cr) var(--cb) var(--cl) round var(--sc-radius));
+  transition:clip-path .7s cubic-bezier(.22,1,.36,1)}
+.pt:is([data-state="lift"],[data-state="land"]) :is(.pt-name,.pt-place){opacity:0;transition:opacity .3s ease}
 
 .pt-pic{position:absolute;inset:0;overflow:hidden;background:#1d5fd8}
 .pt-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 60%;display:block;transform:scale(1.12);transform-origin:30% 60%}
-.pt[data-state] .pt-pic img{transform:none;transition:transform 3s cubic-bezier(.16,1,.3,1)}
+.pt[data-state] .pt-pic img{transform:none;transition:transform 2.2s cubic-bezier(.16,1,.3,1)}
 /* the shine: a tall band of warm light, soft at both edges (no blur filter, so it stays cheap), crossing once */
 .pt-shine{position:absolute;top:0;bottom:0;left:0;width:34vw;transform:translateX(-36vw);pointer-events:none;
   background:linear-gradient(90deg,rgba(255,246,222,0) 0%,rgba(255,246,222,.08) 22%,rgba(255,248,230,.34) 40%,rgba(255,255,255,.62) 50%,rgba(255,248,230,.34) 60%,rgba(255,246,222,.08) 78%,rgba(255,246,222,0) 100%)}
@@ -29,15 +36,15 @@
 .pt[data-state="reveal"] .pt-mask>span{transform:translateY(-110%);transition:transform .55s cubic-bezier(.65,0,.35,1)}
 
 .pt-name{position:absolute;left:clamp(20px,3vw,40px);bottom:clamp(20px,4svh,44px);margin:0;max-width:75vw;
-  font:400 clamp(72px,12vw,200px)/.9 var(--sc-serif);letter-spacing:-.04em;text-shadow:0 .04em .3em rgba(0,20,60,.25)}
+  font:400 var(--sc-t-display)/.95 var(--sc-serif);letter-spacing:-.03em;text-shadow:0 .04em .3em rgba(0,20,60,.25)}
 .pt-place{position:absolute;right:clamp(20px,3vw,40px);bottom:clamp(28px,5svh,60px);margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:10px;text-align:right}
-.pt-k{font:400 11px/1.2 var(--sc-mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.9)}
-.pt-city{font:italic 400 clamp(44px,5.6vw,96px)/.9 var(--sc-serif);letter-spacing:-.03em;text-shadow:0 .04em .3em rgba(0,20,60,.25)}
+.pt-k{font:400 var(--sc-t-label)/1.5 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.9)}
+.pt-city{font:italic 400 var(--sc-t-title)/1 var(--sc-serif);letter-spacing:-.02em;text-shadow:0 .04em .3em rgba(0,20,60,.25)}
 
 /* phones: the name on top of the place, both bottom-left */
 @media (max-width:700px){
-  .pt-name{bottom:auto;top:auto;left:20px;bottom:120px;max-width:none;font-size:clamp(56px,16vw,96px)}
+  .pt-name{bottom:auto;top:auto;left:20px;bottom:120px;max-width:none;font:400 var(--sc-t-display)/.95 var(--sc-serif);letter-spacing:-.03em;}
   .pt-place{left:20px;right:auto;bottom:36px;align-items:flex-start;text-align:left;gap:6px}
-  .pt-city{font-size:44px}
+  .pt-city{font:400 var(--sc-t-title)/1 var(--sc-serif);letter-spacing:-.02em;}
   .pt[data-state="reveal"]{clip-path:inset(51px var(--sc-frame) var(--sc-frame) var(--sc-frame) round var(--sc-radius))}
 }

@@ -1,13 +1,18 @@
 "use client";
 
-/* Going from one page to another, after avivashishta.com: the painted Marine Drive wipes across the screen from the left,
-   a beam of light sweeps across it, the new page's name rises in big serif bottom-left with "Mumbai" and the place on the right, the new page loads
-   under it, then the words lift away and the picture closes into a rounded frame and fades onto the page.
-   Every same-site link to another page goes through it; hashes, the contact panel's [data-contact] links,
+/* Going from one page to another, after avivashishta.com: a painted city wipes across the screen from the left,
+   a beam of light sweeps across it, the new page's name rises in big serif bottom-left with the city and the place on the right,
+   the new page loads under it, then the words lift away and the picture shrinks into the new page's opening card,
+   which has that same picture as its background (lib/places.ts), so the picture never leaves: it becomes the page.
+   The card's title and words arrive once the picture has settled. A page without a picture card (Our work, About)
+   gets the older close: the picture closes into a rounded frame and fades.
+   It plays only on the way into one of those pages, once that page's picture has loaded; going home, and every other
+   page change, is a plain navigation. Hashes, the contact panel's [data-contact] links,
    new tabs, modified clicks and reduced motion are left alone. Mounted once in the root layout. */
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { PILLARS } from "@/lib/content";
+import { PLACES, placeOf, type Place } from "@/lib/places";
 import "@/app/transition.css";
 
 const NAMES: Record<string, string> = {
@@ -27,29 +32,60 @@ export default function PageTransition() {
   const router = useRouter();
   const path = usePathname();
   const el = useRef<HTMLDivElement>(null);
+  const pic = useRef<HTMLImageElement>(null);
   const [name, setName] = useState("");
+  const [place, setPlace] = useState<Place>(PLACES["/contact"]);
   const job = useRef<{ to: string; covered: boolean; arrived: boolean; at: number } | null>(null);
   const timers = useRef<number[]>([]);
+  const ready = useRef(new Set<string>());
 
   const later = (ms: number, fn: () => void) => { timers.current.push(window.setTimeout(fn, ms)); };
 
-  // the new page is in and the cover is shut: lift the words, open the picture, then rest
+  const done = (o: HTMLDivElement) => {
+    delete o.dataset.state; o.setAttribute("aria-hidden", "true");
+    document.documentElement.classList.remove("pt-on");
+    window.dispatchEvent(new Event("soconn:landed"));
+  };
+  // the new page is in and the cover is shut: lift the words, then shrink the picture into the page's card
   const reveal = () => {
     const j = job.current, o = el.current;
     if (!j || !o || !j.covered || !j.arrived) return;
     job.current = null;
     later(Math.max(0, HOLD - (performance.now() - j.at)), () => { // j.at: the click
-      o.dataset.state = "reveal";
+      const card = document.querySelector<HTMLElement>(".sc-open-sky[data-photo]");
       window.dispatchEvent(new Event("soconn:revealed"));
-      later(1150, () => { delete o.dataset.state; o.setAttribute("aria-hidden", "true"); });
+      if (!card) {
+        o.dataset.state = "reveal";
+        later(1150, () => done(o));
+        return;
+      }
+      /* as on avivashishta.com: the name fades (.3s), then the frame closes into the card in one quick ease-out (.7s);
+         only the frame moves, never the picture. The card is measured against the page's own width and height (without
+         the scrollbar), the same box the fixed overlay fills, so the frame lands exactly on the card's edges */
+      o.dataset.state = "lift";
+      later(240, () => {
+        const r = card.getBoundingClientRect(), d = document.documentElement;
+        o.style.setProperty("--ct", `${r.top}px`); o.style.setProperty("--cl", `${r.left}px`);
+        o.style.setProperty("--cr", `${d.clientWidth - r.right}px`); o.style.setProperty("--cb", `${Math.max(0, d.clientHeight - r.bottom)}px`);
+        o.dataset.state = "land";
+        later(560, () => document.documentElement.classList.remove("pt-on")); // the card's words come in as the frame settles
+        later(760, () => done(o));
+      });
     });
   };
 
   useEffect(() => {
     // the picture decoded ahead of the first click, so the wipe never shows an empty frame
-    const pre = () => { const im = new Image(); im.src = "/hero/marine-drive.jpg"; im.decode?.().catch(() => {}); };
+    // a city plays only once its picture has loaded (a picture not made yet means a plain page change)
+    const pre = () => Object.values(PLACES).forEach((pl) => {
+      const im = new Image(); im.onload = () => ready.current.add(pl.img); im.src = pl.img; im.decode?.().catch(() => {});
+    });
     const idle = (window as Window & { requestIdleCallback?: (f: () => void) => number }).requestIdleCallback;
-    if (idle) idle(pre); else window.setTimeout(pre, 1500);
+    const preload = () => { if (idle) idle(pre); else window.setTimeout(pre, 1500); };
+    // on the home page they wait for the hero to be up: loading alongside it they slowed its first seconds
+    const w = window as Window & { __heroReady?: boolean };
+    if (location.pathname === "/" && !w.__heroReady) window.addEventListener("hero:ready", preload, { once: true });
+    else preload();
 
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -59,6 +95,8 @@ export default function PageTransition() {
       if (href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || url.pathname === location.pathname) return;
+      const pl = placeOf(url.pathname);
+      if (!pl || !ready.current.has(pl.img)) return; // only on the way into a page with a city; every other page change is a plain one
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const o = el.current;
       if (!o) return;
@@ -67,9 +105,12 @@ export default function PageTransition() {
       timers.current.forEach(clearTimeout); timers.current = [];
       const to = url.pathname + url.search + url.hash;
       setName(nameOf(url.pathname));
+      setPlace(pl);
+      if (pic.current && pic.current.getAttribute("src") !== pl.img) pic.current.src = pl.img; // now, not after React's next render
       job.current = { to, covered: false, arrived: false, at: performance.now() };
       o.removeAttribute("aria-hidden");
       delete o.dataset.state;
+      document.documentElement.classList.add("pt-on"); // the new page's opening words wait for the picture to land
       void o.offsetWidth; // restart from the open state
       o.dataset.state = "cover";
       router.prefetch(to);
@@ -83,7 +124,7 @@ export default function PageTransition() {
       });
     };
     document.addEventListener("click", onClick, true);
-    return () => { document.removeEventListener("click", onClick, true); timers.current.forEach(clearTimeout); };
+    return () => { window.removeEventListener("hero:ready", preload); document.removeEventListener("click", onClick, true); timers.current.forEach(clearTimeout); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -99,13 +140,13 @@ export default function PageTransition() {
     <div ref={el} className="pt" aria-hidden="true">
       <div className="pt-pic">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/hero/marine-drive.jpg" alt="" decoding="async" draggable={false} />
+        <img ref={pic} src={place.img} alt="" decoding="async" draggable={false} />
         <span className="pt-shine" />
       </div>
       <p className="pt-name"><span className="pt-mask"><span>{name}.</span></span></p>
       <p className="pt-place">
-        <span className="pt-mask"><span className="pt-k">Marine Drive · 18.94° N, 72.82° E</span></span>
-        <span className="pt-mask"><span className="pt-city">Mumbai</span></span>
+        <span className="pt-mask"><span className="pt-k">{place.spot}</span></span>
+        <span className="pt-mask"><span className="pt-city">{place.city}</span></span>
       </p>
     </div>
   );

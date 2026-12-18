@@ -1,6 +1,6 @@
 /* =====================================================================
    HOME, below the hero. Four sections on the Soconn system (system.css), on the hero's paper:
-   (01) the studio, text only · (02) what we do · (03) how we work, on the sky · (04) start a project, on the sky.
+   (01) the studio, text only · the film (Film.tsx) · (02) what we do · (03) how we work, on the sky · (04) start a project, on the sky.
    Every section: mono eyebrow on a hairline, serif display, 12-column grid, world colours as fills and markers.
    Motion is transform / opacity / clip-path only.
    ======================================================================= */
@@ -18,13 +18,84 @@
 
 /* ---------- (01) the studio: text only, on the hero's paper (after dzinrstudio.com / madeinevolve.com) ---------- */
 .st{padding-top:clamp(48px,6vw,96px);padding-bottom:0} /* close under the hero sentence, as the references run on */
-.st-txt{margin:0;font:400 var(--sc-t-statement)/1.06 var(--sc-serif);letter-spacing:-.028em;text-indent:clamp(120px,16vw,260px);text-wrap:pretty}
+.st-txt{margin:0;font:400 var(--sc-t-sentence)/1.1 var(--sc-serif);letter-spacing:-.02em;text-indent:clamp(120px,16vw,260px);text-wrap:pretty}
 .st-k{display:inline-block;width:clamp(120px,16vw,260px);margin-left:calc(clamp(120px,16vw,260px) * -1);vertical-align:.9em;text-indent:0;line-height:1}
 .st-foot{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:28px;align-items:start;
   margin-top:clamp(56px,7vw,112px);padding-top:clamp(20px,2vw,28px);border-top:1px solid var(--sc-rule)}
-.st-line{grid-column:1/span 6;margin:0;font:400 var(--sc-t-h3)/1.04 var(--sc-serif);letter-spacing:-.02em}
+.st-line{grid-column:1/span 6;margin:0;font:400 var(--sc-t-h3)/1 var(--sc-serif);letter-spacing:-.02em;}
 .st-side{grid-column:8/-1;display:flex;flex-direction:column;align-items:flex-start;gap:24px}
-.st-side .sc-body{color:var(--sc-dim)}
+.st-side .sc-body{color:var(--sc-dim);}
+
+/* ---------- the film, between (01) and (02) (after vrmstudio.ro's showreel; Film.tsx) ----------
+   Without .is-pin (under 900px, reduced motion, before scripts) it is the film, full width, square corners. */
+.fm{position:relative;background:var(--sc-bg);color:var(--sc-fg);padding:var(--sc-section) 0 0;font-family:var(--sc-serif)}
+.fm-stage{position:relative}
+.fm-room{position:relative}
+.fm-wall{display:none}
+.fm-tv{position:relative;z-index:2;aspect-ratio:16/9;overflow:hidden;background:#0b0b0b;cursor:pointer}
+.fm-tv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.fm-sound{position:absolute;z-index:5;left:16px;bottom:16px;display:inline-flex;align-items:center;gap:9px;padding:11px 16px 10px;border:0;border-radius:999px;
+  background:rgba(17,17,17,.78);color:#F3F3F1;font:400 var(--sc-t-label)/1 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.fm-sound i{width:7px;height:7px;border-radius:50%;background:#8E8E93;transition:background .3s}
+.fm-sound[aria-pressed="true"] i{background:var(--sc-marketing)}
+.fm-sound:focus-visible,.fm-tv:focus-visible{outline:2px solid var(--sc-brand);outline-offset:3px}
+
+/* pinned: one stage the height of the screen; the room covers it, the screen sits where the render put it */
+.fm.is-pin .fm-stage{height:100svh;min-height:600px;overflow:hidden;background:#8d8e8c}
+.fm.is-pin .fm-room{position:absolute;left:50%;top:50%;width:max(100%,calc(100svh * 16 / 9));aspect-ratio:16/9;translate:-50% -50%;will-change:transform}
+.fm.is-pin .fm-wall{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fm.is-pin .fm-tv{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);aspect-ratio:auto;transform-origin:0 0}
+.fm.is-pin .fm-sound{left:50%;bottom:auto;top:calc(var(--sc-frame) + 68px);translate:-50% 0} /* below the header bar, so it is never covered */
+@media (max-width:600px){.fm-sound{left:10px;bottom:10px}}
+/* the room and gallery in 3D (gallery.ts): one canvas over the room, shown once it has loaded. It starts from exactly
+   the picture underneath, so it takes over without a visible change. A small line names the work being looked at. */
+.fm-gal{display:none}
+.fm.is-pin .fm-gal{display:block;position:absolute;inset:0;z-index:4;visibility:hidden;pointer-events:none}
+.fm.is-pin .fm-gal.is-on{visibility:visible;pointer-events:auto}
+.fm-gal canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fm-gal-cap{position:absolute;left:50%;bottom:clamp(22px,4vh,40px);translate:-50% 0;margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:12px 18px 11px;border-radius:14px;background:rgba(243,243,241,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .6s var(--sc-out)}
+.fm-gal-cap.is-on{opacity:1;transform:none}
+.fm-gal-n{color:#111}
+.fm-gal-h{color:#6E6E73}
+/* how to look round the gallery: a dark pill, as the sound button, where the caption would be */
+.fm-gal-hint{position:absolute;left:50%;bottom:clamp(22px,4vh,40px);translate:-50% 0;margin:0;display:flex;align-items:center;gap:12px;
+  padding:10px 20px 10px 14px;border-radius:999px;background:rgba(17,18,20,.78);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .6s var(--sc-out)}
+.fm-gal-hint.is-on{opacity:1;transform:none}
+.fm-gal-hint svg{flex:none;animation:fm-sway 2.4s ease-in-out infinite}
+@keyframes fm-sway{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.fm-gal-hint svg{animation:none}}
+
+/* the works as a list (phones, reduced motion) */
+.fm-works{padding:clamp(40px,6vw,72px) var(--sc-gutter) 0}
+.fm-works ul{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px var(--sc-gutter)}
+.fm-works button{display:flex;flex-direction:column;gap:8px;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.fm-works img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:var(--sc-radius-card);background:var(--sc-rule)}
+.fm-works-n{font:400 var(--sc-t-h3)/1 var(--sc-serif);letter-spacing:-.02em;}
+@media (max-width:600px){.fm-works ul{grid-template-columns:1fr}}
+
+/* an opened work: the image on the left, its story beside it */
+.wc{--wc-bg:0;position:fixed;inset:0;z-index:300;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:clamp(28px,4vw,72px);
+  padding:clamp(72px,9vh,110px) clamp(24px,5vw,88px);background:rgba(232,234,237,calc(var(--wc-bg) * .94));color:#141518;font-family:var(--sc-serif)}
+.wc-img{display:block;width:100%;max-height:calc(100svh - 2 * clamp(72px,9vh,110px));object-fit:contain;justify-self:center;width:auto;max-width:100%;
+  box-shadow:0 30px 80px -30px rgba(20,24,32,.45);outline:12px solid #F3F3F1;cursor:zoom-out;will-change:transform}
+.wc:focus{outline:none}
+.wc-in{max-width:520px}
+.wc-in h3{margin:14px 0 6px;font:400 var(--sc-t-title)/1 var(--sc-serif);letter-spacing:-.02em;}
+.wc-kind{margin:0}
+.wc-story{margin:28px 0 0;font:400 var(--sc-t-body)/1.55 var(--sc-sans);letter-spacing:0;color:#2a2d33}
+.wc-did{margin:22px 0 0}
+.wc-act{display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin-top:34px}
+.wc-x{border:0;background:none;padding:6px 0;color:inherit;font:500 var(--sc-t-button)/1 var(--sc-sans);letter-spacing:0;cursor:pointer}
+.wc-x i{font-style:normal;margin-left:6px}
+.wc-x:hover{color:var(--sc-brand)}
+@media (max-width:900px){
+  .wc{grid-template-columns:1fr;align-content:start;align-items:start;overflow-y:auto;padding:84px 20px 40px}
+  .wc-img{max-height:46svh}
+}
 
 /* ---------- (02) what we do ---------- */
 .pl-intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:32px;align-items:end;margin-bottom:clamp(48px,6vw,96px)}
@@ -37,8 +108,8 @@
   padding:clamp(18px,2.2vw,32px) var(--sc-gutter);color:var(--sc-fg);transition:opacity .45s,color .35s}
 .pl-fill{position:absolute;inset:0;z-index:-1;background:var(--world);transform:scaleY(0);transform-origin:50% 0;transition:transform .55s var(--sc-out)}
 .pl-n{grid-column:1;align-self:start;padding-top:1.1em;font:400 var(--sc-t-label)/1 var(--sc-mono);letter-spacing:.1em;color:var(--sc-dim);transition:color .35s}
-.pl-title{grid-column:2/span 6;font:400 clamp(44px,6.2vw,104px)/.95 var(--sc-serif);letter-spacing:-.035em;transition:transform .6s var(--sc-out)}
-.pl-line{grid-column:8/span 4;font:400 var(--sc-t-body)/1.3 var(--sc-serif);letter-spacing:-.01em;color:var(--sc-dim);transition:color .35s}
+.pl-title{grid-column:2/span 7;font:400 var(--sc-t-title)/1 var(--sc-serif);letter-spacing:-.02em;transition:transform .6s var(--sc-out)}
+.pl-line{text-wrap:pretty;grid-column:9/span 3;font:400 var(--sc-t-body)/1.55 var(--sc-sans);letter-spacing:0;color:var(--sc-dim);transition:color .35s}
 .pl-arrow{grid-column:12;justify-self:end;font:400 clamp(28px,3vw,48px)/1 var(--sc-serif);transform:translate(-8px,8px);transition:transform .5s var(--sc-spring) .05s}
 @media (hover:hover){
   .pl-list:has(.pl-row:hover) .pl-row:not(:hover){opacity:.28}
@@ -59,7 +130,7 @@
 .pr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .pr-eyebrow{color:rgba(255,255,255,.78);margin-bottom:20px}
 .pr-eyebrow b{color:#fff}
-.pr .sc-display{color:#fff}
+.pr .sc-title{color:#fff}
 .pr-count{margin:0;font:400 var(--sc-t-number)/1 var(--sc-serif);letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pr-track{list-style:none;margin:0;padding:0;display:flex;align-items:stretch;gap:16px;width:max-content;will-change:transform}
 .pr-card{flex:0 0 auto;width:clamp(300px,26vw,400px);min-height:clamp(340px,46svh,440px);display:flex;flex-direction:column;
@@ -69,19 +140,26 @@
 .pr-bar{display:flex;gap:3px}
 .pr-bar i{width:14px;height:3px;background:rgba(17,17,17,.14)}
 .pr-bar i[data-on]{background:#111}
-.pr-title{margin:auto 0 12px;padding-top:36px;font:400 clamp(40px,3.6vw,56px)/.95 var(--sc-serif);letter-spacing:-.03em}
-.pr-copy{margin:0 0 18px;font:400 19px/1.3 var(--sc-serif);letter-spacing:-.01em}
+.pr-title{margin:auto 0 12px;padding-top:36px;font:400 var(--sc-t-h3)/1 var(--sc-serif);letter-spacing:-.02em;}
+.pr-copy{margin:0 0 18px;min-height:calc(var(--sc-t-body) * 1.55 * 3);font:400 var(--sc-t-body)/1.55 var(--sc-sans);letter-spacing:0;} /* three lines kept for every card, so titles and lists line up */
 .pr-out{list-style:none;margin:0;padding:0;border-top:1px solid rgba(17,17,17,.12)}
-.pr-out li{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid rgba(17,17,17,.12);font:400 16px/1.25 var(--sc-serif);color:#6e6e73}
-.pr-out li::before{content:"+";font:400 12px var(--sc-mono);color:#111}
+.pr-out li{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid rgba(17,17,17,.12);font:400 var(--sc-t-small)/1.6 var(--sc-sans);letter-spacing:0;color:#6e6e73}
+.pr-out li::before{content:"";flex:0 0 5px;height:5px;margin-top:.5em;align-self:flex-start;border-radius:50%;background:currentColor}
 .pr-end{justify-content:flex-end;align-items:flex-start;gap:28px;background:rgba(255,255,255,.16);color:#fff;box-shadow:none;
   border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.pr-end-line{margin:0;font:400 var(--sc-t-h3)/1.04 var(--sc-serif);letter-spacing:-.02em}
+.pr-end-line{margin:0;font:400 var(--sc-t-h3)/1 var(--sc-serif);letter-spacing:-.02em;}
 /* short laptop screens: the header hides while scrolling down, so the frame takes the whole screen and the cards fit in it */
 @media (min-width:900px) and (max-height:820px){
   .pr{padding-top:16px;margin-top:68px}
   .pr-sky{height:calc(100svh - 32px);min-height:0}
-  .pr .sc-display{font-size:min(var(--sc-t-display),13svh)}
+  .pr .sc-title{font-size:min(var(--sc-t-title),11svh)}
+  /* every card whole, top to bottom, down to 600px tall (user ask 2026-12-14): tighter head, cards as tall as their words */
+  .pr-in{gap:min(40px,3svh);padding-bottom:min(44px,3.5svh)}
+  .pr-eyebrow{margin-bottom:min(20px,2svh)}
+  .pr-card{min-height:0;padding-bottom:16px}
+  .pr-title{padding-top:min(36px,3svh);font:400 var(--sc-t-h3)/1 var(--sc-serif);letter-spacing:-.02em;margin-bottom:8px}
+  .pr-copy{margin-bottom:min(18px,2svh);font:400 var(--sc-t-body)/1.55 var(--sc-sans);letter-spacing:0;}
+  .pr-out li{padding:min(9px,1svh) 0;font:400 var(--sc-t-small)/1.6 var(--sc-sans);letter-spacing:0;}
 }
 /* phones and reduced motion: the same cards, stacked, no pin */
 @media (max-width:899px){
@@ -91,6 +169,7 @@
   .pr-count{display:none}
   .pr-track{flex-direction:column;width:auto;padding-bottom:40px}
   .pr-card{width:auto;min-height:0}
+  .pr-copy{min-height:0} /* stacked, nothing to line up with */
   .pr-title{padding-top:28px}
 }
 @media (min-width:900px) and (prefers-reduced-motion:reduce){
@@ -100,20 +179,15 @@
   .pr-card{width:calc((100% - 32px) / 3)}
 }
 
-/* ---------- (04) start a project, on the sky ---------- */
-.sp{padding:var(--sc-section) 0 16px}
-.sp-sky{min-height:calc(100svh - 32px)}
-.sp-in{position:relative;z-index:2;min-height:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-  padding:clamp(72px,9vw,128px) var(--sc-gutter) clamp(120px,14vw,200px)}
-.sp-eyebrow{justify-content:center;color:rgba(255,255,255,.8)}
-.sp-eyebrow b{color:#fff}
-.sp-title{color:#fff;margin:18px 0 clamp(32px,4vw,56px)}
-.sp-card{width:min(900px,100%);padding:clamp(24px,3vw,40px);border-radius:var(--sc-radius-card);background:#fff;color:#111;text-align:left;
-  box-shadow:0 40px 80px -40px rgba(0,40,120,.6)}
-.sf-line{margin:0;font:400 clamp(26px,2.6vw,38px)/1.4 var(--sc-serif);letter-spacing:-.02em}
+/* ---------- (04) start a project: a letter on the paper (the sky above is How we work's) ---------- */
+.sp{padding:calc(var(--sc-section) * 1.25) 0 clamp(120px,14vw,220px)} /* more room and the kit's larger roles: it read too small (user ask 2026-12-16) */
+.sp-in{padding:0 var(--sc-gutter)}
+.sp-title{margin:0 0 clamp(56px,7vw,104px);font-size:var(--sc-t-display);line-height:.95;letter-spacing:-.03em}
+.sp-card{max-width:none;padding-top:clamp(36px,4.5vw,64px);border-top:1px solid var(--sc-line, rgba(17,17,17,.12));color:#111}
+.sf-line{margin:0;font:400 var(--sc-t-h3)/1.3 var(--sc-serif);letter-spacing:-.02em;text-wrap:pretty}
 .sf-blank{display:inline-block;max-width:100%;border-bottom:2px solid #111;line-height:1.1;transition:border-color .3s}
 .sf-blank input{max-width:100%;padding:0 .06em;border:0;outline:none;background:none;font:inherit;letter-spacing:inherit;color:#111}
-.sf-blank input::placeholder{color:#b4b4b8;font-style:italic}
+.sf-blank input::placeholder{color:#a1a1a6;font-style:italic}
 .sf-blank:focus-within{border-color:var(--sc-brand)}
 .sf-blank[data-bad]{border-color:var(--sc-marketing)}
 .sf-chip,.sf-when{position:relative;isolation:isolate;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;color:#8e8e93;cursor:pointer;transition:color .3s}
@@ -124,34 +198,15 @@
 .sf-chip[aria-pressed="true"]::before{transform:none;transform-origin:0 50%}
 .sf-when[aria-pressed="true"]{color:#111;background:linear-gradient(#111,#111) 0 90%/100% 2px no-repeat}
 .sf-slash{color:#c7c7cc}
-.sf-foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:clamp(24px,3vw,36px);padding-top:20px;
+.sf-foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:clamp(40px,5vw,72px);padding-top:20px;
   border-top:1px solid rgba(17,17,17,.1)}
-.sf-note{margin:0;font:400 var(--sc-t-small)/1.3 var(--sc-serif);color:#6e6e73}
+.sf-note{margin:0;font:400 var(--sc-t-small)/1.6 var(--sc-sans);letter-spacing:0;color:#6e6e73}
 .sf-note a{color:#111;text-decoration:underline;text-underline-offset:3px}
 .sp-card .sc-pill:disabled{opacity:.6;cursor:progress}
 .sf-done{display:flex;flex-direction:column;gap:12px;padding:8px 0}
 
 /* ---------- footer on the home page: ink, the same type as the sections (the inner pages keep theirs for now) ---------- */
 html:not([data-mode="dark"]) body:has(.hm){background:var(--sc-paper)}
-.footer.ft-sc{background:var(--sc-night);color:#F3F3F1;font:400 var(--sc-t-small)/1.3 var(--sc-serif);letter-spacing:-.01em;text-transform:none;
-  padding:clamp(96px,10vw,160px) 0 24px}
-.ft-sc .ft-sky{display:none}
-.ft-sc .wrap{padding-left:var(--sc-gutter);padding-right:var(--sc-gutter)}
-.ft-sc .ft-k{font:400 var(--sc-t-label)/1.2 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:#8E8E93}
-.ft-sc .ft-k::before,.ft-sc .ft-k::after{content:none}
-.ft-sc .ft-mark{font-size:clamp(56px,8vw,132px)}
-.ft-sc .ft-desc{margin-top:28px;max-width:30em;font:400 var(--sc-t-body)/1.3 var(--sc-serif);letter-spacing:-.01em;color:#8E8E93}
-.ft-sc .ft-reach ul{margin-top:18px;gap:8px;font-size:var(--sc-t-small);color:#8E8E93}
-.ft-sc .ft-reach .ft-big-link{font:400 var(--sc-t-h3)/1.1 var(--sc-serif);letter-spacing:-.02em;color:#F3F3F1}
-.ft-sc a{background-image:none}
-.ft-sc :is(.ft-reach,.ft-row,.ft-bottom) a:hover{color:var(--sc-digital)}
-.ft-sc .ft-index{border-top-color:rgba(243,243,241,.16)}
-.ft-sc .ft-row{padding:18px 0;border-bottom-color:rgba(243,243,241,.16)}
-.ft-sc .ft-row ul{font-size:clamp(18px,1.5vw,22px);letter-spacing:-.015em}
-.ft-sc .ft-row li:not(:last-child)::after{color:#4d4d52}
-.ft-sc .ft-row small{font:400 10px var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:#8E8E93}
-.ft-sc .ft-bottom{padding-top:24px;font:400 var(--sc-t-label)/1.2 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:#8E8E93}
-html[data-mode="dark"] .footer.ft-sc{background:#0c0c0d}
 
 /* ---------- smaller screens ---------- */
 @media (max-width:900px){
@@ -164,16 +219,32 @@ html[data-mode="dark"] .footer.ft-sc{background:#0c0c0d}
 }
 @media (max-width:600px){
   .hm-head{margin-bottom:36px}
+  .hm-head-r{display:none} /* no room for both labels on a phone: the section's own label stays, on one line */
+  .hm-head .sc-eyebrow{white-space:nowrap}
   .pl-row{column-gap:12px}
-  .pl-title{font-size:clamp(36px,10.5vw,56px)}
-  .pl-line{grid-column:3/-1;font-size:18px}
+  .pl-title{}
+  .pl-line{grid-column:3/-1;}
   .pl-arrow{display:none}
   .st-txt{text-indent:0}
   .st-k{display:block;width:auto;margin:0 0 18px}
-  .sp-in{padding-top:64px}
-  .sf-line{font-size:24px}
+  .sf-line{}
   .sf-foot .sc-pill{width:100%;justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){
   .pl-fill,.pl-title,.pl-arrow,.sf-chip::before{transition-duration:.01ms}
 }
+
+/* ---------- the question before the footer (Ready.tsx; matched to dzinrstudio.com) ----------
+   The footer's night ground and one upright line about two screens wide, slid across by the scroll while the band holds:
+   it enters at the right edge, crosses, and leaves at the left; letters near the right edge are thrown up or down
+   and tilted, and settle onto the baseline as they reach the middle. */
+.rd{position:relative;z-index:5;background:var(--sc-night);color:#F3F3F1;overflow:hidden}
+.rd-stage{height:100svh;min-height:520px;display:flex;align-items:center;overflow:hidden}
+.rd-line{margin:0;display:flex;white-space:nowrap;font:400 min(16vw,30svh)/1 var(--sc-serif);letter-spacing:-.02em;
+  will-change:transform;padding:.2em 0;transform:translate3d(100vw,0,0)}
+.rd-line span{display:inline-block;transform-origin:50% 60%;will-change:transform}
+.rd-line .rd-sp{width:.34em} /* a full word space: a thrown letter never reads as part of the next word */
+.rd.is-still .rd-stage{height:auto;min-height:0;padding:var(--sc-section) var(--sc-gutter)}
+.rd.is-still .rd-line{flex-wrap:wrap;white-space:normal;transform:none;font-size:clamp(56px,9vw,150px)}
+/* the band runs straight on into the footer: no rule between them */
+main:has(> .rd:last-child) + .fx{border-top-color:transparent}

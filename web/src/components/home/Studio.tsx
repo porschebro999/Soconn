@@ -7,9 +7,10 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { gsap, ScrollTrigger, prefersReduced } from "@/lib/gsap";
 import { reveal } from "./motion";
+import Arrow from "@/components/ui/Arrow";
 
 const TEXT =
-  "Soconn is a creative and digital growth studio in Mumbai. We bring strategy, creativity, marketing and technology together to help businesses build stronger brands, reach the right audiences and operate smarter.";
+  "Most businesses don't need another vendor. They need one team that sees the whole picture. Soconn is that team: a Mumbai studio that designs, builds and automates what your business runs on, then helps it grow.";
 
 export default function Studio() {
   const ref = useRef<HTMLElement>(null);
@@ -32,7 +33,7 @@ export default function Studio() {
     <section ref={ref} id="studio" className="hm st" data-theme aria-labelledby="st-title">
       <div className="hm-head" data-in>
         <p className="sc-eyebrow"><b>(01)</b> The studio</p>
-        <p className="sc-label hm-head-r">Creative &amp; digital growth · Mumbai</p>
+        <p className="sc-label hm-head-r">Technology &amp; digital growth · Mumbai</p>
       </div>
 
       <h2 id="st-title" className="st-txt" aria-label={TEXT}>
@@ -43,10 +44,10 @@ export default function Studio() {
       </h2>
 
       <div className="st-foot" data-in>
-        <p className="st-line">From the first idea to the last report, <i>one studio.</i></p>
+        <p className="st-line">One brief. One team. <i>Everything it takes to ship.</i></p>
         <div className="st-side">
-          <p className="sc-body">Not isolated services: four connected pillars on one strategy, planned together, made in-house and measured on what they do for your business.</p>
-          <Link className="sc-link" href="/about">About the studio <i aria-hidden="true">↗</i></Link>
+          <p className="sc-body">Websites, software, AI and marketing usually come from four suppliers who never talk to each other. Here they are one plan and one team, made in-house and judged on what the work does for your business.</p>
+          <Link className="sc-link" href="/about">About the studio <i aria-hidden="true"><Arrow /></i></Link>
         </div>
       </div>
     </section>

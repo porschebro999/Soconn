@@ -48,9 +48,16 @@ export function initHero(root: HTMLElement): () => void {
   const body = document.body;
   const frame = $(".world-frame"), lens = $(".lens"), center = $(".center");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const phone = matchMedia("(max-width: 600px)").matches;
+  const saveData = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   let alive = true;
   let active = true; // hero on screen
+  /* a safety net under the canvas reels (see the cards below): if a device still can't keep its own frame rate with
+     every visible reel playing, only the nearest (biggest) cards play, and a card past the budget holds its frame.
+     Lateness is measured against the device's own cadence, so a 30 Hz or 120 Hz screen is judged on its own terms. */
+  const touch = matchMedia("(pointer: coarse)").matches;
+  const BUDGET_MAX = touch ? 8 : 16;
+  let budget = BUDGET_MAX, base = Infinity, goodRuns = 0, lastNow = 0, budgetAt = 0;
+  const dts: number[] = [];
   const offs: Array<() => void> = [];
   const on = <K extends keyof WindowEventMap>(t: Window, ev: K, fn: (e: WindowEventMap[K]) => void, o?: AddEventListenerOptions) => {
     t.addEventListener(ev, fn as EventListener, o);
@@ -64,7 +71,7 @@ export function initHero(root: HTMLElement): () => void {
   /* ---------- 16 card slots; reels recycle behind the camera ---------- */
   center.innerHTML = "";
   const mod = (a: number, n: number) => ((a % n) + n) % n;
-  type Card = { el: HTMLElement; img: HTMLImageElement; v: HTMLVideoElement; lb: HTMLElement; lt: HTMLElement; reel: number; playing: boolean; cache: Record<string, string> };
+  type Card = { el: HTMLElement; img: HTMLImageElement; v: HTMLVideoElement; cv: HTMLCanvasElement; g: CanvasRenderingContext2D | null; drawn: number; lb: HTMLElement; lt: HTMLElement; reel: number; playing: boolean; cache: Record<string, string> };
   const setReel = (c: Card, r: number) => {
     if (c.reel === r) return; // same reel: keep the already-buffered video
     const [id, cat, title] = REELS[r];
@@ -73,7 +80,8 @@ export function initHero(root: HTMLElement): () => void {
     c.el.style.setProperty("--on", C[cat].on);
     c.el.dataset.world = C[cat].pillar;
     c.img.src = `/hero/posters/${id}.jpg`;
-    c.v.classList.remove("live");
+    c.cv.classList.remove("live");
+    c.drawn = -1;
     c.v.src = `/hero/reels/${id}.mp4`;
     c.playing = false;
     c.lb.textContent = cat; c.lt.textContent = title;
@@ -84,17 +92,21 @@ export function initHero(root: HTMLElement): () => void {
     el.setAttribute("aria-hidden", "true");
     el.innerHTML = `<span class="card-frame"></span><span class="face">
         <img alt="" draggable="false" loading="eager" decoding="async">
-        <video muted loop playsinline preload="none"></video>
-        <span class="card-label"><b></b><span></span><i>↗</i></span>
+        <canvas></canvas>
+        <span class="card-label"><b></b><span></span><i><svg class="sc-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 9.4 9.2 2.8M3.8 2.6h5.6v5.6"/></svg></i></span>
       </span>`;
     center.appendChild(el);
-    const v = el.querySelector("video") as HTMLVideoElement;
-    // once a reel has shown a frame it stays on screen (a stall or a pause holds that frame), so the card never
-    // blinks back to its poster; playback resumes as soon as data arrives
-    v.addEventListener("playing", () => v.classList.add("live"));
+    /* the reel plays in a video element that is never put on the page; the card shows it through a canvas, one draw
+       per new video frame. Measured on a low-end laptop (i3, Intel UHD, Chrome, 2026-12-14): two or more <video>
+       elements playing anywhere on a page drop the whole page to 30 fps (the ring then moves in uneven steps that
+       read as the cards flickering), while ten reels drawn into canvases hold 60 fps with no late frames. */
+    const v = document.createElement("video");
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = "none";
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+    const cv = el.querySelector("canvas") as HTMLCanvasElement;
     v.addEventListener("canplay", () => { if (c.playing && v.paused) v.play().catch(() => { c.playing = false; }); });
     const c: Card = {
-      el, v, img: el.querySelector("img")!, lb: el.querySelector(".card-label b")!, lt: el.querySelector(".card-label span")!,
+      el, v, cv, g: cv.getContext("2d", { alpha: false }), drawn: -1, img: el.querySelector("img")!, lb: el.querySelector(".card-label b")!, lt: el.querySelector(".card-label span")!,
       reel: -1, playing: false, cache: {},
     };
     setReel(c, i % REELS.length);
@@ -115,6 +127,17 @@ export function initHero(root: HTMLElement): () => void {
     s.split("").forEach((d, i) => (digits[i].style.transform = `translateY(${-Number(d) * 10}%)`));
   }
   setCount(0);
+  /* the counter shows only once its own font (Geist Mono) has loaded: drawn first in the fallback, it was wider and
+     then shrank to its real size (user report 2026-12-14). A slow font still shows after 2.5 s. */
+  {
+    const count = root.querySelector<HTMLElement>(".count");
+    if (count) {
+      const fam = getComputedStyle(count).fontFamily.split(",")[0].trim();
+      const show = () => count.classList.add("is-ready");
+      const t = setTimeout(show, 2500);
+      document.fonts.load(`400 100px ${fam}`, "0123456789%").then(() => { clearTimeout(t); show(); }, show);
+    }
+  }
 
   /* ---------- the two values that drive everything ----------
      formation 0→1 deals the cards (2.2 s, linear, as in the reference recording); expansion 0→1 opens the ring
@@ -195,8 +218,8 @@ export function initHero(root: HTMLElement): () => void {
     // has finished closing, so it never lands in the middle of that move
     later(1.0, () => window.dispatchEvent(new Event("hero:ready")));
     if (!reduce) countUp();
-    // the header has faded in over the landed loader wordmark: hand over to the header's own
-    later(0.65, () => { if (brand) brand.style.visibility = "hidden"; body.classList.remove("landing"); });
+    // the header's own wordmark has been showing since the loader's landed (landBrand); the bar gets its transitions back
+    later(0.65, () => { if (brand) brand.style.visibility = "hidden"; body.classList.remove("landing", "landed"); });
   }
 
   /* the loader wordmark ("Soconn.") shrinks onto the header's while the ring opens (0.9 s, slow in and out);
@@ -210,7 +233,12 @@ export function initHero(root: HTMLElement): () => void {
     brand.classList.add("flying");
     const b = brand.getBoundingClientRect(), t = target.getBoundingClientRect();
     const k = parseFloat(getComputedStyle(target).fontSize) / parseFloat(getComputedStyle(brand).fontSize);
-    tweens.push(gsap.to(brand, { x: t.left - b.left, y: t.top - b.top, scale: k, duration: 0.9, ease: "power2.inOut" }));
+    // the moment it lands, the header's own wordmark (real 42 px text) takes over: the shrunk copy is never left
+    // standing at the header, where its scaled-down drawing read a shade grey (user ask 2026-12-16)
+    tweens.push(gsap.to(brand, { x: t.left - b.left, y: t.top - b.top, scale: k, duration: 0.9, ease: "power2.inOut", onComplete: () => {
+      body.classList.add("landed"); body.classList.remove("landing"); brand.style.visibility = "hidden";
+      if (chromeDone) later(0.1, () => body.classList.remove("landed")); // a slow device landed after the page was ready
+    } }));
   }
 
   function open() {
@@ -242,23 +270,9 @@ export function initHero(root: HTMLElement): () => void {
   /* the deal starts once every cover is decoded (so no card stalls the deal as it first comes into view) and
      those reels have their first frame (1.5 s at most on a slow network), and the page has painted twice, so it
      never shares its first frames with hydration */
-  /* the page's first video on screen sets up its video pipeline, which costs a frame or two: a 2 px copy of the
-     first reel plays for a moment now, behind the still loading screen, so the ring's first reel starts as
-     smoothly as the rest */
-  const primed = firstUp.length && !reduce ? new Promise<void>((r) => {
-    const pv = document.createElement("video");
-    pv.muted = true; pv.playsInline = true; pv.setAttribute("aria-hidden", "true");
-    pv.style.cssText = "position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none";
-    pv.src = firstUp[0].v.src;
-    root.appendChild(pv);
-    offs.push(() => pv.remove());
-    // it stays up (paused) for half a second, long enough for its frame to reach the screen, then goes
-    const done = () => { pv.pause(); r(); window.setTimeout(() => pv.remove(), 500); };
-    pv.play().then(() => requestAnimationFrame(() => requestAnimationFrame(done))).catch(done);
-  }) : Promise.resolve();
   let rafs = 0, coversIn = false;
   Promise.race([
-    Promise.all([...imgs.map((im) => im.decode().catch(() => {})), ...firstUp.map((c) => firstFrame(c.v)), primed]),
+    Promise.all([...imgs.map((im) => im.decode().catch(() => {})), ...firstUp.map((c) => firstFrame(c.v))]),
     new Promise((r) => setTimeout(r, 1500)),
   ]).then(() => { coversIn = true; });
   const begin = () => {
@@ -371,9 +385,22 @@ export function initHero(root: HTMLElement): () => void {
     // laps are counted from the landing, so no card changes reel at the moment the ring lands
     if (recycle && !turn0) turn0 = cards.map((_, i) => Math.floor(((i * 360) / SLOTS + spin + yawOff + 180) / 360));
     const yaws = cards.map((_, i) => Math.abs(reelAngle(i, spin + yawOff))).sort((x, y) => x - y);
-    // every reel on the front of the ring plays, so each one runs its full 8 s while it crosses the screen
-    // (about 160° at the ring's 18°/s); phones keep a narrower band, as fewer cards fit across them
-    const playCut = phone ? 50 : 85;
+    // frame pacing once landed: every 1.5 s, compare frames with the device's usual interval and adjust the budget
+    if (E >= 1 && lastNow && now - settledAt > 2500 && !document.hidden) {
+      dts.push(now - lastNow);
+      if (now - budgetAt > 1500 && dts.length >= 30) {
+        const med = [...dts].sort((x, y) => x - y)[dts.length >> 1];
+        base = Math.min(base, med);
+        const share = dts.filter((d) => d > base * 1.5).length / dts.length;
+        if (share > 0.2 && budget > 2) { budget = Math.max(2, budget - 2); goodRuns = 0; }
+        else if (share < 0.03 && budget < BUDGET_MAX && ++goodRuns >= 3) { budget++; goodRuns = 0; }
+        dts.length = 0; budgetAt = now;
+      }
+    } else { budgetAt = now; dts.length = 0; }
+    lastNow = now;
+    const poses = cards.map((_, i) => reelPose(reelAngle(i, spin + yawOff), F, sc, 1));
+    // nearest first: a card's rank among those on screen decides whether it may play
+    const near = cards.map((_, i) => i).filter((i) => poses[i].appear * clamp01((P - 60 - poses[i].z) / 120) > 0.001).sort((x, y) => poses[y].z - poses[x].z);
 
     cards.forEach((c, i) => {
       const a = reelAngle(i, spin + yawOff);
@@ -382,7 +409,7 @@ export function initHero(root: HTMLElement): () => void {
         const want = mod(i + turn * SLOTS, REELS.length);
         if (want !== c.reel) setReel(c, want);
       }
-      const p = reelPose(a, F, sc, 1);
+      const p = poses[i];
       // behind the camera (unscaled scene: camera sits at z = P) → soft fade
       const vis = p.appear * clamp01((P - 60 - p.z) / 120);
       // seen from outside the ring (the near side of the loader ring) → flip the face so it reads correctly
@@ -400,15 +427,29 @@ export function initHero(root: HTMLElement): () => void {
       // videos wait until the ring has landed, then start centre-out one at a time (a video's first decode
       // costs a frame on slow devices, so they never start together); then every card on the front plays
       const settled = E >= 1 && now - settledAt > 250 + Math.min(8, yaws.indexOf(Math.abs(a))) * 300;
-      const front = Math.abs(a) < playCut && vis > 0.5 && !reduce;
-      // a reel coming round buffers before it reaches the front and starts once it can play through
-      if (Math.abs(a) < playCut + 30 && E >= 1 && !reduce && c.v.preload !== "auto") c.v.preload = "auto";
-      const playIt = settled && front;
+      /* every card that can be seen plays, edge to edge: a still poster sliding in at the edge and then jumping into
+         motion (or a reel pausing while it is still on its way out) reads as a flicker on the big near cards.
+         Cards behind the camera (vis 0) stay paused; the next one buffers while it is still out of sight. */
+      const front = vis > 0.001 && !reduce;
+      // all eleven reels are ~4 MB together: once landed every card buffers, so none arrives still loading
+      if (E >= 1 && !reduce && !saveData && c.v.preload !== "auto") c.v.preload = "auto";
+      // a playing card keeps its place until it is two past the budget, so none starts and stops at the boundary
+      const rank = near.indexOf(i);
+      const inBudget = rank >= 0 && rank < budget + (c.playing ? 1 : 0);
+      const playIt = settled && front && inBudget;
       if (playIt && !c.playing && c.v.readyState >= 3) {
         c.playing = true;
         c.v.play().catch(() => { c.playing = false; }); // a rejected start retries on the next frame
       }
       else if (!playIt && c.playing && !c.el.matches(":hover")) { c.playing = false; c.v.pause(); }
+      // a new frame of the reel goes onto the card's canvas (once a frame is up it stays: a pause holds it)
+      if (vis > 0.001 && c.g && c.v.readyState >= 2 && c.v.currentTime !== c.drawn) {
+        const w = c.v.videoWidth, h = c.v.videoHeight;
+        if (w && (c.cv.width !== w || c.cv.height !== h)) { c.cv.width = w; c.cv.height = h; }
+        c.g.drawImage(c.v, 0, 0, c.cv.width, c.cv.height);
+        c.drawn = c.v.currentTime;
+        if (!c.cv.classList.contains("live")) c.cv.classList.add("live");
+      }
     });
   };
   gsap.ticker.add(tick);

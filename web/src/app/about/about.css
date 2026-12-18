@@ -1,52 +1,211 @@
 /* =====================================================================
-   ABOUT + CONTACT — built on the pillar pages' classes (pillar.css); only what is particular to them.
+   /about (AboutPage.tsx) on the shared page skeleton, from the --sc-* tokens and the brand kit's type roles only.
+   One 12-column grid inset by the gutter: labels in the first three columns, everything that reads from column 4.
    ===================================================================== */
-.ab-hero .pl-title em{font-style:italic;text-transform:none;color:var(--svp-acc);display:inline-block;padding-right:.12em}
-/* the hero's dusk sky as a full-bleed band, the logo laid over it */
-.ab-band{position:relative;height:clamp(240px,42vw,620px);background:url(/hero/sky.jpg) center 35%/cover no-repeat;display:grid;place-items:center;color:var(--c-paper)}
-.ab-band::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.25))}
-.ab-band .brand-logo{position:relative;z-index:1;height:clamp(40px,7vw,104px)}
-.ab-who{grid-column:2 / span 3}
-.ab-p{margin-top:var(--s-4);max-width:36em;font:400 16px/1.55 var(--svp-sans);color:var(--pl-dim)}
-.ab-founders{grid-column:2 / span 3;display:flex;flex-direction:column;font:400 clamp(36px,5.4vw,88px)/1 var(--svp-serif);text-transform:uppercase;letter-spacing:-.045em}
-.ab-founders li{padding:10px 0;border-bottom:1px solid var(--pl-line)}
-.ab-founders li:first-child{border-top:1px solid var(--pl-line)}
-.ab-pillars{margin-top:0}
-.ab-why{grid-column:2 / span 3}
-.ab-why li{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:var(--s-2);align-items:baseline;padding:18px 0;border-bottom:1px solid var(--pl-line)}
-.ab-why li:first-child{border-top:1px solid var(--pl-line)}
-.ab-why h3{font:400 clamp(20px,1.8vw,28px)/1.1 var(--svp-serif);letter-spacing:-.02em}
-.ab-why p{font:400 14px/1.5 var(--svp-sans);color:var(--pl-dim)}
-.ab-steps{grid-column:2 / span 3}
-.ab-steps b{font-weight:400;text-transform:uppercase;letter-spacing:-.02em}
-.ab-studio{grid-column:2 / span 3;display:flex;flex-direction:column;gap:6px}
-.ab-big{font:400 clamp(22px,2.4vw,38px)/1.15 var(--svp-serif);letter-spacing:-.02em;width:fit-content;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
-.ab-big:hover{color:var(--svp-acc);border-bottom-color:currentColor}
-@media (max-width:900px){
-  .ab-why li{grid-template-columns:36px 1fr}
-  .ab-why p{grid-column:2}
+.ab{color:var(--sc-fg)}
+:where(.ab) a{color:inherit;text-decoration:none}
+:where(.ab) :is(ul,ol,dl,dd){list-style:none;margin:0;padding:0}
+:where(.ab) p{margin:0}
+
+.ab-sec{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 var(--sc-gutter);align-items:start;padding:0 var(--sc-gutter) var(--sc-section)}
+.ab-intro{padding-top:var(--sc-section)}
+.ab-k{grid-column:1 / span 3;padding-top:.8em}
+
+/* ---------- the text moves (textfx.tsx) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  /* Words: a headline rises word by word out of a mask */
+  .sc-page .ab-rise[data-in]{opacity:1;transform:none}
+  .ab-w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .05em .14em;margin:0 -.05em -.14em}
+  .ab-w>span{display:inline-block}
+  .ab-rise .ab-w>span{transform:translateY(110%);transition:transform 1s var(--sc-out);transition-delay:calc(var(--i) * 70ms)}
+  .ab-rise.is-in .ab-w>span{transform:none}
 }
 
-/* /contact: the panel's dark layout, in the page */
-.cp-inline{background:var(--c-ink);color:var(--c-paper);min-height:100svh;padding:calc(36px + var(--s-8)) var(--edge) var(--s-12);
-  font:400 12px/1 var(--ui-font);letter-spacing:-.2px;text-transform:uppercase}
-.cp-inline a{color:inherit;text-decoration:none}
-.cp-inline .cp-grid{padding-top:var(--s-4)}
-.cp-inline .b-pri{background:var(--c-paper);color:var(--c-ink);border-color:var(--c-paper);height:56px;padding:0 28px;gap:12px}
-.cp-inline .b-pri:hover{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-paper)}
-.ct-lede{margin:calc(var(--s-4) * -1) 0 var(--s-6);max-width:34em;font:400 16px/1.5 var(--ui-font);letter-spacing:-.01em;text-transform:none;color:rgba(248,248,246,.7)}
-/* the header sits on the dark form: light text */
-.ct .svp-head{color:var(--c-paper)}
-.ct .svp-head::before{opacity:0}
-.ct .svp-head::after{opacity:1}
+/* ---------- 2 · who we are: the statement lights up as it scrolls past (lit() in textfx.tsx) ---------- */
+.ab-state{grid-column:4 / span 9;text-wrap:pretty}
+.ab-state em{font-style:italic}
+.ab-sub{grid-column:4 / span 5;margin-top:clamp(32px,4vw,56px);color:var(--sc-dim)}
+.ab-sub-l{grid-column:4 / span 9;margin-top:28px;width:fit-content}
 
-/* social wall: a cross-section of posts and reels */
-.ab-soc{grid-column:2 / span 3}
-.ab-wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-4) var(--s-2);margin:var(--s-6) 0}
-.ab-wall a{display:block}
-.ab-wall-m{display:block;aspect-ratio:4/5;overflow:hidden;background:var(--pl-line)}
-.ab-wall-m img,.ab-wall-m video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s var(--out)}
-.ab-wall a:hover .ab-wall-m img,.ab-wall a:hover .ab-wall-m video{transform:scale(1.03)}
-.ab-wall-n{display:block;margin-top:10px;font:400 11px/1.2 var(--svp-sans);letter-spacing:-.2px;text-transform:uppercase;color:var(--pl-dim)}
-.ab-wall a:hover .ab-wall-n{color:var(--svp-acc)}
-@media (max-width:900px){.ab-wall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---------- 3 · founded by: three names on ruled rows, and the pass ---------- */
+.ab-team-l{grid-column:4 / span 5}
+.ab-founders li{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:baseline;padding:clamp(14px,1.6vw,24px) 0;border-top:1px solid var(--sc-rule)}
+.ab-founders li:last-child{border-bottom:1px solid var(--sc-rule)}
+.ab-founder{position:relative;font:400 var(--sc-t-display)/.92 var(--sc-serif);letter-spacing:-.035em;transition:transform .8s var(--sc-out)}
+.ab-founder::before{content:"";position:absolute;left:-.32em;top:50%;width:.16em;height:.16em;margin-top:-.08em;border-radius:50%;background:var(--world);
+  transform:scale(0);transition:transform .6s var(--sc-spring)}
+@media (hover:hover){
+  .ab-founders li:hover .ab-founder{transform:translateX(.42em)}
+  .ab-founders li:hover .ab-founder::before{transform:scale(1)}
+}
+.ab-team-note{margin-top:28px;max-width:30em}
+
+
+/* the pass (Pass.tsx): hangs on a lanyard from its clip; grab it and throw it, it swings back on a spring.
+   Nothing on it can be selected; a faint holographic foil runs across it as it moves or as a mouse goes over it
+   (user ask 2026-12-16: the shine stays subtle, and the pass only gives a little when pulled, then springs back) */
+.ab-pass{grid-column:9 / -1;justify-self:center;display:grid;justify-items:center;gap:22px;margin-top:-130px;perspective:1400px}
+.ab-lan{position:relative;padding-top:120px} /* Pass.tsx L */
+.ab-strap{position:absolute;top:0;left:50%;width:24px;height:120px;margin-left:-12px;transform-origin:50% 0;background:var(--sc-brand);
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 40%);mask-image:linear-gradient(to bottom,transparent,#000 40%)}
+.ab-strap::after{content:"Soconn. Soconn. Soconn. Soconn. Soconn.";position:absolute;inset:0;display:grid;place-items:end center;overflow:hidden;white-space:nowrap;
+  writing-mode:vertical-rl;font:400 9px/1 var(--sc-mono);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.ab-hang{--hx:50%;position:relative;transform-origin:50% 0;will-change:transform}
+.ab-clip{position:absolute;top:-16px;left:50%;z-index:2;width:16px;height:26px;margin-left:-8px;border-radius:5px;
+  background:linear-gradient(90deg,#9c9ca2,#e4e4e7 45%,#a8a8ae);box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.ab-pass-card{--rx:0deg;--ry:0deg;position:relative;width:clamp(264px,21vw,300px);transform-style:preserve-3d;cursor:grab;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  transform:rotateX(var(--rx)) rotateY(calc(var(--ry) + var(--flip,0deg)));transition:transform .6s var(--sc-out)}
+.ab-hang[data-held] .ab-pass-card{cursor:grabbing}
+.ab-pass-card[data-back]{--flip:180deg}
+.ab-pass-face{position:relative;overflow:hidden;border-radius:18px;background:#fff;color:var(--sc-ink);
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 34px 60px -30px rgba(17,17,17,.5),0 0 0 1px rgba(17,17,17,.06)}
+.ab-pass-front{display:grid;grid-template-rows:124px auto}
+.ab-pass-sky{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px;color:#fff;
+  background:url(/hero/sky-blue.webp) 12% 30% / cover}
+.ab-pass-sky::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,34,110,.45),rgba(0,34,110,0) 70%)} /* the words stay readable over the clouds */
+.ab-pass-sky>*{position:relative}
+.ab-pass-sky>.ab-pass-slot{position:absolute}
+:root[data-sky=evening] .ab-pass-sky{background-image:url(/hero/sky-evening.webp)}
+:root[data-sky=night] .ab-pass-sky{background-image:url(/hero/sky-night.webp)}
+.ab-pass-slot{position:absolute;top:12px;left:50%;width:44px;height:8px;margin-left:-22px;border-radius:99px;background:var(--sc-paper);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.ab-pass-mark{font:400 var(--sc-t-mark)/.95 var(--sc-serif);letter-spacing:-.03em}
+.ab-pass-kind{margin-top:6px;color:rgba(255,255,255,.85)}
+.ab-pass-body{display:flex;flex-direction:column;gap:12px;min-height:0;padding:16px 18px 18px}
+.ab-pass-name{font:400 var(--sc-t-lead)/1.1 var(--sc-serif);letter-spacing:-.01em;overflow-wrap:anywhere}
+.ab-pass-meta{display:grid;gap:6px}
+.ab-pass-meta div{display:grid;grid-template-columns:56px 1fr;align-items:baseline;gap:6px}
+.ab-pass-meta dd{font:400 var(--sc-t-small)/1.35 var(--sc-sans)}
+.ab-pass-access{display:flex;flex-wrap:wrap;gap:5px}
+.ab-pass-access li{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:6px;background:var(--sc-paper);
+  font:400 var(--sc-t-label)/1.5 var(--sc-mono);letter-spacing:.04em;color:var(--sc-ink-soft)}
+.ab-pass-access li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--world)}
+/* the code: opens the game; a blue scan line runs over it when the pass lands and on hover */
+.ab-pass-code{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;margin-top:4px;padding-top:14px;border-top:1px dashed rgba(17,17,17,.18)}
+.ab-qr{position:relative;display:block;width:112px;aspect-ratio:1;overflow:hidden;border-radius:6px;cursor:pointer}
+.ab-qr svg{display:block;width:100%;height:100%;fill:var(--sc-ink)}
+.ab-qr i{position:absolute;left:-4px;right:-4px;top:0;height:2px;background:var(--sc-brand);box-shadow:0 0 14px 3px rgba(47,85,255,.55);opacity:0;pointer-events:none}
+.ab-qr:focus-visible{outline:2px solid var(--sc-brand);outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){
+  .ab-pass.is-in .ab-qr i{animation:ab-scan 1.3s ease-in-out 1.5s 2 alternate}
+  .ab-qr:hover i{animation:ab-scan 1.3s ease-in-out infinite alternate}
+}
+@keyframes ab-scan{from{opacity:1;top:0}to{opacity:1;top:calc(100% - 2px)}}
+.ab-qr-t{display:grid;gap:6px;font:400 var(--sc-t-small)/1.35 var(--sc-sans);color:var(--sc-ink-soft)}
+.ab-qr-t .ab-qr-k{color:var(--sc-ink)}
+.ab-qr-t .sc-label{white-space:nowrap;letter-spacing:.06em}
+/* the foil: a rainbow band over fine diagonal lines, sliding with the swing (--hx from Pass.tsx) */
+.ab-holo{position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;opacity:.3;mix-blend-mode:multiply;transition:opacity .6s;
+  background:
+    linear-gradient(112deg,transparent 22%,rgba(255,110,196,.32) 34%,rgba(110,214,255,.36) 44%,rgba(178,255,170,.3) 52%,rgba(255,236,120,.34) 60%,transparent 74%) var(--hx) 0 / 260% 100% no-repeat,
+    repeating-linear-gradient(135deg,rgba(17,17,17,.025) 0 1px,transparent 1px 4px)}
+.ab-pass-sky~.ab-holo{mix-blend-mode:multiply}
+@media (hover:hover){ .ab-pass-card:hover .ab-holo{opacity:.42} }
+.ab-hang[data-held] .ab-holo{opacity:.48}
+.ab-pass-back{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:40px 24px 24px;transform:rotateY(180deg)}
+.ab-pass-return{font:400 var(--sc-t-lead)/1.1 var(--sc-serif);letter-spacing:-.01em}
+.ab-pass-addr{font:400 var(--sc-t-small)/1.6 var(--sc-sans);color:var(--sc-dim)}
+.ab-pass-who{margin-top:12px;overflow-wrap:anywhere}
+/* under the pass: the name, turn it over, play */
+.ab-pass-ctrl{display:grid;gap:12px;width:clamp(264px,21vw,300px)}
+.ab-pass-in{display:grid;gap:6px}
+.ab-pass-in input{width:100%;padding:11px 16px;border:1px solid var(--sc-rule);border-radius:var(--sc-pill);outline:none;background:none;
+  font:400 var(--sc-t-body)/1.2 var(--sc-sans);color:var(--sc-fg);transition:border-color .3s}
+.ab-pass-in input:focus{border-color:var(--sc-brand)}
+.ab-pass-in input[aria-invalid=true]{border-color:var(--sc-marketing)}
+.ab-pass-in input::placeholder{color:#a1a1a6}
+.ab-pass-btns{display:flex;gap:8px}
+.ab-pass-btn{flex:1;display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:11px 14px;border:1px solid var(--sc-rule);border-radius:var(--sc-pill);background:none;
+  font:500 var(--sc-t-button)/1 var(--sc-sans);color:var(--sc-fg);cursor:pointer}
+.ab-pass-btn i{font-style:normal;display:inline-block;transition:transform .6s var(--sc-out)}
+.ab-pass-btn:first-child:hover i{transform:rotate(180deg)}
+.ab-pass-play{background:var(--sc-ink);border-color:var(--sc-ink);color:var(--sc-paper)}
+.ab-pass-btn:focus-visible{outline:2px solid var(--sc-brand);outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){
+  .sc-page .ab-pass[data-in]{opacity:1;transform:none}
+  /* the entrance (user ask 2026-12-16: make it better): the lanyard draws down from the top, the pass drops in on it
+     tilted and swings to rest like a real badge; then its details print in line by line, the code prints top to
+     bottom and one shine crosses it. Every move uses translate / rotate / clip, never transform, so Pass.tsx's pull
+     (inline transform on .ab-hang and .ab-strap) stays free. */
+  .ab-pass:not(.is-in) :is(.ab-strap,.ab-hang,.ab-pass-ctrl){opacity:0}
+  .ab-pass.is-in .ab-strap{animation:ab-strap .6s cubic-bezier(.3,.7,.3,1) both}
+  .ab-pass.is-in .ab-hang{animation:ab-drop 2.3s cubic-bezier(.25,.8,.35,1) .35s both}
+  .ab-pass.is-in .ab-pass-body>*,.ab-pass.is-in .ab-pass-sky>:not(.ab-pass-slot){animation:ab-print .7s var(--sc-out) both}
+  .ab-pass.is-in .ab-pass-sky>.ab-pass-mark{animation-delay:.95s}
+  .ab-pass.is-in .ab-pass-sky>.ab-pass-kind{animation-delay:1.05s}
+  .ab-pass.is-in .ab-pass-body>:nth-child(1){animation-delay:1.15s}
+  .ab-pass.is-in .ab-pass-body>:nth-child(2){animation-delay:1.25s}
+  .ab-pass.is-in .ab-pass-body>:nth-child(3){animation-delay:1.35s}
+  .ab-pass.is-in .ab-pass-body>:nth-child(4){animation-delay:1.45s}
+  .ab-pass.is-in .ab-qr svg{animation:ab-code .9s steps(12) 1.6s both}
+  .ab-pass.is-in .ab-pass-front>.ab-holo{animation:ab-shine 1.5s cubic-bezier(.4,0,.2,1) 1.9s both}
+  .ab-pass.is-in .ab-pass-ctrl{animation:ab-print .8s var(--sc-out) 1.7s both}
+}
+@keyframes ab-strap{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes ab-drop{
+  0%{opacity:0;translate:0 -70vh;rotate:-18deg}
+  8%{opacity:1}
+  34%{translate:0 14px;rotate:11deg}
+  48%{translate:0 -4px;rotate:-7deg}
+  62%{translate:0 2px;rotate:4deg}
+  76%{translate:0 0;rotate:-2deg}
+  89%{rotate:.8deg}
+  100%{opacity:1;translate:0 0;rotate:0deg}}
+@keyframes ab-print{from{opacity:0;translate:0 10px;filter:blur(4px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+@keyframes ab-code{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes ab-shine{0%{opacity:.85;background-position:140% 0,0 0}100%{opacity:.3;background-position:-40% 0,0 0}}
+
+/* ---------- 4 · what we believe: a bento of five (Beliefs.tsx) ---------- */
+.ab-bento{grid-column:4 / span 9;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ab-bento li{position:relative;display:grid;grid-template-rows:minmax(200px,1fr) auto;min-height:420px;border-radius:var(--sc-radius-card);
+  background:var(--sc-card);box-shadow:inset 0 0 0 1px var(--sc-rule);overflow:hidden}
+.ab-bento li:first-child{grid-column:span 2;grid-template-rows:1fr;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ab-dots{display:block;width:100%;height:100%;min-height:200px;cursor:crosshair}
+.ab-bento-t{display:grid;gap:12px;align-content:end;padding:0 26px 26px}
+.ab-bento li:first-child .ab-bento-t{padding:26px 30px 30px 0}
+.ab-bento h3{margin:0;font:400 var(--sc-t-lead)/1.1 var(--sc-serif);letter-spacing:-.015em;text-wrap:balance}
+
+/* ---------- 5 · action: the ask, then the studio ---------- */
+.ab-studio-sec>.ab-k{grid-row:1}
+.ab-act{grid-column:4 / -1;grid-row:1;display:grid;justify-items:start;gap:28px;padding-bottom:clamp(56px,7vw,96px);margin-bottom:clamp(40px,5vw,64px);border-bottom:1px solid var(--sc-rule)}
+.ab-act-l{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+.ab-status{grid-column:4 / span 5;grid-row:2;display:flex;align-items:center;gap:10px;margin-bottom:28px;font:400 var(--sc-t-small)/1.6 var(--sc-sans);color:var(--sc-dim)}
+.ab-status b{font-weight:400;color:var(--sc-fg)}
+.ab-status i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--sc-ink-mute)}
+.ab-status[data-open] i{background:var(--sc-brand)}
+@media (prefers-reduced-motion:no-preference){ .ab-status[data-open] i{animation:ab-ping 2s var(--sc-out) infinite} }
+@keyframes ab-ping{0%{box-shadow:0 0 0 0 rgba(47,85,255,.45)}100%{box-shadow:0 0 0 10px rgba(47,85,255,0)}}
+.ab-studio{grid-column:4 / span 5;grid-row:3;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.ab-studio .sc-link{font-size:var(--sc-t-h3)}
+/* Mumbai's time in dots, the colon blinking; a mouse over it lights it blue */
+.ab-clock{grid-column:9 / -1;grid-row:2 / span 2;justify-self:end;display:flex;align-items:flex-end;gap:10px}
+.ab-clock span{display:grid;gap:4px}
+.ab-clock i{width:9px;height:9px;border-radius:50%;background:rgba(17,17,17,.07);transition:background-color .4s,transform .4s var(--sc-spring)}
+.ab-clock i[data-on]{background:var(--sc-ink)}
+.ab-clock b{font-weight:400;margin-left:2px}
+@media (hover:hover){ .ab-clock:hover i[data-on]{background:var(--sc-brand);transform:scale(1.2)} }
+@media (prefers-reduced-motion:no-preference){ .ab-clock-c i[data-on]{animation:ab-blink 2s steps(1) infinite} }
+@keyframes ab-blink{50%{opacity:.12}}
+
+/* ---------- smaller screens ---------- */
+@media (max-width:1100px){
+  .ab-bento li:first-child{grid-template-columns:1fr;grid-template-rows:minmax(220px,1fr) auto}
+  .ab-bento li:first-child .ab-bento-t{padding:0 26px 26px}
+}
+@media (max-width:900px){
+  .ab-k,.ab-state,.ab-sub,.ab-sub-l,.ab-team-l,.ab-pass,.ab-bento,.ab-act,.ab-status,.ab-studio,.ab-clock{grid-column:1 / -1}
+  .ab-k{padding:0 0 22px}
+  .ab-pass{margin-top:24px}
+  .ab-founders li{grid-template-columns:44px minmax(0,1fr)}
+  .ab-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ab-studio-sec>.ab-k{grid-row:auto}
+  .ab-act,.ab-status,.ab-studio,.ab-clock{grid-row:auto}
+  .ab-clock{justify-self:start;margin:20px 0 40px}
+}
+@media (max-width:600px){
+  .ab-bento{grid-template-columns:1fr}
+  .ab-bento li:first-child{grid-column:auto}
+  .ab-bento li{min-height:0}
+  .ab-clock i{width:7px;height:7px}
+  .ab-clock span{gap:3px}
+}

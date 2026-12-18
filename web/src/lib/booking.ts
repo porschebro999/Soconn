@@ -81,6 +81,15 @@ export function dayOf(day: string, now: number): "open" | "closed" | "out" | "fu
   return slotsOf(day, now).some((s) => s.state === "open") ? "open" : "full";
 }
 
+/* the first open slot from now on (for the forms that don't ask for a time): { day, time } */
+export function nextSlot(now: number) {
+  for (let i = 0, t = now; i < 21; i++, t += 86400000) {
+    const day = todayKey(t), time = slotsOf(day, now).find((s) => s.state === "open")?.t;
+    if (isWeekday(day) && time) return { day, time };
+  }
+  return null;
+}
+
 /* the weeks of a month for the calendar grid, Monday first; null for the blanks */
 export function monthGrid(y: number, m: number) {
   const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();

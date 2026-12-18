@@ -1,465 +1,518 @@
 "use client";
 
-/* /work — layout and motion after asapiece.com/work, with Soconn's own projects.
-   List view: an endless, slowly drifting index of project names; hovering one lights it,
-   sets the header title and swaps the preview at the bottom right.
-   Case view: the preview opens to full screen, then (scroll, swipe or click) settles into a
-   strip of the project's screens with a short note, services and the live link. */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+/* /work, redesigned (user ask 2026-12-18, "our projects page sucks"), after the pages the user sent:
+   - personaal.studio/recent and vrmstudio.ro/proiecte: a big title, then the projects as pictures with the name and
+     the kind of work under each; pointing at one quiets the others;
+   - artemartemartem.com/projects: the filters and a grid / list switch on one line, the grid loose and staggered, its
+     pictures moving at their own speeds as you scroll;
+   - michaelgatt.com/projects: the list, numbered names, with the project's picture following the pointer.
+   Opening a project: the picture you clicked glides from its place to the top of the project's page while the index
+   fades to paper and the name rises into place. The project page ends on the next project, which opens the same way.
+   Everything in Soconn's own system (system.css): paper, ink, Instrument Serif, Geist, Geist Mono labels.
+   "All" holds the websites; Forme 3D is out and Social media shows 0 for now (user ask 2026-12-18, second pass), and for
+   now a project opens its live site in a new tab (the project pages below stay for later, and still open from ?p=).
+   The opening card holds a live mountain stream (Stream.tsx), the way /services holds the meadow.
+   Pictures: the home gallery's mockups plus Teddy, Studio Yellow Pataka and Smits (WORK_COVER), warmed up before the
+   visitor reaches the page (WorkPreload, lib/workPics). */
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { preload } from "react-dom";
 import Link from "next/link";
-import ContactPop from "@/components/ui/ContactPop";
-import SiteMenu from "@/components/SiteMenu";
-import NavLinks from "@/components/NavLinks";
+import Lenis from "lenis";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import Cursor from "@/components/Cursor";
+import CanvasReel from "@/components/ui/CanvasReel";
+import PageOpen from "@/components/PageOpen";
+import dynamic from "next/dynamic";
+// three.js is big: the stream loads after the page, on the client only (the card shows its sky colour until then)
+const Stream = dynamic(() => import("./Stream"), { ssr: false });
+import Arrow from "@/components/ui/Arrow";
 import { gsap } from "@/lib/gsap";
-import { PROJECTS, WORK_GALLERY, SOCIAL, CTA_LABEL, DISCIPLINES, type Discipline } from "@/lib/content";
+import { PROJECTS, GALLERY, SOCIAL, WORK_COVER, DISCIPLINES } from "@/lib/content";
+import { coverSet, smallOf, GRID_SIZES, HERO_SIZES, SITE_H, warmWork } from "@/lib/workPics";
 
-/* filters by discipline; a discipline appears only once there is real work behind it */
-type Filter = "all" | Discipline;
-const SHORT: Record<Discipline, string> = { branding: "Branding", social: "Social & Campaigns", websites: "Websites", seo: "SEO & Search", ai: "AI & Automation" };
+type Kind = "websites" | "apps" | "automations" | "social";
+type Filter = "all" | Kind;
+type View = "grid" | "list";
 const FILTERS: [Filter, string][] = [
-  ["all", "All"],
-  ...DISCIPLINES.filter((d) => PROJECTS.some((p) => p.disciplines.includes(d.key))).map((d) => [d.key, SHORT[d.key]] as [Filter, string]),
+  ["all", "All"], ["websites", "Websites"], ["apps", "Apps"], ["automations", "Automations"], ["social", "Social media"],
 ];
-const label = (d: Discipline) => DISCIPLINES.find((x) => x.key === d)!.label;
-
-/* the case note says what Soconn did, from the project's disciplines; nothing beyond what is known */
-const aboutOf = (p: (typeof PROJECTS)[number]) => {
-  if (p.device === "private") return `${p.name} is still behind a sign-in, so there is nothing public to show yet. Ask us for a walkthrough.`;
-  const parts = [`${p.name}${p.place ? `, ${p.place}` : ""}: ${p.category.toLowerCase()}.`];
-  if (p.disciplines.includes("websites"))
-    parts.push(p.status === "Delivered"
-      ? "Soconn designed and built the website in-house, from first layout to launch."
-      : "Soconn is designing and building the website in-house; the link shows the work in progress.");
-  if (p.disciplines.includes("social") && p.disciplines.includes("websites"))
-    parts.push("We also create the brand’s social content: see it under Social & Campaigns.");
-  return parts.join(" ");
+const EMPTY: Partial<Record<Filter, string>> = {
+  apps: "No apps to show here yet.",
+  automations: "No automation projects to show here yet.",
+  social: "No social media work to show here yet.",
 };
 
-/* one shot in a case strip: a website screen, a post, or a reel (video + poster) */
-type Shot = { src: string; w: number; h: number; video?: string };
-type View = { shots: Shot[]; cover: string | null; about: string; social: boolean };
+/* the order of the index: the upright Moi picture lands in a narrow place of the grid */
+const ORDER = ["niyant", "hifab", "teddy", "prashant", "pataka", "moi", "aurica", "smits", "terra"];
+const SOC_ORDER: string[] = []; // was hifab, teddy, moi, twf, niyant, mayank, sheetal, ccb, runbhumi: none shown for now
+const APPS: string[] = [];
+/* what each of the three new sites shows on its own first screen (the mockups the user sent) */
+const STORY: Record<string, string> = {
+  teddy: "Eyewear for children, sold online. The site opens on the season’s collection, Shades of the Shore, with the eyeglasses and the full catalogue one click from the top.",
+  pataka: "An interior design studio in Mumbai with more than 22 years of practice. The site opens inside one of its own rooms, in the studio’s colours, so the work speaks before the words do.",
+  smits: "Bathware, shown the way it is bought: one line to open, Tile your dreams into reality, with the products and the catalogue downloads a click away.",
+};
 
-const ITEMS = PROJECTS.map((p) => {
-  const shots: Shot[] = (WORK_GALLERY[p.id] ?? []).map(([src, w, h]) => ({ src, w, h }));
-  const social = SOCIAL[p.id];
-  const web: View = { shots, cover: shots[0]?.src ?? null, about: aboutOf(p), social: false };
-  const soc: View | null = social
-    ? { shots: social.items, cover: social.cover.src, about: social.about, social: true }
-    : null;
+type Pic = { src: string; w: number; h: number; video?: string };
+type Item = {
+  id: string; name: string; kind: string; place?: string; status: string; url: string; urlLabel: string;
+  services: string; about: string; cover: Pic | null; site: Pic | null; posts: Pic[]; kinds: Kind[]; soc: boolean;
+};
+
+const label = (k: string) => DISCIPLINES.find((d) => d.key === k)?.label ?? k;
+const project = (id: string) => PROJECTS.find((p) => p.id === id)!;
+const plural = (n: number, w: string) => (n ? `${n} ${w}${n > 1 ? "s" : ""}` : "");
+
+const WORK: Item[] = ORDER.map(project).filter(Boolean).map((p) => {
+  const app = APPS.includes(p.id);
+  const shot = WORK_COVER[p.id];
+  const kinds: Kind[] = [app ? "apps" : "websites"];
+  if (p.disciplines.includes("ai")) kinds.push("automations");
+  const about = p.device === "private"
+    ? `${p.name} is an app still behind a sign-in, so there is nothing public to show yet. Ask us for a walkthrough.`
+    : GALLERY.find((g) => g.id === p.id)?.story ?? STORY[p.id] ?? `${p.name}: ${p.category.toLowerCase()}.`;
   return {
-    ...p,
-    sub: [p.category, p.place].filter(Boolean).join(", "),
-    web,
-    soc,
-    services: p.disciplines.map(label).join(", "),
+    id: p.id, name: p.name, kind: p.category, place: p.place,
+    status: p.status === "Delivered" ? "Live" : "In development",
+    url: p.device === "private" ? "" : p.url, urlLabel: p.urlLabel,
+    services: [app ? "App" : "Website", ...p.disciplines.filter((d) => d !== "websites" && d !== "social").map(label)].join(", "),
+    about,
+    cover: shot ? { src: shot[0], w: shot[1], h: shot[2] } : null,
+    site: SITE_H[p.id] ? { src: `/work/scroll/${p.id}.webp`, w: 728, h: SITE_H[p.id] } : null,
+    posts: [], kinds, soc: false,
   };
 });
-type Item = (typeof ITEMS)[number];
-/* under Social & Campaigns a case shows its posts and reels; elsewhere its website, or its social work if it has no site */
-const viewOf = (p: Item, f: Filter): View => ((f === "social" || !p.web.shots.length) && p.soc ? p.soc : p.web);
-
+const SOC: Item[] = SOC_ORDER.filter((id) => SOCIAL[id]).map((id) => {
+  const p = project(id), s = SOCIAL[id];
+  const reels = s.items.filter((m) => m.video).length;
+  return {
+    id, name: p.name, kind: p.category, place: p.place, status: "", url: "", urlLabel: "",
+    services: [plural(reels, "reel"), plural(s.items.length - reels, "post")].filter(Boolean).join(", "),
+    about: s.about, cover: s.cover, site: null, posts: s.items, kinds: ["social"], soc: true,
+  };
+});
+const listOf = (f: Filter) => (f === "social" ? SOC : f === "all" ? WORK : WORK.filter((it) => it.kinds.includes(f)));
+const COUNTS = Object.fromEntries(FILTERS.map(([k]) => [k, listOf(k).length])) as Record<Filter, number>;
 const pad = (n: number) => String(n).padStart(2, "0");
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+type PageLenis = { start(): void; stop(): void; scrollTo(y: number, o?: object): void };
+const lenis = () => (window as unknown as { __lenis?: PageLenis | null }).__lenis ?? null;
+
+/* a project's picture, or the block that stands in for a product behind a sign-in */
+function Cover({ it, sizes = GRID_SIZES, high = false, alt = "" }: { it: Item; sizes?: string; high?: boolean; alt?: string }) {
+  if (!it.cover) return <span className="wk-private">Behind a sign-in</span>;
+  const c = it.cover, set = coverSet(c.src, c.w, c.h);
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={set.src} srcSet={set.srcSet} sizes={set.srcSet ? sizes : undefined} width={c.w} height={c.h} alt={alt}
+    decoding="async" fetchPriority={high ? "high" : "auto"} draggable={false} />;
+}
+const ar = (it: Item) => (it.cover ? `${it.cover.w} / ${it.cover.h}` : "16 / 10");
+
+type Open = { id: string; from: DOMRect | null; how: "open" | "swap" | "instant" };
 
 export default function WorkPage() {
   const [filter, setFilter] = useState<Filter>("all");
-  const items = useMemo(() => (filter === "all" ? ITEMS : ITEMS.filter((p) => p.disciplines.includes(filter))), [filter]);
-  const [cur, setCur] = useState(0); // index into ITEMS (stable across filters)
-  const [open, setOpen] = useState<number | null>(null); // index into ITEMS
-  const [phase, setPhase] = useState<"hero" | "detail">("hero");
-  const [copies, setCopies] = useState(4);
+  const [view, setView] = useState<View>("grid");
+  const [open, setOpen] = useState<Open | null>(null);
+  const [hov, setHov] = useState(-1);
+  const list = useMemo(() => listOf(filter), [filter]);
+  const k = open ? list.findIndex((it) => it.id === open.id) : -1;
+  const cur = k >= 0 ? list[k] : null;
+  const next = cur && list.length > 1 ? list[(k + 1) % list.length] : null;
 
-  const root = useRef<HTMLDivElement>(null);
-  const viewport = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
-  const heroRef = useRef<HTMLDivElement>(null);
-  const stripRef = useRef<HTMLDivElement>(null);
-  const hovered = useRef<number | null>(null); // row under the pointer (index into ITEMS)
-  const slotCur = useRef(0); // project sitting in the top slot (index into ITEMS)
-  const openRef = useRef(open);
-  openRef.current = open;
+  const index = useRef<HTMLElement>(null);
+  const caseEl = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const hero = useRef<HTMLElement>(null);
+  const float = useRef<HTMLDivElement>(null);
+  const busy = useRef(false);
 
-  /* page chrome: this page owns its scroll; drop the homepage's loading lock */
+  /* the first screen's pictures, asked for before anything else on the page */
+  for (const it of list.slice(0, 4)) {
+    if (!it.cover) continue;
+    const s = coverSet(it.cover.src, it.cover.w, it.cover.h);
+    preload(s.src, { as: "image", fetchPriority: "high", ...(s.srcSet ? { imageSrcSet: s.srcSet, imageSizes: GRID_SIZES } : {}) });
+  }
+
+  const setUrl = useCallback((id: string | null, f: Filter) => {
+    const q = new URLSearchParams();
+    if (f !== "all") q.set("f", f);
+    if (id) q.set("p", id);
+    const s = q.toString();
+    history.replaceState(null, "", s ? `/work?${s}` : "/work");
+  }, []);
+
+  /* deep links: /work?f=social, /work?p=hifab, /work?f=social&p=twf; then the rest of the pictures, when idle */
   useEffect(() => {
     document.body.classList.remove("loading");
+    lenis()?.start();
     const q = new URLSearchParams(location.search);
-    const f = q.get("f") as Filter | null;
-    if (f && FILTERS.some(([k]) => k === f)) setFilter(f);
+    let f = q.get("f") as Filter | null;
+    if (!f || !FILTERS.some(([key]) => key === f)) f = "all";
     const id = q.get("p");
-    const i = ITEMS.findIndex((p) => p.id === id);
-    if (i >= 0) { setCur(i); setOpen(i); }
-  }, []);
-
-  // keep the lit project inside the current filter
-  useEffect(() => {
-    if (items.length && !items.includes(ITEMS[cur])) setCur(ITEMS.indexOf(items[0]));
-  }, [items, cur]);
-
-  /* enough copies of the list: one above the slot, the rest to fill the screen below it */
-  useEffect(() => {
-    const calc = () => {
-      const row = window.innerWidth <= 760 ? 58 : 36;
-      setCopies(Math.max(3, Math.ceil(window.innerHeight / (items.length * row)) + 2));
-    };
-    calc();
-    window.addEventListener("resize", calc);
-    return () => window.removeEventListener("resize", calc);
-  }, [items.length]);
-
-  /* the index (after the reference): the row in the top slot is the live project.
-     It steps up one row every few seconds; wheel, trackpad, touch-drag and arrow keys move the rows
-     freely, then they settle on the nearest row. Whatever lands in the slot sets title + preview. */
-  useEffect(() => {
-    const vp = viewport.current!, tr = track.current!, n = items.length;
-    if (!n) return;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const STEP_MS = 4000;
-    let pos = 0, target = 0, last = performance.now(), lastInput = last, wheeling = 0, raf = 0, slot = -1;
-    let rowH = 36, slotY = 15;
-    const measure = () => {
-      const r = tr.children[0] as HTMLElement | undefined;
-      rowH = r?.offsetHeight || 36;
-      slotY = window.innerWidth <= 760 ? 96 : 15;
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(tr);
-
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      if (openRef.current === null) {
-        if (wheeling && now - wheeling > 140) { target = Math.round(target); wheeling = 0; }
-        if (!reduce && !wheeling && hovered.current === null && now - lastInput > STEP_MS) {
-          target = Math.round(target) + 1;
-          lastInput = now;
-        }
-        pos += (target - pos) * (1 - Math.exp(-dt * 6));
-        if (Math.abs(target - pos) < 0.0005) pos = target;
-        const m = ((pos % n) + n) % n;
-        tr.style.transform = `translate3d(0,${(slotY - (n + m) * rowH).toFixed(2)}px,0)`;
-        const phys = n + Math.round(m); // the physical row sitting in the slot
-        if (phys !== slot) {
-          tr.children[slot]?.classList.remove("is-slot");
-          tr.children[phys]?.classList.add("is-slot");
-          slot = phys;
-          slotCur.current = ITEMS.indexOf(items[phys % n]);
-          if (hovered.current === null) setCur(slotCur.current);
-        }
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-
-    const nudge = (rows: number) => { target += rows; lastInput = performance.now(); };
-    const onWheel = (e: WheelEvent) => {
-      if (openRef.current !== null) return;
-      e.preventDefault();
-      const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-      const px = e.deltaMode === 1 ? d * 16 : d;
-      nudge(Math.max(-3, Math.min(3, px * 0.022)));
-      wheeling = performance.now();
-    };
-    let ty = 0, t0 = 0;
-    const onTs = (e: TouchEvent) => { if (openRef.current !== null) return; ty = e.touches[0].clientY; t0 = target; };
-    const onTm = (e: TouchEvent) => {
-      if (openRef.current !== null) return;
-      e.preventDefault();
-      target = t0 + (ty - e.touches[0].clientY) / rowH;
-      lastInput = performance.now();
-      wheeling = lastInput;
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (openRef.current !== null) return;
-      if (e.key === "ArrowDown") { e.preventDefault(); nudge(1); target = Math.round(target); }
-      else if (e.key === "ArrowUp") { e.preventDefault(); nudge(-1); target = Math.round(target); }
-      else if (e.key === "Enter" && document.activeElement === document.body) setOpenFromSlot.current?.();
-    };
-    const host = vp.closest(".wk") as HTMLElement;
-    host.addEventListener("wheel", onWheel, { passive: false });
-    host.addEventListener("touchstart", onTs, { passive: true });
-    host.addEventListener("touchmove", onTm, { passive: false });
-    window.addEventListener("keydown", onKey);
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      tr.querySelectorAll(".is-slot").forEach((el) => el.classList.remove("is-slot"));
-      host.removeEventListener("wheel", onWheel);
-      host.removeEventListener("touchstart", onTs);
-      host.removeEventListener("touchmove", onTm);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [copies, items]);
-
-  const setOpenFromSlot = useRef<(() => void) | null>(null);
-
-  /* ---------- case view ---------- */
-  const setUrl = (id: string | null) =>
-    history.replaceState(null, "", id ? `/work?p=${id}` : "/work");
-
-  const openCase = useCallback((i: number) => {
-    setCur(i);
-    setPhase("hero");
-    setOpen(i);
-    setUrl(ITEMS[i].id);
-  }, []);
-
-  setOpenFromSlot.current = () => openCase(slotCur.current);
-
-  // hero grows out of the preview frame (desktop), or simply fades in
-  useEffect(() => {
-    if (open === null) return;
-    const hero = heroRef.current!, from = frame.current?.getBoundingClientRect();
-    const fromPreview = from && from.width > 0 && window.innerWidth > 760;
-    gsap.killTweensOf(hero);
-    if (fromPreview) {
-      gsap.fromTo(hero,
-        { left: from.left, top: from.top, width: from.width, height: from.height },
-        { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight, duration: 1.1, ease: "expo.inOut",
-          clearProps: "left,top,width,height" });
-    } else {
-      gsap.fromTo(hero, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out", clearProps: "opacity" });
+    if (id && !listOf(f).some((it) => it.id === id) && SOC.some((it) => it.id === id)) f = "social";
+    setFilter(f);
+    if (id && listOf(f).some((it) => it.id === id)) setOpen({ id, from: null, how: "instant" });
+    const deep = () => warmWork("deep");
+    if (window.requestIdleCallback) {
+      const h = window.requestIdleCallback(deep, { timeout: 3000 });
+      return () => window.cancelIdleCallback(h);
     }
-    // only on the first open, not on "next project"
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open !== null]);
+    const t = window.setTimeout(deep, 800);
+    return () => clearTimeout(t);
+  }, []);
+
+  /* ---------- the index: pictures arrive as they come on screen, and move at their own speeds ---------- */
+  useEffect(() => {
+    const root = index.current;
+    if (!root) return;
+    root.classList.add("wk-js");
+    const cards = [...root.querySelectorAll<HTMLElement>(".wk-card, .wk-row")];
+    let first = true;
+    const io = new IntersectionObserver((es) => {
+      let n = 0;
+      for (const e of es) {
+        if (!e.isIntersecting) continue;
+        const el = e.target as HTMLElement;
+        el.style.setProperty("--d", `${first ? n++ * 0.08 : 0}s`);
+        el.classList.add("is-in");
+        io.unobserve(el);
+      }
+      first = false;
+    }, { rootMargin: "0px 0px -6% 0px" });
+    cards.forEach((c) => io.observe(c));
+
+    if (reduced() || view !== "grid") return () => io.disconnect();
+    const loose = matchMedia("(min-width: 1101px)");
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const vh = innerHeight;
+      for (const c of cards) {
+        const r = c.getBoundingClientRect();
+        if (r.bottom < -300 || r.top > vh + 300) continue;
+        const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh)); // -1 above … 1 below the middle
+        const sp = Number(c.dataset.speed || 0);
+        c.style.transform = loose.matches && sp ? `translate3d(0,${(p * sp * vh).toFixed(1)}px,0)` : "";
+      }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    tick();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); };
+  }, [list, view]);
+
+  /* ---------- the list: the hovered project's picture follows the pointer ---------- */
+  useEffect(() => {
+    const el = float.current;
+    if (view !== "list" || !el || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const xTo = gsap.quickTo(el, "x", { duration: 0.6, ease: "power3" });
+    const yTo = gsap.quickTo(el, "y", { duration: 0.6, ease: "power3" });
+    const move = (e: PointerEvent) => { xTo(e.clientX); yTo(e.clientY); };
+    addEventListener("pointermove", move, { passive: true });
+    return () => removeEventListener("pointermove", move);
+  }, [view]);
+
+  /* ---------- opening a project ---------- */
+  const openCase = (id: string, from: Element | null | undefined, e?: MouseEvent) => {
+    if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return; // a new tab or window keeps the link
+    e?.preventDefault();
+    if (busy.current) return;
+    busy.current = true;
+    const r = from?.getBoundingClientRect() ?? null;
+    const seen = r && r.width > 4 && r.bottom > 0 && r.top < innerHeight ? r : null;
+    setOpen((o) => ({ id, from: seen, how: o ? "swap" : "open" }));
+    setUrl(id, filter);
+  };
+
+  /* the case's own smooth scroll (the page's is stopped under it); a new one per project, its height changes */
+  useEffect(() => {
+    if (!open || !scroller.current || reduced()) return;
+    const sc = scroller.current;
+    const l = new Lenis({ wrapper: sc, content: sc.firstElementChild as HTMLElement, lerp: 0.1, smoothWheel: true });
+    const raf = (t: number) => l.raf(t * 1000);
+    gsap.ticker.add(raf);
+    return () => { gsap.ticker.remove(raf); l.destroy(); };
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open || !cur) return;
+    const root = caseEl.current!, sc = scroller.current!, h = hero.current;
+    lenis()?.stop();
+    sc.scrollTop = 0;
+    const bg = root.querySelector<HTMLElement>(".wk-case-bg")!;
+    const words = root.querySelectorAll<HTMLElement>(".wk-a");
+    const lines = root.querySelectorAll<HTMLElement>(".wk-line > span");
+    index.current?.querySelector<HTMLElement>(`[data-id="${cur.id}"] .wk-frame`)?.classList.add("is-away");
+    root.querySelector<HTMLElement>(".wk-back")?.focus({ preventScroll: true });
+    const done = () => { busy.current = false; };
+    if (h) gsap.set(h, { clearProps: "transform,opacity" });
+    if (open.how === "instant" || reduced()) {
+      gsap.set(bg, { opacity: 1 });
+      done();
+      return;
+    }
+    const tl = gsap.timeline({ onComplete: done });
+    gsap.set(words, { opacity: 0, y: 36 });
+    gsap.set(lines, { yPercent: 115 });
+    if (open.how === "open") tl.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.inOut" }, 0);
+    else gsap.set(bg, { opacity: 1 });
+    if (h && open.from) {
+      const to = h.getBoundingClientRect(), f = open.from;
+      gsap.set(h, { transformOrigin: "0 0", x: f.left - to.left, y: f.top - to.top, scaleX: f.width / to.width, scaleY: f.height / to.height });
+      tl.to(h, { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 1.15, ease: "expo.inOut", clearProps: "transform" }, 0);
+    } else if (h) {
+      tl.fromTo(h, { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 1, ease: "expo.out", clearProps: "transform,opacity" }, 0.25);
+    }
+    tl.to(lines, { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.07 }, 0.55);
+    tl.to(words, { opacity: 1, y: 0, duration: 0.9, ease: "expo.out", stagger: 0.05, clearProps: "opacity,transform" }, 0.7);
+    return () => {
+      tl.kill();
+      gsap.set([...words, ...lines], { clearProps: "opacity,transform" });
+      done();
+    };
+  }, [open, cur]);
+
+  /* the site, top to bottom: the capture scrolls inside its window as the page goes by */
+  useEffect(() => {
+    const sc = scroller.current;
+    if (!open || !sc) return;
+    const run = () => {
+      const s = sc.querySelector<HTMLElement>(".wk-site");
+      const img = s?.querySelector<HTMLElement>(".wk-win img");
+      const win = s?.querySelector<HTMLElement>(".wk-win-v");
+      if (!s || !img || !win) return;
+      const r = s.getBoundingClientRect();
+      const p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight)));
+      img.style.transform = `translate3d(0,${(-p * Math.max(0, img.offsetHeight - win.offsetHeight)).toFixed(1)}px,0)`;
+      const pc = s.querySelector(".wk-pct");
+      if (pc) pc.textContent = `${Math.round(p * 100)}%`;
+    };
+    run();
+    sc.addEventListener("scroll", run, { passive: true });
+    addEventListener("resize", run);
+    return () => { sc.removeEventListener("scroll", run); removeEventListener("resize", run); };
+  }, [open]);
+
+  const finish = useCallback(() => {
+    index.current?.querySelectorAll(".is-away").forEach((el) => el.classList.remove("is-away"));
+    const id = open?.id;
+    setOpen(null);
+    setUrl(null, filter);
+    busy.current = false;
+    lenis()?.start();
+    requestAnimationFrame(() => index.current?.querySelector<HTMLElement>(`[data-id="${id}"]`)?.focus({ preventScroll: true }));
+  }, [open, filter, setUrl]);
 
   const closeCase = useCallback(() => {
-    const el = root.current!.querySelector(".wk-case");
-    gsap.to(el, {
-      opacity: 0, duration: 0.45, ease: "power2.inOut",
-      onComplete: () => { setOpen(null); setPhase("hero"); gsap.set(el, { clearProps: "opacity" }); },
-    });
-    setUrl(null);
-  }, []);
-
-  const nextCase = useCallback(() => {
-    if (open === null) return;
-    const list = items.length ? items : ITEMS;
-    const k = list.findIndex((p) => p.id === ITEMS[open].id);
-    const n = ITEMS.indexOf(list[(k + 1) % list.length]);
-    setPhase("hero");
-    setOpen(n);
-    setCur(n);
-    setUrl(ITEMS[n].id);
-  }, [open, items]);
-
-  // hero → strip: the full-screen image settles into the first slot of the strip
-  const toDetail = useCallback(() => {
-    if (phase === "detail" || open === null || !viewOf(ITEMS[open], filter).shots.length) return;
-    const hero = heroRef.current!, strip = stripRef.current!;
-    strip.scrollLeft = 0;
-    setPhase("detail");
-    requestAnimationFrame(() => {
-      const first = strip.querySelector<HTMLElement>(".wk-shot");
-      if (!first) return;
-      const r = first.getBoundingClientRect();
-      gsap.fromTo(hero, { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight, opacity: 1 }, {
-        left: r.left, top: r.top, width: r.width, height: r.height,
-        duration: 0.9, ease: "expo.inOut",
-        onComplete: () => { gsap.set(hero, { opacity: 0 }); },
-      });
-      gsap.fromTo(strip.querySelectorAll(".wk-shot:not(:first-child)"), { opacity: 0, x: 60 },
-        { opacity: 1, x: 0, duration: 0.9, ease: "expo.out", stagger: 0.07, delay: 0.45 });
-      gsap.fromTo(root.current!.querySelectorAll(".wk-info > *"), { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.06, delay: 0.55 });
-    });
-  }, [phase, open, filter]);
-
-  const toHero = useCallback(() => {
-    if (phase !== "detail") return;
-    const hero = heroRef.current!;
-    gsap.set(hero, { opacity: 1 });
-    gsap.to(hero, { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight, duration: 0.85, ease: "expo.inOut",
-      clearProps: "left,top,width,height" });
-    setPhase("hero");
-  }, [phase]);
-
-  // new project: reset the hero
-  useEffect(() => {
-    if (heroRef.current && phase === "hero" && !gsap.isTweening(heroRef.current))
-      gsap.set(heroRef.current, { opacity: 1, clearProps: "left,top,width,height" });
-  }, [open, phase]);
-
-  // inputs inside the case view: wheel / swipe / keys
-  useEffect(() => {
-    if (open === null) return;
-    const el = root.current!.querySelector<HTMLElement>(".wk-case")!;
-    let lock = 0;
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const now = performance.now();
-      const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-      if (phase === "hero") {
-        if (d > 8 && now > lock) { lock = now + 1000; toDetail(); }
-        return;
+    if (!open || !cur || busy.current) return;
+    busy.current = true;
+    const root = caseEl.current!, h = hero.current;
+    if (reduced()) { finish(); return; }
+    /* bring the project's place in the index into view under the case, then glide the picture back to it */
+    const card = view === "grid" ? index.current?.querySelector<HTMLElement>(`[data-id="${cur.id}"]`) : null;
+    if (card) {
+      const r0 = card.getBoundingClientRect();
+      if (r0.top < 90 || r0.bottom > innerHeight) {
+        const y = Math.max(0, r0.top + scrollY - Math.max(96, (innerHeight - r0.height) / 2));
+        lenis()?.scrollTo(y, { immediate: true, force: true });
+        scrollTo(0, y);
       }
-      const s = stripRef.current!;
-      if (d < -8 && s.scrollLeft <= 0 && now > lock) { lock = now + 1000; toHero(); return; }
-      s.scrollLeft += d;
-    };
-    let ty = 0;
-    const onTs = (e: TouchEvent) => { ty = e.touches[0].clientY; };
-    const onTe = (e: TouchEvent) => {
-      const dy = ty - e.changedTouches[0].clientY;
-      if (dy > 40) toDetail();
-      else if (dy < -40) toHero();
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeCase();
-      else if (e.key === "ArrowDown") toDetail();
-      else if (e.key === "ArrowUp") toHero();
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    el.addEventListener("touchstart", onTs, { passive: true });
-    el.addEventListener("touchend", onTe);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      el.removeEventListener("wheel", onWheel);
-      el.removeEventListener("touchstart", onTs);
-      el.removeEventListener("touchend", onTe);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, phase, toDetail, toHero, closeCase]);
+    }
+    const to = card?.querySelector<HTMLElement>(".wk-frame")?.getBoundingClientRect();
+    const hr = h?.getBoundingClientRect();
+    const tl = gsap.timeline({ onComplete: finish });
+    tl.to(root.querySelectorAll(".wk-a, .wk-line > span, .wk-case-rest"), { opacity: 0, duration: 0.35, ease: "power2.in" }, 0);
+    if (h && hr && to && to.width && hr.bottom > 0 && hr.top < innerHeight) {
+      gsap.set(h, { transformOrigin: "0 0" });
+      tl.to(h, { x: to.left - hr.left, y: to.top - hr.top, scaleX: to.width / hr.width, scaleY: to.height / hr.height, duration: 1, ease: "expo.inOut" }, 0.1);
+      tl.to(root.querySelector(".wk-case-bg"), { opacity: 0, duration: 0.6, ease: "power2.inOut" }, 0.4);
+    } else {
+      tl.to(root, { opacity: 0, duration: 0.5, ease: "power2.inOut" }, 0.1);
+    }
+  }, [open, cur, view, finish]);
 
-  const head: Item = ITEMS[open ?? cur];
-  const shown = open !== null ? ITEMS[open] : null;
-  const sv = shown ? viewOf(shown, filter) : null;
-  const pos = shown ? (items.findIndex((p) => p.id === shown.id) + 1 || ITEMS.indexOf(shown) + 1) : 0;
-  const total = shown && items.some((p) => p.id === shown.id) ? items.length : ITEMS.length;
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") closeCase(); };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, [open, closeCase]);
+
+  const pick = (f: Filter) => { setFilter(f); setHov(-1); setUrl(null, f); };
+  const pickView = (v: View) => { setView(v); setHov(-1); };
+  const href = (it: Item) => `/work?${filter !== "all" ? `f=${filter}&` : ""}p=${it.id}`;
+  /* the index's links: straight to the live site in a new tab when there is one */
+  const go = (it: Item, from: () => Element | null | undefined) => it.url
+    ? { href: it.url, target: "_blank", rel: "noreferrer" }
+    : { href: href(it), onClick: (e: MouseEvent) => openCase(it.id, from(), e) };
+  /* places in the loose grid: wide left, narrow right and low, narrow left, wide right; the narrow ones move faster */
+  const slot = (i: number) => (filter === "social" ? ["s0", "s1", "s2"][i % 3] : ["a", "b", "c", "d"][i % 4]);
+  const speed = (s: string) => (s === "b" || s === "s1" ? -0.09 : s === "c" || s === "s2" ? -0.05 : 0);
+  const floatOn = () => float.current?.querySelector(".wk-float-p.is-on");
 
   return (
-    <div className={`wk ${open !== null ? "is-open" : ""} ${phase === "detail" ? "is-detail" : ""}`} ref={root}>
-      <header className="wk-head">
-        <div className="wk-title">
-          <span className="wk-x" aria-hidden="true">×</span>
-          <span className="wk-cur" aria-live="polite">{head.name}</span>
-          <span className="wk-cur-sub">({head.sub})</span>
-        </div>
-        <div className="wk-filters" role="group" aria-label="Filter projects">
-          {FILTERS.map(([k, l]) => (
-            <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>
-              [<span>{l}</span>]
-            </button>
-          ))}
-        </div>
-        <nav className="wk-nav" aria-label="Main">
-          <Link href="/" className="wk-logo" aria-label="Soconn Media, home"><span className="brand-logo" aria-hidden="true" /></Link>
-          <NavLinks />
-          <ContactPop label={CTA_LABEL} />
-          <SiteMenu className="wk-menu" />
-        </nav>
-      </header>
+    <>
+      <Header />
+      <Cursor />
+      <main className="wk" id="main" ref={index} aria-hidden={open ? true : undefined}>
+        <PageOpen at="/work" title="Work" label="Our work" lede="Websites we planned, designed and built in-house. Each one opens live."
+          scene={<Stream />} />
 
-      <main>
-        <h1 className="sr-only">Soconn Media: selected work</h1>
-
-        <div
-          className="wk-list"
-          ref={viewport}
-          onPointerLeave={() => { hovered.current = null; setCur(slotCur.current); }}
-        >
-          <div className="wk-track" ref={track}>
-            {Array.from({ length: copies }).flatMap((_, c) =>
-              items.map((p) => {
-                const i = ITEMS.indexOf(p);
-                return (
-                  <button
-                    type="button"
-                    key={`${c}-${p.id}`}
-                    className="wk-row"
-                    aria-hidden={c > 0 || undefined}
-                    tabIndex={c > 0 ? -1 : 0}
-                    onPointerEnter={(e) => { if (e.pointerType === "mouse") { hovered.current = i; setCur(i); } }}
-                    onFocus={() => setCur(i)}
-                    onClick={() => openCase(i)}
-                  >
-                    <b>{p.name}</b>
-                    <span>({p.sub})</span>
-                  </button>
-                );
-              }),
-            )}
-          </div>
-        </div>
-
-        <div className="wk-preview">
-          <button type="button" className="wk-vcs" onClick={() => openCase(cur)}>[View case study]</button>
-          <div className="wk-frame" ref={frame} onClick={() => openCase(cur)}>
-            {ITEMS.map((p, i) =>
-              viewOf(p, filter).social ? (
-                // social: the chosen cover, whole, over a soft blurred copy of itself
-                <span key={p.id} className={`wk-post ${i === cur ? "is-on" : ""}`} style={{ "--bg": `url(${viewOf(p, filter).cover})` } as React.CSSProperties}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={viewOf(p, filter).cover!} alt="" />
-                </span>
-              ) : viewOf(p, filter).cover ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={p.id} src={viewOf(p, filter).cover!} alt="" className={i === cur ? "is-on" : ""} />
-              ) : (
-                <div key={p.id} className={`wk-private ${i === cur ? "is-on" : ""}`}>Private preview</div>
-              ),
-            )}
-          </div>
-        </div>
-      </main>
-
-      {/* ---------- case view ---------- */}
-      {shown && sv && (
-        <section className="wk-case" aria-label={`${shown.name} case study`}>
-          <div className="wk-hero" ref={heroRef} onClick={toDetail}>
-            {sv.social && sv.cover ? (
-              <span key={shown.id + "s"} className="wk-post is-on" style={{ "--bg": `url(${sv.cover})` } as React.CSSProperties}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={sv.cover} alt={`${shown.name} social work`} />
-              </span>
-            ) : sv.cover ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={shown.id} src={sv.cover} alt={`${shown.name} website`} />
-            ) : (
-              <div className="wk-private is-on">Private preview</div>
-            )}
-          </div>
-
-          <div className={`wk-strip ${sv.social ? "is-social" : ""}`} ref={stripRef}>
-            {sv.shots.map(({ src, w, h, video }, k) => (
-              <figure key={src} className={`wk-shot ${video ? "is-reel" : ""}`} style={{ aspectRatio: `${w} / ${h}` }}>
-                {video ? (
-                  <video src={video} poster={src} muted loop playsInline autoPlay preload="none" aria-label={`${shown.name} reel`} />
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={src} alt={k === 0 ? `${shown.name} ${sv.social ? "social post" : "website"}` : ""} loading={k > 1 ? "lazy" : undefined} />
-                )}
-                {video && <figcaption>[Reel]</figcaption>}
-              </figure>
+        <div className="wk-bar">
+          <div className="wk-filters" role="group" aria-label="Filter projects">
+            {FILTERS.map(([key, l]) => (
+              <button key={key} type="button" className="wx-f" aria-pressed={filter === key} onClick={() => pick(key)}>
+                {l}<sup>{COUNTS[key]}</sup>
+              </button>
             ))}
           </div>
+          <div className="wk-views" role="group" aria-label="Show as">
+            {(["grid", "list"] as View[]).map((v) => (
+              <button key={v} type="button" className="wx-f" aria-pressed={view === v} onClick={() => pickView(v)}>{v === "grid" ? "Grid" : "List"}</button>
+            ))}
+          </div>
+        </div>
 
-          <div className="wk-info">
-            <div className="wk-about">
-              <h2>[About]</h2>
-              <p>{sv.about}</p>
+        {!list.length ? (
+          <div className="wk-empty">
+            <p>{EMPTY[filter]}</p>
+            <Link className="sc-pill" href="/contact">Tell us what you need <i aria-hidden="true"><Arrow /></i></Link>
+          </div>
+        ) : view === "grid" ? (
+          <div className={`wk-grid${filter === "social" ? " is-soc" : ""}`} key={`g-${filter}`}>
+            {list.map((it, i) => {
+              const s = slot(i);
+              return (
+                <a key={it.id} {...go(it, () => index.current?.querySelector(`[data-id="${it.id}"] .wk-frame`))}
+                  className={`wk-card s-${s}`} data-id={it.id} data-speed={speed(s)} data-cursor="View project">
+                  <span className="wk-frame" style={{ aspectRatio: ar(it) }}>
+                    <span className="wk-par"><Cover it={it} high={i < 4} /></span>
+                  </span>
+                  <span className="wk-cap">
+                    <span className="wk-n">{pad(i + 1)}</span>
+                    <span className="wk-name">{it.name}</span>
+                    <span className="wk-kind">{it.kind}{it.place ? `, ${it.place}` : ""}</span>
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        ) : (
+          <>
+            <ol className="wk-list" key={`l-${filter}`} onPointerLeave={() => setHov(-1)}>
+              {list.map((it, i) => (
+                <li key={it.id}>
+                  <a {...go(it, () => (hov === i && floatOn()) || index.current?.querySelector(`[data-id="${it.id}"] .wk-thumb`))}
+                    className="wk-row" data-id={it.id} onPointerEnter={(e) => e.pointerType === "mouse" && setHov(i)}>
+                    <span className="wk-n">{pad(i + 1)}</span>
+                    <span className="wk-thumb" style={{ aspectRatio: ar(it) }}><Cover it={it} /></span>
+                    <span className="wk-name">{it.name}</span>
+                    <span className="wk-kind">{it.kind}</span>
+                    <span className="wk-svc">{it.services}</span>
+                    <span className="wk-go" aria-hidden="true"><Arrow /></span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <div className={`wk-float${hov >= 0 ? " is-on" : ""}`} ref={float} aria-hidden="true">
+              {list.map((it, i) => (
+                <span key={it.id} className={`wk-float-p${i === hov ? " is-on" : ""}`} style={{ aspectRatio: ar(it) }}><Cover it={it} /></span>
+              ))}
             </div>
-            <dl className="wk-meta">
-              <div><dt>[Services]</dt><dd>{shown.services}</dd></div>
-              <div><dt>[Status]</dt><dd>{shown.status}</dd></div>
-              <div><dt>[Credits]</dt><dd>Soconn Media</dd></div>
-            </dl>
-          </div>
+          </>
+        )}
+      </main>
+      <Footer />
 
-          <div className="wk-bar">
-            <button type="button" onClick={closeCase}>[Close]</button>
-            {phase === "hero" && sv.shots.length > 0 && (
-              <button type="button" onClick={toDetail}>[Details]</button>
-            )}
-            {shown.device !== "private" && shown.url && (
-              <a href={shown.url} target="_blank" rel="noreferrer">[Visit site ↗]</a>
-            )}
-            <button type="button" onClick={nextCase}>[Next project]</button>
-            <span className="wk-count">{pad(pos)} / {pad(total)}</span>
+      {open && cur && (
+        <div className="wk-case" ref={caseEl} role="dialog" aria-modal="true" aria-label={`${cur.name}, the project`}>
+          <div className="wk-case-bg" />
+          <div className="wk-case-scroll" ref={scroller} data-lenis-prevent>
+            <div className="wk-case-in" key={cur.id}>
+              <div className="wk-case-bar wk-a">
+                <button type="button" className="wk-back" onClick={closeCase}><i aria-hidden="true"><Arrow /></i>All work</button>
+                <span className="sc-label">{pad(k + 1)} / {pad(list.length)}</span>
+              </div>
+              <header className="wk-case-head">
+                <div>
+                  <p className="sc-label wk-a">[{cur.soc ? "Social media" : cur.services}]</p>
+                  <h2 className="wk-case-title"><span className="wk-line"><span>{cur.name}</span></span></h2>
+                </div>
+                <dl className="wk-meta wk-a">
+                  <div><dt>Client</dt><dd>{cur.kind}</dd></div>
+                  {cur.place && <div><dt>Place</dt><dd>{cur.place}</dd></div>}
+                  <div><dt>{cur.soc ? "Made" : "Services"}</dt><dd>{cur.services}</dd></div>
+                  {cur.status && <div><dt>Status</dt><dd>{cur.status}</dd></div>}
+                </dl>
+              </header>
+
+              <figure className={`wk-hero${cur.soc ? " is-soc" : ""}`} ref={hero}
+                style={{ aspectRatio: ar(cur), "--ar": cur.cover ? cur.cover.w / cur.cover.h : 1.6, backgroundImage: cur.cover ? `url(${smallOf(cur.cover.src)})` : undefined } as CSSProperties}>
+                {cur.cover
+                  ? <Cover it={cur} sizes={HERO_SIZES} high alt={`${cur.name}${cur.soc ? ", social post" : ", the site on screen"}`} />
+                  : <span className="wk-private">Behind a sign-in</span>}
+              </figure>
+
+              <div className="wk-case-rest">
+                <section className="wk-about wk-a">
+                  <p className="sc-label">[The project]</p>
+                  <div>
+                    <p className="wk-lead">{cur.about}</p>
+                    {cur.url && <a className="sc-pill" href={cur.url} target="_blank" rel="noreferrer">Visit {cur.urlLabel} <i aria-hidden="true"><Arrow /></i></a>}
+                    {!cur.url && !cur.soc && <Link className="sc-pill" href="/contact">Ask for a walkthrough <i aria-hidden="true"><Arrow /></i></Link>}
+                  </div>
+                </section>
+
+                {cur.site && (
+                  <section className="wk-site" aria-label="The site, top to bottom">
+                    <div className="wk-site-in">
+                      <div className="wk-site-txt">
+                        <p className="sc-label">[The site, top to bottom]</p>
+                        <p className="wk-site-h">The home page as it is live, every section in order.</p>
+                        <span className="wk-pct" aria-hidden="true">0%</span>
+                      </div>
+                      <div className="wk-win">
+                        <div className="wk-win-bar"><i /><i /><i /><span>{cur.urlLabel}</span></div>
+                        <div className="wk-win-v">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={cur.site.src} width={cur.site.w} height={cur.site.h} alt={`${cur.name}, the home page from top to bottom`} decoding="async" draggable={false} />
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                )}
+
+                {cur.soc && (
+                  <section className="wk-posts" aria-label="The posts and reels">
+                    {cur.posts.map((m) => (
+                      <span key={m.src} className="wk-post" style={{ aspectRatio: `${m.w} / ${m.h}` }}>
+                        {m.video
+                          ? <CanvasReel src={m.video} poster={m.src} label={`${cur.name} reel`} />
+                          // eslint-disable-next-line @next/next/no-img-element
+                          : <img src={m.src} width={m.w} height={m.h} alt={`${cur.name}, social post`} loading="lazy" decoding="async" />}
+                      </span>
+                    ))}
+                  </section>
+                )}
+
+                {next && (
+                  <a className="wk-next" href={href(next)} data-cursor="View project" onClick={(e) => openCase(next.id, e.currentTarget.querySelector(".wk-next-p"), e)}>
+                    <span className="wk-next-t">
+                      <span className="sc-label">[Next project]</span>
+                      <span className="wk-next-name">{next.name}</span>
+                      <span className="wk-kind">{next.kind}{next.place ? `, ${next.place}` : ""}</span>
+                    </span>
+                    <span className="wk-next-p" style={{ aspectRatio: ar(next) }}><Cover it={next} /></span>
+                  </a>
+                )}
+              </div>
+            </div>
           </div>
-        </section>
+        </div>
       )}
-    </div>
+    </>
   );
 }

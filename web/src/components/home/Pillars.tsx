@@ -7,13 +7,14 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { PILLARS, STRATEGY } from "@/lib/content";
 import { finePointer, follower, reveal } from "./motion";
+import Arrow from "@/components/ui/Arrow";
 
 type Media = { video?: string; poster?: string; site?: string; ask?: string; meta: string };
 const MEDIA: Record<string, Media> = {
-  brand: { video: "/hero/reels/sc1.mp4", poster: "/hero/posters/sc1.jpg", meta: "Identity, campaigns and content, made in-house." },
-  marketing: { video: "/hero/reels/sc7.mp4", poster: "/hero/posters/sc7.jpg", meta: "Social, reels and paid campaigns." },
-  digital: { site: "/work/scroll/aurica.webp", meta: "Websites and search, Aurica Ceramica." },
-  ai: { ask: "What should run on its own?", meta: "Assistants, follow-ups and reporting." },
+  tech: { ask: "What should we build for you?", meta: "Soconn · websites, apps and stores, designed and built in-house" },   // a prompt like AI and automation, not a site capture (user ask 2026-12-15)
+  ai: { ask: "Ask your business anything.", meta: "Soconn’s AI · agents, copilots and support on your own data" },
+  automation: { ask: "What should run on its own?", meta: "Soconn · leads, follow-ups, CRMs and dashboards that run themselves" },
+  growth: { video: "/hero/reels/sc7.mp4", poster: "/hero/posters/sc7.jpg", meta: "Brand, UI/UX and campaigns." },
 };
 
 export default function Pillars() {
@@ -55,7 +56,8 @@ export default function Pillars() {
       });
       if (!k || !row) { box.removeAttribute("data-on"); return; }
       box.style.setProperty("--world", getComputedStyle(row).getPropertyValue("--world"));
-      box.toggleAttribute("data-ai", k === "ai");
+      box.toggleAttribute("data-ai", !!MEDIA[k].ask);
+      if (MEDIA[k].ask) (box.querySelector(".hp-ask-t") as HTMLElement).textContent = MEDIA[k].ask!;
       (box.querySelector(".hp-meta b span") as HTMLElement).textContent = row.dataset.label!;
       (box.querySelector(".hp-meta > span") as HTMLElement).textContent = MEDIA[k].meta;
       box.setAttribute("data-on", "");
@@ -100,14 +102,14 @@ export default function Pillars() {
     <section ref={ref} id="services" className="hm pl" data-theme aria-labelledby="pl-title">
       <div className="hm-head" data-in>
         <p className="sc-eyebrow"><b>(02)</b> What we do</p>
-        <p className="sc-label hm-head-r">Four pillars, planned together</p>
+        <p className="sc-label hm-head-r">Planned together, built in-house</p>
       </div>
 
       <div className="pl-intro">
-        <h2 id="pl-title" className="sc-display" data-in>Four pillars,<br /><i>one</i> foundation.</h2>
+        <h2 id="pl-title" className="sc-title" data-in>Four disciplines,<br /><i>one</i> team.</h2>
         <div className="pl-aside" data-in>
-          <p className="sc-body">{STRATEGY.line} Strategy connects the four, so the brand, the marketing, the website and the systems pull in the same direction.</p>
-          <Link className="sc-link" href="/services">All services <i aria-hidden="true">↗</i></Link>
+          <p className="sc-body">{STRATEGY.line} Strategy ties the four together, so the product, the intelligence, the systems and the growth all pull the same way. Start with one; the others are already in the room.</p>
+          <Link className="sc-link" href="/services">All services <i aria-hidden="true"><Arrow /></i></Link>
         </div>
       </div>
 
@@ -119,7 +121,7 @@ export default function Pillars() {
               <span className="pl-n">{p.n}</span>
               <span className="pl-title">{p.title}</span>
               <span className="pl-line">{p.headline}</span>
-              <span className="pl-arrow" aria-hidden="true">↗</span>
+              <span className="pl-arrow" aria-hidden="true"><Arrow /></span>
             </Link>
           </li>
         ))}
@@ -134,7 +136,7 @@ export default function Pillars() {
               : m.site ? <img key={k} data-k={k} className="hp-site" data-src={m.site} alt="" decoding="async" />
               : null)}
           </div>
-          <p className="hp-ask">{MEDIA.ai.ask}<span className="hp-caret" /></p>
+          <p className="hp-ask"><span className="hp-ask-t">{MEDIA.ai.ask}</span><span className="hp-caret" /></p>
           <p className="hp-meta"><b><i /><span /></b><span /></p>
         </div>
       </div>

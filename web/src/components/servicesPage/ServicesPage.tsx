@@ -1,27 +1,71 @@
 "use client";
 
-/* /services — layout and motion after madeinevolve.com/services, with Soconn's own content.
-   One pinned scene:
-   A. intro: service names in a row, a four-column grid (labels, lists, image card, paragraph)
-   B. the card opens to full screen; the names spread across the top and turn white
-   C. scroll steps through the five services: the image dissolves grain by grain into the next,
-      the active name lights up with its deliverables and a large statement sits at the bottom
-   then a black panel of overlapping dotted circles and the footer. */
-import { useEffect, useRef } from "react";
+/* /services (user asks 2026-12-15, after avivashishta.com/projects, measured on it at 1440 x 810):
+   1. opening: the card with Ahmedabad (the picture the transition lands in), "Services" huge, the line and the coordinates
+   2. What we do: the statement, lit word by word as it scrolls through
+   3. the four pillars as the reference's case cards: each pins 96 px down, 18 px lower than the one before; as the next
+      slides over, the one underneath eases back 5 % and dims. A card says only what a visitor needs (user ask
+      2026-12-16): the title, what it is, what we provide, a link to the pillar's page (which carries the process and the
+      details), and a browser frame of photographs that cross-fade and settle from a zoom
+   4. where we work: a globe with the studio, the client cities and the visitor, and the call hours in their time (Reach.tsx)
+   5. one call to action: book a call (Reach.tsx)
+   6. the shared close: the footer, with its line and the Let's talk bar
+   The order follows the conversion flow the user gave (2026-12-16): Attention (1), Interest (2), Desire (3), Trust (4),
+   Action (5).
+   Below 1001 px and with reduced motion: the same cards, one after another, unpinned. */
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { PROJECTS, PILLARS, SERVICE_PAGE, STRATEGY } from "@/lib/content";
+import { gsap, ScrollTrigger, prefersReduced } from "@/lib/gsap";
+import { PILLARS, SERVICE_PAGE, type Pillar } from "@/lib/content";
 import Footer from "@/components/Footer";
-import PageHeader from "@/components/PageHeader";
-import { createStage, type Stage } from "./dissolve";
+import Header from "@/components/Header";
+import PageOpen from "@/components/PageOpen";
+import Reach from "./Reach";
+import dynamic from "next/dynamic";
+// three.js is big: the meadow loads after the page, on the client only (the card shows its sky colour until then)
+const Meadow = dynamic(() => import("./Meadow"), { ssr: false });
+import { reveal } from "@/components/home/motion";
+import Arrow from "@/components/ui/Arrow";
 
-const AREAS = SERVICE_PAGE.areas.map((a) => ({ ...a, svc: PILLARS.find((p) => p.key === a.key)! }));
-const ROMAN = ["I", "II", "III", "IV"];
-// four overlapping pillar circles around a strategy core: [cx, cy, r] in a 1400 × 760 box, labels on each circle's top
-const CIRCLES: [number, number, number][] = [
-  [330, 500, 250], [570, 420, 310], [830, 420, 310], [1070, 500, 250],
-];
-const CORE: [number, number, number] = [700, 470, 74];
+/* four free-licence photographs per pillar (Unsplash, picked 2026-12-15 for the mood of each pillar; user ask: no
+   Soconn site images here) */
+const SHOTS = (k: Pillar["key"]) => [1, 2, 3, 4].map((n) => `/services/${k}-${n}.webp`);
+
+/* the browser frame: the photographs cross-fade every 3.2 s while on screen, each settling from a slight zoom */
+function Shots({ p }: { p: Pillar }) {
+  const list = SHOTS(p.key), ref = useRef<HTMLElement>(null);
+  const [on, setOn] = useState(0);
+  useEffect(() => {
+    if (prefersReduced()) return;
+    let id = 0;
+    const io = new IntersectionObserver(([e]) => {
+      clearInterval(id);
+      if (e.isIntersecting) id = window.setInterval(() => setOn((k) => (k + 1) % list.length), 3200);
+    });
+    io.observe(ref.current!);
+    return () => { io.disconnect(); clearInterval(id); };
+  }, [list.length]);
+  return (
+    <figure className="svc-shots" ref={ref}>
+      <div className="svc-browser">
+        <div className="svc-bar" aria-hidden="true"><i /><i /><i /></div>
+        <div className="svc-view">
+          {list.map((src, k) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={src} src={src} alt="" loading="lazy" decoding="async" data-on={k === on ? "" : undefined} />
+          ))}
+        </div>
+        <div className="svc-dots">
+          {list.map((src, k) => <button key={src} type="button" aria-label={`Picture ${k + 1} of ${list.length}`} aria-pressed={k === on} onClick={() => setOn(k)} />)}
+        </div>
+      </div>
+      <figcaption className="svc-cap"><Link href={`/services/${p.slug}`}>Explore {p.short}<i aria-hidden="true"><Arrow /></i></Link></figcaption>
+    </figure>
+  );
+}
+
+/* text split into words, for the scroll-lit statement and the heading that rises in */
+const words = (t: string) => t.split(" ").map((w, i) => <span className="w" key={i}>{w} </span>);
 
 export default function ServicesPage() {
   const root = useRef<HTMLDivElement>(null);
@@ -32,225 +76,80 @@ export default function ServicesPage() {
     window.__lenis?.start();
     window.scrollTo(0, 0);
 
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const stageEl = el.querySelector<HTMLElement>(".svp-stage")!;
-    const media = el.querySelector<HTMLElement>(".svp-media")!;
-    const canvas = el.querySelector<HTMLCanvasElement>(".svp-canvas")!;
-    const imgs = [...el.querySelectorAll<HTMLImageElement>(".svp-src")];
-    const card = el.querySelector<HTMLElement>(".svp-card")!;
-    const names = [...el.querySelectorAll<HTMLElement>(".svp-name")];
+    const offReveal = reveal(el);
+    const cards = [...el.querySelectorAll<HTMLElement>(".svc")];
+    const big = matchMedia("(min-width: 1001px) and (prefers-reduced-motion: no-preference)");   // as services.css
 
-    let stage: Stage | null = null;
-    if (!reduce) stage = createStage(canvas, imgs);
-    if (!stage) el.classList.add("no-gl");
-
-    // which service is lit (DOM classes only: no React re-render inside the scroll loop)
-    let active = -1;
-    const setActive = (i: number) => {
-      if (i === active) return;
-      active = i;
-      el.querySelectorAll(".svp-name").forEach((n, k) => n.classList.toggle("is-on", k === i));
-      el.querySelectorAll(".svp-line").forEach((n, k) => n.classList.toggle("is-on", k === i));
-      el.querySelectorAll(".svp-src").forEach((n, k) => n.classList.toggle("is-on", k === i));
-    };
-
-    const mm = gsap.matchMedia();
-    mm.add({ isMob: "(max-width: 760px)", motion: "(prefers-reduced-motion: no-preference)" }, (ctx) => {
-      const { isMob, motion } = ctx.conditions as { isMob: boolean; motion: boolean };
-      if (!motion) { setActive(0); return; }
-      el.classList.add("is-motion");
-
-      // card rect → clip insets on the full-screen media
-      const clip = { t: 0, r: 0, b: 0, l: 0 };
-      const measure = () => {
-        const s = stageEl.getBoundingClientRect(), c = card.getBoundingClientRect();
-        return { t: c.top - s.top, r: s.right - c.right, b: Math.max(0, s.bottom - c.bottom), l: c.left - s.left };
-      };
-      const applyClip = () => {
-        media.style.clipPath = `inset(${clip.t.toFixed(1)}px ${clip.r.toFixed(1)}px ${clip.b.toFixed(1)}px ${clip.l.toFixed(1)}px)`;
-      };
-      // names: from a centred group to spread edge to edge
-      const spread = () => {
-        gsap.set(names, { clearProps: "transform" });
-        if (isMob) return names.map(() => 0);
-        const row = el.querySelector<HTMLElement>(".svp-names")!.getBoundingClientRect();
-        const rs = names.map((n) => n.getBoundingClientRect());
-        const pad = Math.max(4, row.width * 0.004);
-        const free = row.width - pad * 2 - rs.reduce((a, r) => a + r.width, 0);
-        let x = row.left + pad;
-        return rs.map((r) => { const dx = x - r.left; x += r.width + free / (rs.length - 1); return dx; });
-      };
-      let dxs = spread();
-      const onRefresh = () => { dxs = spread(); };
-      ScrollTrigger.addEventListener("refreshInit", onRefresh);
-
-      const prog = { v: 0 };
-      const render = () => {
-        stage?.set(prog.v);
-        setActive(Math.min(AREAS.length - 1, Math.floor(prog.v + 0.5)));
-      };
-
-      const tl = gsap.timeline({ defaults: { ease: "none" } });
-      // A → B: open the card, retire the grid, spread and light the names
-      tl.fromTo(clip, { t: () => measure().t, r: () => measure().r, b: () => measure().b, l: () => measure().l },
-        { t: 0, r: 0, b: 0, l: 0, duration: 1, ease: "power2.inOut", onUpdate: applyClip, onStart: applyClip }, 0);
-      tl.to(".svp-grid", { y: () => -window.innerHeight * 0.12, autoAlpha: 0, duration: 0.55, ease: "power1.in" }, 0);
-      // phones keep the names wrapped in place (a transform would also re-anchor the deliverables list)
-      if (!isMob) names.forEach((n, i) => tl.to(n, { x: () => dxs[i], duration: 1, ease: "power2.inOut" }, 0));
-      tl.to(".svp-names", { color: "#f8f8f6", duration: 0.35 }, 0.45);
-      tl.to(".svp-shade", { opacity: 1, duration: 0.6 }, 0.4);
-      // C: hold on each service, then dissolve to the next
-      tl.to({}, { duration: 0.7 });
-      for (let i = 1; i < AREAS.length; i++) {
-        tl.to(prog, { v: i, duration: 1, ease: "power1.inOut", onUpdate: render });
-        tl.to({}, { duration: 0.7 });
-      }
-
-      const units = tl.duration();
-      const st = ScrollTrigger.create({
-        trigger: stageEl,
-        start: "top top",
-        end: () => "+=" + window.innerHeight * units * 0.85,
-        pin: true,
-        scrub: 0.6,
-        animation: tl,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          const t = self.progress * units;
-          el.classList.toggle("is-stage", t > 0.85);
-          // white header over the images and the black close that follows
-          el.classList.toggle("head-light", t > 0.5);
-        },
+    /* as the next card slides over one, it eases back 5 % and dims (the reference's --cover, 0 to 1) */
+    let raf = 0;
+    const cover = () => {
+      raf = 0;
+      cards.forEach((c, i) => {
+        const n = cards[i + 1];
+        if (!n || !big.matches) { c.style.removeProperty("--cover"); return; }
+        const r = c.getBoundingClientRect(), start = r.top + c.offsetHeight + 14, stop = parseFloat(getComputedStyle(n).top);
+        const t = n.getBoundingClientRect().top;
+        c.style.setProperty("--cover", Math.min(1, Math.max(0, (start - t) / (start - stop))).toFixed(3));
       });
-      render();
-      applyClip();
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(cover); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    cover();
 
-      // black panel: circles settle in, labels follow
-      const venn = el.querySelector(".svp-venn")!;
-      gsap.fromTo(venn.querySelectorAll(".svp-c, .svp-core"), { scale: 0.82, opacity: 0, transformOrigin: "50% 50%" },
-        { scale: 1, opacity: 1, duration: 1.6, ease: "power3.out", stagger: 0.08, scrollTrigger: { trigger: venn, start: "top 75%" } });
-      gsap.fromTo(venn.querySelectorAll(".svp-lab"), { opacity: 0, y: 8 },
-        { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", stagger: 0.08, delay: 0.5, scrollTrigger: { trigger: venn, start: "top 75%" } });
+    const ctx = gsap.context(() => {
+      if (prefersReduced()) return;
+      /* What we do: the statement lights up word by word as it scrolls through, the heading's words rise out of a blur */
+      gsap.fromTo(el.querySelectorAll(".svp-state .w"), { opacity: 0.16 }, { opacity: 1, ease: "none", stagger: 0.1,
+        scrollTrigger: { trigger: ".svp-state", start: "top 82%", end: "bottom 45%", scrub: true } });
+      gsap.from(el.querySelectorAll(".svc-head .w"), { yPercent: 70, opacity: 0, filter: "blur(10px)", duration: 1, ease: "power3.out", stagger: 0.07,
+        scrollTrigger: { trigger: ".svc-head", start: "top 85%", once: true } });
+    }, el);
 
-      return () => {
-        ScrollTrigger.removeEventListener("refreshInit", onRefresh);
-        st.kill(); tl.kill();
-        media.style.clipPath = "";
-        gsap.set(names, { clearProps: "x" });
-        gsap.set([".svp-grid", ".svp-names", ".svp-shade"], { clearProps: "all" });
-        el.classList.remove("is-motion", "is-stage", "head-light");
-      };
-    });
-
-    // images decode after first paint: re-measure once they are in
-    const refresh = () => ScrollTrigger.refresh();
+    const refresh = () => { cover(); ScrollTrigger.refresh(); };
     window.addEventListener("load", refresh);
     document.fonts?.ready.then(refresh);
-
     return () => {
-      window.removeEventListener("load", refresh);
-      mm.revert();
-      stage?.destroy();
+      window.removeEventListener("load", refresh); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf); offReveal(); ctx.revert();
     };
   }, []);
 
   return (
-    <div className="svp" ref={root}>
-      <PageHeader />
+    <div className="svp sc-page" ref={root}>
+      <Header />
 
       <main>
-        <h1 className="sr-only">What Soconn Media does: brand and creative, marketing and growth, digital and search, AI and automation</h1>
+        <PageOpen at="/services" title="Services" label="What we do" lede="Four connected pillars on one strategy, planned together and made in-house."
+          scene={<><Meadow /><span className="sc-open-shade" /></>} />
 
-        <section className="svp-stage" aria-label="Our services">
-          <div className="svp-media" aria-hidden="true">
-            <canvas className="svp-canvas" />
-            {AREAS.map((a, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={a.key} className={`svp-src ${i === 0 ? "is-on" : ""}`} src={a.img} alt="" crossOrigin="anonymous" />
-            ))}
-            <div className="svp-shade" />
-          </div>
+        <section className="svp-intro" aria-label="What the services are for">
+          <p className="sc-label" data-in="">[What we do]</p>
+          <p className="sc-statement svp-state">
+            {words(SERVICE_PAGE.intro)}<em>{words(SERVICE_PAGE.intro2)}</em>{words(SERVICE_PAGE.intro3)}
+          </p>
+        </section>
 
-          <div className="svp-names">
-            {AREAS.map((a, i) => (
-              <div className={`svp-name ${i === 0 ? "is-on" : ""}`} key={a.key}>
-                <span className="svp-name-t">{a.name}<sup>{i + 1}</sup></span>
-                <div className="svp-sub">
-                  <ul>{a.svc.deliver.slice(0, 6).map((d) => <li key={d}>{d}</li>)}</ul>
-                  <Link href={`/services/${a.svc.slug}`} className="svp-explore">Explore {a.svc.title}</Link>
+        <section className="svc-stack" aria-label="The four pillars">
+          <h2 className="svc-head">{words("Four pillars,")}<i>{words("one")}</i>{words("strategy")}</h2>
+          <div className="svc-cases">
+            {PILLARS.map((p, i) => (
+              <article className="svc" data-world={p.key} key={p.key} id={p.slug} style={{ "--i": i } as React.CSSProperties}>
+                <div className="svc-text">
+                  <div className="svc-top"><span className="svc-n">{p.n}</span><span className="svc-kicker">Made in-house</span></div>
+                  <h3 className="svc-t"><Link href={`/services/${p.slug}`}><span>{p.title}</span></Link></h3>
+                  <p className="svc-copy">{p.copy}</p>
+                  <ul className="svc-chips" aria-label="What we provide">{p.deliver.map((d) => <li key={d}>{d}</li>)}</ul>
                 </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="svp-grid">
-            <div className="svp-row">
-              <span className="svp-label">Main Areas</span>
-              <ul className="svp-list">{AREAS.map((a) => <li key={a.key}>{a.svc.title}</li>)}</ul>
-            </div>
-            <div className="svp-row">
-              <span className="svp-label">Selected Work</span>
-              <ul className="svp-list">{PROJECTS.map((p) => <li key={p.id}>{p.name}</li>)}</ul>
-            </div>
-            <div className="svp-card" aria-hidden="true" style={{ backgroundImage: `url(${AREAS[0].img})` }} />
-            <div className="svp-copy">
-              <p>{SERVICE_PAGE.intro}</p>
-              <p className="i2">{SERVICE_PAGE.intro2}</p>
-              <p className="i3">{SERVICE_PAGE.intro3}</p>
-            </div>
-          </div>
-
-          <div className="svp-lines">
-            {AREAS.map((a, i) => (
-              <p className={`svp-line ${i === 0 ? "is-on" : ""}`} key={a.key}>
-                {a.line.map((wd, k) =>
-                  wd.s ? <small key={k}>{wd.t}</small> : <span key={k}>{wd.t} </span>,
-                )}
-              </p>
+                <Shots p={p} />
+              </article>
             ))}
           </div>
         </section>
 
-        {/* reduced motion / no script: the services as plain blocks */}
-        <section className="svp-static" aria-label="Services in detail">
-          {AREAS.map((a, i) => (
-            <article key={a.key}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={a.img} alt="" loading="lazy" />
-              <h2>{a.svc.title}<sup>{i + 1}</sup></h2>
-              <ul>{a.svc.deliver.map((d) => <li key={d}>{d}</li>)}</ul>
-              <p>{a.line.map((wd) => wd.t).join(" ")}</p>
-              <Link href={`/services/${a.svc.slug}`} className="svp-explore">Explore {a.svc.title}</Link>
-            </article>
-          ))}
-        </section>
-
-        <section className="svp-venn" aria-label="How the services connect">
-          <p className="svp-venn-k">[How it connects]</p>
-          <svg viewBox="0 0 1400 760" role="img" aria-label="Four overlapping circles, one per pillar, around a core of strategy">
-            {CIRCLES.map(([cx, cy, r], i) => (
-              <g key={i}>
-                <circle className="svp-c" cx={cx} cy={cy} r={r} />
-                <g transform={`translate(${cx} ${cy - r})`}>
-                  <g className="svp-lab">
-                    <circle r="3.2" />
-                    <text x={i === CIRCLES.length - 1 ? -12 : 12} y="-10" textAnchor={i === CIRCLES.length - 1 ? "end" : "start"}>
-                      <tspan className="svp-lab-l">{ROMAN[i]}. {AREAS[i].svc.title.toUpperCase()}</tspan>
-                      <tspan className="svp-lab-s">{ROMAN[i]}. {AREAS[i].name}</tspan>
-                    </text>
-                  </g>
-                </g>
-              </g>
-            ))}
-            <g className="svp-core">
-              <circle className="svp-core-c" cx={CORE[0]} cy={CORE[1]} r={CORE[2]} />
-              <text x={CORE[0]} y={CORE[1] + 5} textAnchor="middle">{STRATEGY.title.toUpperCase()}</text>
-            </g>
-          </svg>
-          <p className="svp-venn-note">{STRATEGY.copy}</p>
-          <Footer base="/" className="svp-footer" />
-        </section>
+        <Reach />
       </main>
+      <Footer />
     </div>
   );
 }

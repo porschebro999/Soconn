@@ -21,6 +21,7 @@ const ContactForm = forwardRef<HTMLInputElement, { idPrefix?: string }>(function
   const [vals, setVals] = useState<Record<Field, string>>({ name: "", phone: "", email: "" });
   const [interest, setInterest] = useState<string[]>([]);
   const [message, setMessage] = useState("");
+  const [when, setWhen] = useState(""); // the call the server booked with a Meet link, if any
   const [errs, setErrs] = useState<Partial<Record<Field, string>>>({});
   const [status, setStatus] = useState<Status>("idle");
   const id = (k: string) => `${idPrefix}-${k}`;
@@ -50,8 +51,8 @@ const ContactForm = forwardRef<HTMLInputElement, { idPrefix?: string }>(function
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...vals, interest, message }),
       });
-      if (r.ok) { setStatus("sent"); return; }
       const j = await r.json().catch(() => ({}));
+      if (r.ok) { setWhen(j.meet ? j.when : ""); setStatus("sent"); return; }
       if (j?.fallback) { window.location.href = mailtoHref(); setStatus("mailto"); return; }
       setStatus("error");
     } catch {
@@ -65,6 +66,7 @@ const ContactForm = forwardRef<HTMLInputElement, { idPrefix?: string }>(function
     return (
       <div className="cp-done" role="status">
         <p className="cp-done-h">{status === "sent" ? "Thank you. We’ll be in touch shortly." : "Your email app should now be open with your details."}</p>
+        {status === "sent" && when && <p className="cp-done-s">We’ve booked a call for {when}. The invite with the Google Meet link is on its way to {vals.email}.</p>}
         {status === "mailto" && <p className="cp-done-s">If it didn’t open, write to <a href={mailtoHref()}>{CONTACT.email}</a>.</p>}
         <button type="button" className="b-sec cp-again" onClick={reset}>Send another</button>
       </div>

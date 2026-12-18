@@ -9,7 +9,14 @@ import { gsap, ScrollTrigger, prefersReduced } from "@/lib/gsap";
 
 export function skyMotion(scope: HTMLElement) {
   scope.querySelectorAll<HTMLElement>(".sc-sky").forEach((s) => {
-    ScrollTrigger.create({ trigger: s, start: "top bottom", end: "bottom top", toggleClass: "is-live" });
+    /* petals and grain run only while the frame is really on screen. An IntersectionObserver, not a ScrollTrigger
+       range: a frame inside a pinned section (how we work) stays on screen for the whole pin, and a scroll range
+       measured on the page ended partway through it, switching the petals off at steps 4 and 5 */
+    gsap.context(() => {
+      const io = new IntersectionObserver(([e]) => s.classList.toggle("is-live", e.isIntersecting));
+      io.observe(s);
+      return () => io.disconnect();
+    });
     if (prefersReduced()) return;
     const range = { trigger: s, start: "top bottom", end: "bottom top", scrub: true };
     const sky = s.querySelector(".sc-sky-layer");

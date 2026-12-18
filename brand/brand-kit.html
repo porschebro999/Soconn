@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Soconn — Brand kit</title>
+<style>
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;src:url(fonts/InstrumentSerif-Regular.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;src:url(fonts/InstrumentSerif-Italic.woff2) format("woff2")}
+@font-face{font-family:"Geist Mono";font-style:normal;font-weight:400;src:url(fonts/GeistMono-Regular.woff2) format("woff2")}
+@page{size:297mm 210mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Instrument Serif",Georgia,serif;color:#111;background:#F3F3F1}
+.pg{width:297mm;height:210mm;padding:16mm 18mm 14mm;position:relative;overflow:hidden;page-break-after:always;display:flex;flex-direction:column}
+.pg:last-child{page-break-after:auto}
+.lab{font:400 8.5pt/1.3 "Geist Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#6E6E73}
+.lab b{font-weight:400;color:#111}
+.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9mm}
+h2{font:400 44pt/.92 "Instrument Serif";letter-spacing:-.035em}
+h2 i,h1 i{font-style:italic}
+h3{font:400 17pt/1.04 "Instrument Serif";letter-spacing:-.02em;margin-bottom:2mm}
+p{font:400 11.5pt/1.35 "Instrument Serif";letter-spacing:-.005em}
+.dim{color:#6E6E73}
+.foot{position:absolute;left:18mm;right:18mm;bottom:9mm;display:flex;justify-content:space-between}
+.grid{display:grid;gap:6mm}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;vertical-align:baseline;padding:2.1mm 3mm 2.1mm 0;border-bottom:.3mm solid rgba(17,17,17,.12)}
+th{font:400 7.5pt/1.2 "Geist Mono";letter-spacing:.1em;text-transform:uppercase;color:#6E6E73;font-weight:400}
+td{font:400 10.5pt/1.25 "Instrument Serif"}
+td code,code{font:400 8.5pt/1.3 "Geist Mono";color:#111}
+.sw{border-radius:3.5mm;height:30mm;padding:3.5mm;display:flex;flex-direction:column;justify-content:space-between;border:.3mm solid rgba(17,17,17,.08)}
+.sw .n{font:400 13pt/1 "Instrument Serif";letter-spacing:-.01em}
+.sw .v{font:400 7.5pt/1.35 "Geist Mono";letter-spacing:.06em;text-transform:uppercase}
+.pill{display:inline-flex;align-items:center;gap:2.5mm;border-radius:999px;background:#111;color:#F3F3F1;font:400 13pt/1 "Instrument Serif";letter-spacing:-.02em;padding:0 5.5mm;height:11mm}
+.cover{background:linear-gradient(180deg,#005EEA,#56BAFC);color:#fff}
+.cover .lab{color:rgba(255,255,255,.8)}
+</style>
+</head>
+<body>
+
+<!-- 1 cover -->
+<section class="pg cover">
+  <div class="top"><span class="lab" style="color:#fff">Soconn Media · Brand kit</span><span class="lab">December 2026 · v1</span></div>
+  <div style="margin-top:auto">
+    <div style="font:400 120pt/.9 'Instrument Serif';letter-spacing:-.04em">Soconn.</div>
+    <p style="font-size:30pt;line-height:1.05;letter-spacing:-.02em;margin-top:8mm;max-width:200mm">Ideas are easy. <i>Let’s ship yours.</i></p>
+    <p style="margin-top:8mm;max-width:150mm;color:rgba(255,255,255,.85)">The colours, type, spacing, buttons and motion of soconn.com, written down so anything new looks like it came from the same studio. Every value here is the one the site uses (web/src/app/system.css).</p>
+  </div>
+</section>
+
+<!-- 2 contents & principles -->
+<section class="pg">
+  <div class="top"><span class="lab"><b>(00)</b> Contents</span><span class="lab">Soconn brand kit</span></div>
+  <div class="grid" style="grid-template-columns:1.1fr 1fr;gap:16mm;flex:1">
+    <div>
+      <h2>One studio,<br><i>one look.</i></h2>
+      <p style="margin-top:8mm;max-width:120mm">Paper and ink, one serif for everything you read, one small mono for labels, and four colours that each belong to a part of the business. The painted sky is the signature surface. Nothing else is needed.</p>
+    </div>
+    <table>
+      <tr><th>No.</th><th>Section</th><th>Page</th></tr>
+      <tr><td><code>01</code></td><td>Wordmark</td><td>3</td></tr>
+      <tr><td><code>02</code></td><td>Colour</td><td>4</td></tr>
+      <tr><td><code>03</code></td><td>Typefaces (and where to download them)</td><td>5</td></tr>
+      <tr><td><code>04</code></td><td>Type scale: sizes, leading, tracking</td><td>6</td></tr>
+      <tr><td><code>05</code></td><td>Header and navigation</td><td>7</td></tr>
+      <tr><td><code>06</code></td><td>Buttons, links and hover</td><td>8</td></tr>
+      <tr><td><code>07</code></td><td>Space, grid and shape</td><td>9</td></tr>
+      <tr><td><code>08</code></td><td>Motion</td><td>10</td></tr>
+      <tr><td><code>09</code></td><td>Voice and imagery</td><td>11</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span class="lab">soconn.com</span><span class="lab">02</span></div>
+</section>
+
+<!-- 3 wordmark -->
+<section class="pg">
+  <div class="top"><span class="lab"><b>(01)</b> Wordmark</span><span class="lab">Soconn brand kit</span></div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:6mm">
+    <div class="sw" style="height:58mm;background:#F3F3F1;justify-content:center;align-items:center"><span style="font:400 46pt/.95 'Instrument Serif';letter-spacing:-.03em">Soconn.</span></div>
+    <div class="sw" style="height:58mm;background:#111;color:#F3F3F1;justify-content:center;align-items:center"><span style="font:400 46pt/.95 'Instrument Serif';letter-spacing:-.03em">Soconn.</span></div>
+    <div class="sw" style="height:58mm;background:#2F55FF;color:#fff;justify-content:center;align-items:center"><span style="font:400 46pt/.95 'Instrument Serif';letter-spacing:-.03em">Soconn.</span></div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10mm;margin-top:9mm">
+    <div><h3>How it is set</h3><p>“Soconn” and a full stop, in Instrument Serif Regular, tracking −0.03em, line height 0.95. In the header: 42 px (30 px compact), 32 px on phones (24 px compact).</p></div>
+    <div><h3>Colours it may take</h3><p>Ink #111111 on paper, paper #F3F3F1 on ink, white on brand blue #2F55FF or on the sky. Never in red or yellow, never outlined, never stretched.</p></div>
+    <div><h3>Space and size</h3><p>Keep clear space of one cap height of the “S” on every side. Smallest use: 18 px on screen, 8 mm in print. On hover in the header it is replaced by the promise: “We build products. Add intelligence. Automate the work.”</p></div>
+  </div>
+  <div class="foot"><span class="lab">soconn.com</span><span class="lab">03</span></div>
+</section>
+
+<!-- 4 colour -->
+<section class="pg">
+  <div class="top"><span class="lab"><b>(02)</b> Colour</span><span class="lab">Tokens: --sc-*</span></div>
+  <p class="lab" style="margin-bottom:3mm">Base</p>
+  <div class="grid" style="grid-template-columns:repeat(6,1fr);gap:4mm">
+    <div class="sw" style="background:#F3F3F1"><span class="n">Paper</span><span class="v">#F3F3F1<br>243 243 241<br>--sc-paper · page</span></div>
+    <div class="sw" style="background:#E7E7E3"><span class="n">Paper deep</span><span class="v">#E7E7E3<br>231 231 227<br>frames, placeholders</span></div>
+    <div class="sw" style="background:#FFFFFF"><span class="n">Surface</span><span class="v">#FFFFFF<br>255 255 255<br>cards</span></div>
+    <div class="sw" style="background:#111;color:#F3F3F1"><span class="n">Ink</span><span class="v">#111111<br>17 17 17<br>text, pills, dark sections</span></div>
+    <div class="sw" style="background:#6E6E73;color:#fff"><span class="n">Ink soft</span><span class="v">#6E6E73<br>110 110 115<br>secondary text (5:1)</span></div>
+    <div class="sw" style="background:#8E8E93;color:#fff"><span class="n">Ink mute</span><span class="v">#8E8E93<br>142 142 147<br>nav, inactive</span></div>
+  </div>
+  <p class="lab" style="margin:6mm 0 3mm">The four worlds — one per pillar, each with the colour that sits on it</p>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:4mm">
+    <div class="sw" style="background:#2F55FF;color:#fff"><span class="n">Brand blue · Technology</span><span class="v">#2F55FF · 47 85 255<br>text on it #FFFFFF<br>main accent, links, selection</span></div>
+    <div class="sw" style="background:#EF3B2D;color:#fff"><span class="n">Red · AI</span><span class="v">#EF3B2D · 239 59 45<br>text on it #FFFFFF</span></div>
+    <div class="sw" style="background:#FFC81A;color:#111"><span class="n">Yellow · Automation</span><span class="v">#FFC81A · 255 200 26<br>text on it #111111</span></div>
+    <div class="sw" style="background:#111;color:#F3F3F1"><span class="n">Ink · Growth</span><span class="v">#111111<br>text on it #F3F3F1</span></div>
+  </div>
+  <div class="grid" style="grid-template-columns:2fr 1fr 1fr;gap:4mm;margin-top:6mm">
+    <div class="sw" style="background:linear-gradient(180deg,#005EEA,#56BAFC);color:#fff"><span class="n">The sky</span><span class="v">#005EEA → #56BAFC, top to bottom · the opening card and the footer only</span></div>
+    <div class="sw" style="background:#9FB2FF"><span class="n">Blue, light</span><span class="v">#9FB2FF<br>the blue on dark or photo</span></div>
+    <div class="sw" style="background:#fff"><span class="n">Line</span><span class="v">rgba(17,17,17,.12)<br>rules and borders</span></div>
+  </div>
+  <p class="dim" style="margin-top:4mm;font-size:10pt">Rules: paper and ink carry every page. A world colour marks the part of the business something belongs to (a hover fill, a dot, a rule) and is never used for body text. Selected text is brand blue with white text. There is no pink anywhere.</p>
+  <div class="foot"><span class="lab">soconn.com</span><span class="lab">04</span></div>
+</section>
+
+<!-- 5 typefaces -->
+<section class="pg">
+  <div class="top"><span class="lab"><b>(03)</b> Typefaces</span><span class="lab">Two families, nothing else</span></div>
+  <div class="grid" style="grid-template-columns:1.4fr 1fr;gap:14mm;flex:1">
+    <div>
+      <p class="lab">Everything you read</p>
+      <div style="font:400 64pt/.95 'Instrument Serif';letter-spacing:-.035em;margin:3mm 0 2mm">Instrument Serif</div>
+      <div style="font:italic 400 40pt/1 'Instrument Serif';letter-spacing:-.02em">Regular and <i>Italic</i></div>
+      <div style="font:400 20pt/1.25 'Instrument Serif';margin-top:6mm;letter-spacing:-.01em">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; ₹ ↗ → “ ” ’ — –</div>
+      <p style="margin-top:6mm;max-width:130mm">Headings, sentences, body, buttons, navigation and numbers. One weight (400); emphasis is the italic, never bold.</p>
+      <p class="lab" style="margin-top:4mm">Download: <b>fonts.google.com/specimen/Instrument+Serif</b> · Open Font License</p>
+    </div>
+    <div>
+      <p class="lab">Small labels only</p>
+      <div style="font:400 30pt/1 'Geist Mono';margin:3mm 0 4mm;letter-spacing:-.01em">Geist Mono</div>
+      <div style="font:400 11pt/1.6 'Geist Mono';letter-spacing:.1em;text-transform:uppercase">(01) What we do<br>Step 03 · In development<br>19.0760° N, 72.8777° E</div>
+      <p style="margin-top:6mm">Uppercase, 11 px, tracking 0.1em, in ink soft. For section numbers in brackets, steps, statuses, coordinates and captions. Never for sentences.</p>
+      <p class="lab" style="margin-top:4mm">Download: <b>fonts.google.com/specimen/Geist+Mono</b> · Open Font License</p>
+      <p class="dim" style="margin-top:6mm;font-size:10pt">Web: both load through next/font (display: block). Fallbacks: Georgia, “Times New Roman”, serif; ui-monospace, Menlo, monospace.</p>
+    </div>
+  </div>
+  <div class="foot"><span class="lab">soconn.com</span><span class="lab">05</span></div>
+</section>
+
+<!-- 6 type scale -->
+<section class="pg">
+  <div class="top"><span class="lab"><b>(04)</b> Type scale</span><span class="lab">Sizes grow with the screen: min, preferred, max</span></div>
+  <table>
+    <tr><th>Role</th><th>Token</th><th>Size</th><th>Line height</th><th>Tracking</th><th>Sample</th></tr>
+    <tr><td>Display — section titles, one per section</td><td><code>--sc-t-display</code></td><td><code>clamp(48px, 7.2vw, 120px)</code></td><td><code>0.92</code></td><td><code>−0.035em</code></td><td style="font-size:30pt;line-height:.92;letter-spacing:-.035em">Four disciplines, <i>one</i></td></tr>
+    <tr><td>Statement — big paragraphs</td><td><code>--sc-t-statement</code></td><td><code>clamp(34px, 4.4vw, 68px)</code></td><td><code>1.04</code></td><td><code>−0.028em</code></td><td style="font-size:20pt;line-height:1.04;letter-spacing:-.028em">One brief. One team.</td></tr>
+    <tr><td>Sentence — the hero line</td><td><code>--sc-t-sentence</code></td><td><code>clamp(32px, 3.6vw, 52px)</code></td><td><code>1.1</code></td><td><code>−0.02em</code></td><td style="font-size:17pt;line-height:1.1;letter-spacing:-.02em">Bring the idea.</td></tr>
+    <tr><td>H3 — card and row titles</td><td><code>--sc-t-h3</code></td><td><code>clamp(28px, 2.6vw, 40px)</code></td><td><code>1.04</code></td><td><code>−0.02em</code></td><td style="font-size:15pt;letter-spacing:-.02em">Strategise</td></tr>
+    <tr><td>Nav, links, buttons</td><td><code>--sc-t-nav</code></td><td><code>26px</code> (pill 24, header pill 22)</td><td><code>1</code></td><td><code>−0.02em</code></td><td style="font-size:13pt;letter-spacing:-.02em">What We Do / Our Work</td></tr>
+    <tr><td>Body</td><td><code>--sc-t-body</code></td><td><code>clamp(19px, 1.45vw, 22px)</code></td><td><code>1.3</code></td><td><code>−0.01em</code></td><td>At most ~60 characters a line.</td></tr>
+    <tr><td>Small — serif captions</td><td><code>--sc-t-small</code></td><td><code>17px</code></td><td><code>1.3</code></td><td><code>0</code></td><td style="font-size:9.5pt">Caption under a picture</td></tr>
+    <tr><td>Figures — tabular numbers</td><td><code>--sc-t-number</code></td><td><code>clamp(36px, 3.4vw, 52px)</code></td><td><code>1</code></td><td><code>−0.02em</code></td><td style="font-size:17pt;font-variant-numeric:tabular-nums">02 / 05</td></tr>
+    <tr><td>Label — Geist Mono, uppercase</td><td><code>--sc-t-label</code></td><td><code>11px</code></td><td><code>1.2</code></td><td><code>+0.1em</code></td><td><span class="lab">(03) How we work</span></td></tr>
+  </table>
+  <p class="dim" style="margin-top:4mm;font-size:10pt">Headings use text-wrap: balance, paragraphs text-wrap: pretty, so no line ends on a single word. Never three competing sizes in one view. Print equivalents at A4: display 44–60 pt, statement 26 pt, body 11–12 pt, label 8 pt.</p>
+  <div class="foot"><span class="lab">soconn.com</span><span class="lab">06</span></div>
+</section>
+
+<!-- 7 header -->
+<section class="pg">
+  <div class="top"><span class="lab"><b>(05)</b> Header and navigation</span><span class="lab">The same on every page</span></div>
+  <div style="background:#fff;border-radius:4mm;padding:7mm 9mm;display:flex;justify-content:space-between;align-items:center;border:.3mm solid rgba(17,17,17,.08)">
+    <span style="font:400 30pt/.95 'Instrument Serif';letter-spacing:-.03em">Soconn.</span>
+    <span style="display:flex;align-items:center;gap:6mm"><span style="font:400 17pt/1 'Instrument Serif';letter-spacing:-.02em;color:#8E8E93">What We Do <span>/</span> Our Work <span>/</span> About</span><span class="pill" style="height:9mm;font-size:12.5pt">Let’s Talk ↗</span></span>
+  </div>
+  <table style="margin-top:7mm">
+    <tr><th>Part</th><th>Full bar (top of page)</th><th>Compact bar (after 80 px of scroll)</th><th>Phones (≤ 600 px)</th></tr>
+    <tr><td>Bar</td><td><code>height 68px · padding 26px 40px 0</code></td><td><code>height 54px · padding-top 0</code>, on a band in the colour of the section below, 1 px hairline at 12%</td><td><code>51px · padding 18px 20px 0</code> → <code>46px</code></td></tr>
+    <tr><td>Wordmark</td><td><code>42px / 0.95 · −0.03em</code></td><td>scaled to 0.715 (≈ 30px) from its left edge</td><td><code>32px</code>, scaled 0.75 when compact</td></tr>
+    <tr><td>Links</td><td><code>26px / 1 · −0.02em</code>, ink mute, “/” separators with 0.3em either side</td><td>links and button scaled to 0.8 from the right edge</td><td><code>19px</code> (17 / 15 / 13 below 480 / 400 / 350 px)</td></tr>
+    <tr><td>Let’s Talk pill</td><td><code>40px tall · padding 0 18px · 22px</code>, gap 0.35em to the arrow</td><td>scales with the links</td><td>moves to a floating pill, bottom right, 46 px tall</td></tr>
+    <tr><td>Behaviour</td><td colspan="3">Scrolling down past 240 px slides the bar away; scrolling up brings the compact bar back. All of it moves on one curve: 0.5 s, cubic-bezier(.22, 1, .36, 1). Each link fills with its world colour on hover (What We Do blue, Our Work red, About yellow); the current page keeps a 3 px rule in its colour.</td></tr>
+  </table>
+  <div class="foot"><span class="lab">soconn.com</span><span class="lab">07</span></div>
+</section>
+
+<!-- 8 buttons -->
+<section class="pg">
+  <div class="top"><span class="lab"><b>(06)</b> Buttons, links and hover</span><span class="lab">One call to action: Let’s Talk</span></div>
+  <div style="display:flex;gap:8mm;align-items:center;margin-bottom:8mm">
+    <span class="pill" style="height:14mm;font-size:16pt;padding:0 7.5mm">Start a project ↗</span>
+    <span class="pill" style="height:14mm;font-size:16pt;padding:0 7.5mm;background:radial-gradient(circle at 22% 70%,#2F55FF 0 60%,#111 61%);color:#fff">Start a project ↗</span>
+    <span class="pill" style="height:14mm;font-size:16pt;padding:0 7.5mm;background:#2F55FF;color:#fff">Start a project ↗</span>
+    <span style="font:400 17pt/1 'Instrument Serif';letter-spacing:-.02em;border-bottom:.3mm solid #111;padding-bottom:1.2mm">See the work ↗</span>
+  </div>
+  <table>
+    <tr><th>Element</th><th>Spec</th></tr>
+    <tr><td>Pill (primary)</td><td>Ink fill, paper text. <code>height 56px · padding 0 28px · radius 999px · Instrument Serif 24px / 1 · −0.02em</code>, 10 px gap to the arrow ↗. Header pill 40 px, small UI pills 12 px mono uppercase.</td></tr>
+    <tr><td>Hover / focus</td><td>The world colour (brand blue unless the button belongs to a pillar) fills the pill as a circle growing from the point where the pointer came in: 0.7 s, cubic-bezier(.22, 1, .36, 1). On leaving it drains back to where the pointer left: 0.55 s, cubic-bezier(.55, 0, .35, 1). The label turns to the colour that sits on the world colour after 0.06 s, and back after 0.3 s. Keyboard focus fills from the bottom centre. The arrow nudges 3 px up and right.</td></tr>
+    <tr><td>Text link</td><td>Serif 26px with a 1 px rule underneath; on hover the rule draws away to the right (0.5 s) and the arrow springs in from 4 px down-left (cubic-bezier(.34, 1.56, .64, 1)).</td></tr>
+    <tr><td>Focus ring</td><td>2 px brand blue outline, 3 px offset. Never removed without a replacement.</td></tr>
+    <tr><td>Words</td><td>“Let’s Talk” in the header and the closing band, everywhere, always the same words. “Start a project”, “See the work”, “Visit …” for the rest.</td></tr>
+  </table>
+  <div class="foot"><span class="lab">soconn.com</span><span class="lab">08</span></div>
+</section>
+
+<!-- 9 space -->
+<section class="pg">
+  <div class="top"><span class="lab"><b>(07)</b> Space, grid and shape</span><span class="lab">Same distances mean the same relationships</span></div>
+  <table>
+    <tr><th>Token</th><th>Value</th><th>Use</th></tr>
+    <tr><td><code>--sc-gutter</code></td><td><code>clamp(20px, 3vw, 40px)</code></td><td>Text inset from the page edge (the header’s 40 px)</td></tr>
+    <tr><td><code>--sc-frame</code></td><td><code>16px</code> (10 px on phones)</td><td>Inset of framed surfaces: the sky cards, the hero’s world frame</td></tr>
+    <tr><td><code>--sc-section</code></td><td><code>clamp(104px, 13vw, 200px)</code></td><td>Space between sections</td></tr>
+    <tr><td><code>--sc-radius</code></td><td><code>28px</code> (22 px on phones)</td><td>Framed surfaces: sky cards, footer</td></tr>
+    <tr><td><code>--sc-radius-card</code></td><td><code>20px</code></td><td>Cards (process steps, work)</td></tr>
+    <tr><td><code>--sc-pill</code></td><td><code>999px</code></td><td>Every button and chip</td></tr>
+    <tr><td>Grid</td><td>12 columns, gutter <code>--sc-gutter</code></td><td>Labels and numbers on the left, titles across, detail in columns 9–11</td></tr>
+    <tr><td>Heading spacing</td><td>eyebrow → title <code>20px</code>; title → body <code>28–40px</code>; card title padding-top <code>36px</code>, margin-bottom <code>12px</code></td><td>The mono eyebrow sits close above its title; the body keeps a clear gap</td></tr>
+    <tr><td>Measure</td><td>about 60 characters</td><td>Body text never runs wider</td></tr>
+    <tr><td>Breakpoints</td><td><code>600px · 860px · 900px</code></td><td>Phones · header pill moves to the bottom · pinned scenes become stacked</td></tr>
+  </table>
+  <div class="foot"><span class="lab">soconn.com</span><span class="lab">09</span></div>
+</section>
+
+<!-- 10 motion -->
+<section class="pg">
+  <div class="top"><span class="lab"><b>(08)</b> Motion</span><span class="lab">One grammar, repeated</span></div>
+  <table>
+    <tr><th>Token / pattern</th><th>Value</th><th>Use</th></tr>
+    <tr><td><code>--sc-out</code></td><td><code>cubic-bezier(.22, 1, .36, 1)</code></td><td>Everything that arrives: reveals, the header, button fills</td></tr>
+    <tr><td><code>--sc-inout</code></td><td><code>cubic-bezier(.65, 0, .35, 1)</code></td><td>Things that travel from one place to another</td></tr>
+    <tr><td><code>--sc-spring</code></td><td><code>cubic-bezier(.34, 1.56, .64, 1)</code></td><td>Small arrows and nudges</td></tr>
+    <tr><td>Reveal</td><td>rise 24 px; opacity 0.9 s, transform 1.1 s, <code>--sc-out</code>; 0.08 s stagger</td><td>Lines and blocks as they enter the screen, once</td></tr>
+    <tr><td>Pinned scenes</td><td>scroll-scrubbed with 0.8 s smoothing</td><td>One big idea per page: the hero, the film and gallery, how we work</td></tr>
+    <tr><td>The gallery</td><td>walk ≈ 9 m per screen of scroll; 0.6 screen facing each work; a work opens in 0.9 s (expo out) and returns in 0.95 s (expo in-out)</td><td>Home, between the studio and what we do</td></tr>
+    <tr><td>Page transition</td><td>the city card (Marine Drive)</td><td>Between pages</td></tr>
+    <tr><td>Reduced motion</td><td>no pins, no scrubbing; content stacked</td><td>Respected everywhere</td></tr>
+  </table>
+  <div class="foot"><span class="lab">soconn.com</span><span class="lab">10</span></div>
+</section>
+
+<!-- 11 voice & imagery -->
+<section class="pg">
+  <div class="top"><span class="lab"><b>(09)</b> Voice and imagery</span><span class="lab">Soconn brand kit</span></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;gap:14mm">
+    <div>
+      <h3>How Soconn sounds</h3>
+      <p>Plain, specific and warm. Short sentences that say what the work does for the business. No claims we can’t show, no jargon for its own sake, no exclamation marks.</p>
+      <table style="margin-top:5mm">
+        <tr><th>Line</th><th>Where</th></tr>
+        <tr><td style="font-size:14pt">Ideas are easy. <i>Let’s ship yours.</i></td><td>Tagline</td></tr>
+        <tr><td>We build products. Add intelligence. Automate the work.</td><td>Promise</td></tr>
+        <tr><td>Technology. AI. Automation. Growth.</td><td>The four pillars</td></tr>
+        <tr><td>One brief. One team. <i>Everything it takes to ship.</i></td><td>Studio</td></tr>
+        <tr><td>Every engagement starts with the business, not the deliverable.</td><td>Strategy</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>Imagery</h3>
+      <p>The painted sky (#005EEA → #56BAFC) with its cloud bank, drifting petals and a 7% grain is the signature surface: the opening card and the footer. The film room is board-formed concrete, a pale polished floor and long ceiling light bars; the gallery uses exactly those materials. Work is always shown large, as the real product in a real setting, never as stock.</p>
+      <div style="height:38mm;border-radius:4mm;margin-top:6mm;background:linear-gradient(180deg,#005EEA,#56BAFC);position:relative;overflow:hidden">
+        <div style="position:absolute;left:-5%;right:-5%;bottom:-30%;height:70%;border-radius:50%;background:radial-gradient(closest-side,#fff8e0,#f4e3a8 60%,transparent 61%)"></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="lab">soconn.com</span><span class="lab">11</span></div>
+</section>
+
+</body>
+</html>
