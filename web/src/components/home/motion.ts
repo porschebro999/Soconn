@@ -29,11 +29,15 @@ export function skyMotion(scope: HTMLElement) {
 export function reveal(scope: HTMLElement): () => void {
   const els = [...scope.querySelectorAll<HTMLElement>("[data-in]")];
   if (prefersReduced() || !("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("is-in")); return () => {}; }
+  const show = (e: Element) => { e.classList.add("is-in"); io.unobserve(e); };
   const io = new IntersectionObserver((list) => {
-    list.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
+    list.forEach((en) => { if (en.isIntersecting) show(en.target); });
   }, { rootMargin: "0px 0px -12% 0px", threshold: 0.01 });
   els.forEach((e) => io.observe(e));
-  return () => io.disconnect();
+  // the same arrival from the scroll itself: in iOS Safari (seen in the claude.ai artifact on iPhone) the observer
+  // stayed silent on /about and every [data-in] below the first screen stayed invisible; ScrollTrigger did fire there
+  const sts = els.map((e) => ScrollTrigger.create({ trigger: e, start: "top 92%", once: true, onEnter: () => show(e) }));
+  return () => { io.disconnect(); sts.forEach((t) => t.kill()); };
 }
 
 /* re-measure ScrollTrigger once the loading screen has let the page scroll */
