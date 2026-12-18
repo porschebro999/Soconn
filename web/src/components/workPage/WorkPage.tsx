@@ -11,7 +11,7 @@
    Everything in Soconn's own system (system.css): paper, ink, Instrument Serif, Geist, Geist Mono labels.
    "All" holds the websites; Forme 3D is out and Social media shows 0 for now (user ask 2026-12-18, second pass), and for
    now a project opens its live site in a new tab (the project pages below stay for later, and still open from ?p=).
-   The opening card holds a live mountain stream (Stream.tsx), the way /services holds the meadow.
+   The opening card holds the /services meadow (servicesPage/Meadow.tsx).
    Pictures: the home gallery's mockups plus Teddy, Studio Yellow Pataka and Smits (WORK_COVER), warmed up before the
    visitor reaches the page (WorkPreload, lib/workPics). */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
@@ -25,7 +25,7 @@ import CanvasReel from "@/components/ui/CanvasReel";
 import PageOpen from "@/components/PageOpen";
 import dynamic from "next/dynamic";
 // three.js is big: the stream loads after the page, on the client only (the card shows its sky colour until then)
-const Stream = dynamic(() => import("./Stream"), { ssr: false });
+const Meadow = dynamic(() => import("@/components/servicesPage/Meadow"), { ssr: false });
 import Arrow from "@/components/ui/Arrow";
 import { gsap } from "@/lib/gsap";
 import { PROJECTS, GALLERY, SOCIAL, WORK_COVER, DISCIPLINES } from "@/lib/content";
@@ -359,7 +359,7 @@ export default function WorkPage() {
       <Cursor />
       <main className="wk" id="main" ref={index} aria-hidden={open ? true : undefined}>
         <PageOpen at="/work" title="Work" label="Our work" lede="Websites we planned, designed and built in-house. Each one opens live."
-          scene={<Stream />} />
+          scene={<><Meadow /><span className="sc-open-shade" /></>} />
 
         <div className="wk-bar">
           <div className="wk-filters" role="group" aria-label="Filter projects">

@@ -1934,6 +1934,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
             sceneRT?.depthTexture?.dispose(); sceneRT?.dispose(); shadowRT?.dispose()
             for (const r of [bloomA, bloomB, raysRT, cocRT, dofRT, ...simRT]) r.dispose()
             renderer.dispose()
+            renderer.forceContextLoss()   // iOS keeps a disposed context until GC: two meadows at once (page to page) crash Safari
         },
     }
 }
@@ -1962,16 +1963,19 @@ export default function LifelikeMeadow(props: LifelikeMeadowProps) {
     const cfgRef = useRef(cfg)
     cfgRef.current = cfg
     const hostRef = useRef<HTMLDivElement>(null)
-    const canvasRef = useRef<HTMLCanvasElement>(null)
     const engine = useRef<{ wake: () => void; dispose: () => void } | null>(null)
     const [gen, setGen] = useState(0)
 
     useEffect(() => {
-        const host = hostRef.current, canvas = canvasRef.current
-        if (!host || !canvas) return
+        const host = hostRef.current
+        if (!host) return
+        // a fresh canvas per run: dispose() releases the GL context for good (iOS), so a canvas is never reused
+        const canvas = document.createElement("canvas")
+        canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"
+        host.prepend(canvas)
         const e = startEngine(host, canvas, () => cfgRef.current, () => setGen((g) => g + 1))
         engine.current = e
-        return () => { e?.dispose(); engine.current = null }
+        return () => { e?.dispose(); engine.current = null; canvas.remove() }
     }, [gen])
     useEffect(() => { engine.current?.wake() })
 
@@ -1981,7 +1985,6 @@ export default function LifelikeMeadow(props: LifelikeMeadowProps) {
             data-sky={props.sky}
             style={{ position: "relative", width: "100%", height: "100%", aspectRatio: `${REF_W} / ${REF_H}`, overflow: "hidden", background: fill, touchAction: "pan-y", ...style }}
         >
-            <canvas key={gen} ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }} />
         </div>
     )
 }

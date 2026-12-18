@@ -25,7 +25,7 @@ import Pass from "./Pass";
 import Beliefs from "./Beliefs";
 import Arrow from "@/components/ui/Arrow";
 
-// the /services meadow, its trees left out: an open field
+// the /services meadow, as it is there
 const Meadow = dynamic(() => import("@/components/servicesPage/Meadow"), { ssr: false });
 
 const WORLDS = ["tech", "ai", "automation", "growth", "tech"] as const;
@@ -108,7 +108,7 @@ export default function AboutPage() {
       <main>
         <PageOpen at="/about" title="About" label="Who we are"
           lede="A technology studio in Mumbai: three founders building software, AI and automation under one roof."
-          scene={<><Meadow meadow={{ trees: 0 }} /><span className="sc-open-shade" /></>} />
+          scene={<><Meadow /><span className="sc-open-shade" /></>} />
 
         {/* 2 · interest: who we are, and the problem we solve */}
         <section className="ab-sec ab-intro" aria-labelledby="ab-who">
