@@ -80,7 +80,7 @@ const TILT = [0.35, 0.95, 0.42, 0.3, 0.12];
 function Dots({ k }: { k: number }) {
   const cv = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const c = cv.current!, x = c.getContext("2d")!;
+    const c = cv.current!, x = c.getContext("2d")!, box = c.parentElement!;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const t0 = performance.now();
     let w = 0, h = 0, dpr = 1, raf = 0, on = false;
@@ -88,7 +88,7 @@ function Dots({ k }: { k: number }) {
     let off: Float32Array = new Float32Array(0); // each dot's push from the pointer, and its speed: x, y, vx, vy
     const size = () => {
       dpr = Math.min(2, devicePixelRatio || 1);
-      w = c.clientWidth; h = c.clientHeight;
+      w = box.clientWidth; h = box.clientHeight; // the box, never the canvas itself (see the return below)
       c.width = w * dpr; c.height = h * dpr;
     };
     const draw = (now: number) => {
@@ -126,7 +126,7 @@ function Dots({ k }: { k: number }) {
     };
     const start = () => { if (!raf) raf = requestAnimationFrame((n) => { raf = 0; draw(n); }); };
     const ro = new ResizeObserver(() => { size(); start(); });
-    ro.observe(c);
+    ro.observe(box);
     const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) start(); else { cancelAnimationFrame(raf); raf = 0; } });
     io.observe(c);
     const card = c.closest("li")!;
@@ -136,7 +136,10 @@ function Dots({ k }: { k: number }) {
     card.addEventListener("pointerleave", lv);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); card.removeEventListener("pointermove", mv); card.removeEventListener("pointerleave", lv); };
   }, [k]);
-  return <canvas ref={cv} className="ab-dots" aria-hidden="true" />;
+  // the canvas sits out of flow in a box CSS sizes: its pixel size must never feed back into the card's height. In a
+  // grid row sized by content, WebKit (iPhone) took the canvas's own height, each resize doubled it, and the cards grew
+  // until iOS ran out of canvas memory: blank cards, black tiles, the page reloading (2026-12-19). As Meadow does it.
+  return <div className="ab-dots" aria-hidden="true"><canvas ref={cv} /></div>;
 }
 
 export default function Beliefs() {

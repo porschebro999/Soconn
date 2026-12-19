@@ -162,7 +162,8 @@
 .ab-bento li{position:relative;display:grid;grid-template-rows:minmax(200px,1fr) auto;min-height:420px;border-radius:var(--sc-radius-card);
   background:var(--sc-card);box-shadow:inset 0 0 0 1px var(--sc-rule);overflow:hidden}
 .ab-bento li:first-child{grid-column:span 2;grid-template-rows:1fr;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.ab-dots{display:block;width:100%;height:100%;min-height:200px;cursor:crosshair}
+.ab-dots{position:relative;min-height:200px;cursor:crosshair}
+.ab-dots canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .ab-bento-t{display:grid;gap:12px;align-content:end;padding:0 26px 26px}
 .ab-bento li:first-child .ab-bento-t{padding:26px 30px 30px 0}
 .ab-bento h3{margin:0;font:400 var(--sc-t-lead)/1.1 var(--sc-serif);letter-spacing:-.015em;text-wrap:balance}
