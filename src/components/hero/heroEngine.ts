@@ -54,8 +54,8 @@ export function initHero(root: HTMLElement): () => void {
   /* a safety net under the canvas reels (see the cards below): if a device still can't keep its own frame rate with
      every visible reel playing, only the nearest (biggest) cards play, and a card past the budget holds its frame.
      Lateness is measured against the device's own cadence, so a 30 Hz or 120 Hz screen is judged on its own terms. */
-  const touch = matchMedia("(pointer: coarse)").matches;
-  const BUDGET_MAX = touch ? 8 : 16;
+  const BUDGET_MAX = 16;
+  const BUDGET_MIN = 8;
   let budget = BUDGET_MAX, base = Infinity, goodRuns = 0, lastNow = 0, budgetAt = 0;
   const dts: number[] = [];
   const offs: Array<() => void> = [];
@@ -71,7 +71,9 @@ export function initHero(root: HTMLElement): () => void {
   /* ---------- 16 card slots; reels recycle behind the camera ---------- */
   center.innerHTML = "";
   const mod = (a: number, n: number) => ((a % n) + n) % n;
-  type Card = { el: HTMLElement; img: HTMLImageElement; v: HTMLVideoElement; cv: HTMLCanvasElement; g: CanvasRenderingContext2D | null; drawn: number; lb: HTMLElement; lt: HTMLElement; reel: number; playing: boolean; cache: Record<string, string> };
+  let turn0: number[] | null = null; // each card's lap count when the ring lands (reels recycle from there)
+  let activeCard: Card | null = null;
+  type Card = { el: HTMLElement; img: HTMLImageElement; v: HTMLVideoElement; cv: HTMLCanvasElement; g: CanvasRenderingContext2D | null; drawn: number; lb: HTMLElement; lt: HTMLElement; reel: number; playing: boolean; retryAt: number; cache: Record<string, string> };
   const setReel = (c: Card, r: number) => {
     if (c.reel === r) return; // same reel: keep the already-buffered video
     const [id, cat, title] = REELS[r];
@@ -84,11 +86,12 @@ export function initHero(root: HTMLElement): () => void {
     c.drawn = -1;
     c.v.src = `/hero/reels/${id}.mp4`;
     c.playing = false;
+    c.retryAt = 0;
+    if (turn0 && !reduce && !saveData) { c.v.preload = "auto"; c.v.load(); }
     c.el.classList.remove("is-active");
     if (activeCard === c) activeCard = null;
     c.lb.textContent = cat; c.lt.textContent = title;
   };
-  let activeCard: Card | null = null;
   const setActiveCard = (c: Card | null) => {
     if (activeCard === c) return;
     activeCard?.el.classList.remove("is-active");
@@ -110,13 +113,13 @@ export function initHero(root: HTMLElement): () => void {
        elements playing anywhere on a page drop the whole page to 30 fps (the ring then moves in uneven steps that
        read as the cards flickering), while ten reels drawn into canvases hold 60 fps with no late frames. */
     const v = document.createElement("video");
-    v.muted = true; v.loop = true; v.playsInline = true; v.preload = "none";
-    v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = "none";
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
     const cv = el.querySelector("canvas") as HTMLCanvasElement;
     v.addEventListener("canplay", () => { if (c.playing && v.paused) v.play().catch(() => { c.playing = false; }); });
     const c: Card = {
       el, v, cv, g: cv.getContext("2d", { alpha: false }), drawn: -1, img: el.querySelector("img")!, lb: el.querySelector(".card-label b")!, lt: el.querySelector(".card-label span")!,
-      reel: -1, playing: false, cache: {},
+      reel: -1, playing: false, retryAt: 0, cache: {},
     };
     setReel(c, i % REELS.length);
     return c;
@@ -159,14 +162,17 @@ export function initHero(root: HTMLElement): () => void {
   const T_BRAND = 0.2, T_FRAME = 1.0, T_CHROME = 1.15;
   const state = { formation: 0, expansion: 0 };
   let formed = false, opening = false, settledAt = 0, dealing = false;
-  let turn0: number[] | null = null; // each card's lap count when the ring lands (reels recycle from there)
   /* once the centre reels have started, every card buffers its reel ahead of time, one by one, so playback starts instantly;
      data-saver connections and phones keep buffering on demand. Nothing is fetched for the reels before that,
      so the loading screen only decodes the covers. */
   const warm = () => {
     const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
-    if (nav.connection?.saveData || matchMedia("(max-width: 600px)").matches) return;
-    cards.forEach((c, i) => later(1.4 + i * 0.25, () => { if (alive && active && c.v.preload !== "auto") c.v.preload = "auto"; }));
+    if (nav.connection?.saveData) return;
+    cards.forEach((c, i) => later(0.6 + i * 0.18, () => {
+      if (!alive || !active) return;
+      if (c.v.preload !== "auto") c.v.preload = "auto";
+      if (c.v.readyState === 0 && c.v.networkState !== 2) c.v.load();
+    }));
   };
   /* the ring's turn, as on the reference: `spin` is its own steady rotation; drag and wheel move a target
      (`uTarget`) that the shown offset (`uOff`) follows on a spring (stiffness 150, damping 27, mass 1) */
@@ -401,7 +407,7 @@ export function initHero(root: HTMLElement): () => void {
         const med = [...dts].sort((x, y) => x - y)[dts.length >> 1];
         base = Math.min(base, med);
         const share = dts.filter((d) => d > base * 1.5).length / dts.length;
-        if (share > 0.2 && budget > 2) { budget = Math.max(2, budget - 2); goodRuns = 0; }
+        if (share > 0.2 && budget > BUDGET_MIN) { budget = Math.max(BUDGET_MIN, budget - 2); goodRuns = 0; }
         else if (share < 0.03 && budget < BUDGET_MAX && ++goodRuns >= 3) { budget++; goodRuns = 0; }
         dts.length = 0; budgetAt = now;
       }
@@ -440,15 +446,19 @@ export function initHero(root: HTMLElement): () => void {
       const inFrame = Math.abs(p.x * s * persp) - 135 * cardScale * s * persp <= vw * 0.55;
       const settled = E >= 1 && !!yaws && now - settledAt > 250 + Math.min(8, yaws.indexOf(Math.abs(a))) * 300;
       const front = vis > 0.001 && inFrame && !reduce;
-      // all eleven reels are ~4 MB together: once landed every card buffers, so none arrives still loading
-      if (E >= 1 && !reduce && !saveData && c.v.preload !== "auto") c.v.preload = "auto";
+      // all eleven reels are ~4 MB together: once landed every card buffers (calling load() kicks off detached videos on iOS Safari)
+      if (E >= 1 && !reduce && !saveData && c.v.preload !== "auto") {
+        c.v.preload = "auto";
+        if (c.v.readyState === 0 && c.v.networkState !== 2) c.v.load();
+      }
       // a playing card keeps its place until it is two past the budget, so none starts and stops at the boundary
       const rank = near.indexOf(i);
       const inBudget = rank >= 0 && rank < budget + (c.playing ? 1 : 0);
       const playIt = settled && front && inBudget;
-      if (playIt && !c.playing && c.v.readyState >= 3) {
+      if (playIt && (!c.playing || c.v.paused) && c.v.readyState >= 2 && now >= c.retryAt) {
         c.playing = true;
-        c.v.play().catch(() => { c.playing = false; }); // a rejected start retries on the next frame
+        c.retryAt = now + 800;
+        c.v.play().catch(() => { c.playing = false; });
       }
       else if (!playIt && c.playing && !c.el.matches(":hover")) { c.playing = false; c.v.pause(); }
       // a new frame of the reel goes onto the card's canvas (once a frame is up it stays: a pause holds it)
@@ -539,6 +549,16 @@ export function initHero(root: HTMLElement): () => void {
   lens.addEventListener("pointerleave", leave);
   const onOutsideTap = (e: PointerEvent) => {
     if (activeCard && !(e.target as Element | null)?.closest?.(".card")) setActiveCard(null);
+    if (active && !reduce && state.expansion >= 1) {
+      const now = performance.now();
+      cards.forEach((c) => {
+        if (c.el.style.visibility === "visible" && c.v.paused && c.v.readyState >= 2) {
+          c.playing = true;
+          c.retryAt = now + 800;
+          c.v.play().catch(() => { c.playing = false; });
+        }
+      });
+    }
   };
   on(window, "pointerdown", onOutsideTap, { passive: true });
 
