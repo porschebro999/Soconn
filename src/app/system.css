@@ -271,6 +271,7 @@ html.pt-on .sc-open-in>*{opacity:0!important;transform:translateY(28px)!importan
 .fx-bar a{transition:color .3s}
 .fx-bar a:hover{color:var(--fx-fg)}
 .fx-bar i{font-style:normal}
+.fx-bar-links{display:flex;flex-wrap:wrap;gap:10px 24px}
 /* the name: the whole width, whole (no letter cut by the page's edge), in the painted sky's blues */
 .fx-word{display:flex;justify-content:center;margin:clamp(4px,1vw,16px) 0 0;padding:0 0 clamp(10px,1.4vw,22px);overflow:hidden;
   margin-inline:calc(var(--sc-gutter) * -1);font:400 calc((100cqw + var(--sc-gutter) * 2 - 24px) / 2.296)/.82 var(--sc-serif);letter-spacing:-.045em;white-space:nowrap;user-select:none} /* the footer's full width (out past its padding, which clipped the S and the stop), less 12px either side of the ink; 100cqw + the gutters is the footer's width without the scrollbar. 2.296 measured; user ask 2026-12-15 */

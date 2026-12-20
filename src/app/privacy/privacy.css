@@ -1,0 +1,71 @@
+/* =====================================================================
+   /privacy on the shared skeleton (system.css: .sc-open, the footer):
+   paper, ink, Instrument Serif for headings and reading rhythm, Geist for
+   body copy, Geist Mono for labels and section numbers. Same 12-column
+   grid, hairline rules and spacing tokens as /contact and /about.
+   ===================================================================== */
+.pv{background:var(--sc-bg);color:var(--sc-fg);font-family:var(--sc-serif)}
+.pv-k{margin:0;font:400 var(--sc-t-label)/1.5 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sc-dim)}
+
+/* 2. statement beside the policy facts */
+.pv-intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--sc-gutter);row-gap:28px;align-items:end;
+  padding:var(--sc-section) var(--sc-gutter) clamp(48px,5vw,80px)}
+.pv-intro-k{grid-column:1 / -1}
+.pv-st{grid-column:1 / span 7;margin:0;max-width:14ch;font:400 var(--sc-t-display)/.95 var(--sc-serif);letter-spacing:-.03em;text-wrap:balance}
+.pv-st i{font-style:italic}
+.pv-meta{grid-column:9 / -1;display:grid;gap:14px;margin:0;padding-top:18px;border-top:1px solid var(--sc-rule)}
+.pv-meta div{display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px;align-items:baseline}
+.pv-meta dt{font:400 var(--sc-t-label)/1.5 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sc-dim)}
+.pv-meta dd{margin:0;font:400 var(--sc-t-body)/1.55 var(--sc-sans);letter-spacing:0}
+.pv-meta a,.pv-sec a{background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;transition:background-size .4s var(--sc-out)}
+.pv-meta a:hover,.pv-sec a:hover{background-size:0 1px;background-position:100% 100%}
+@media (max-width:1000px){ .pv-st,.pv-meta{grid-column:1 / -1} }
+
+/* 3. sticky mono index beside numbered sections */
+.pv-body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--sc-gutter);row-gap:40px;align-items:start;
+  padding:0 var(--sc-gutter) var(--sc-section)}
+.pv-toc{grid-column:1 / span 3;position:sticky;top:96px;padding-top:18px;border-top:1px solid var(--sc-rule)}
+.pv-toc ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px}
+.pv-toc a{display:flex;align-items:baseline;gap:12px;padding:6px 0;font:400 var(--sc-t-small)/1.4 var(--sc-sans);color:var(--sc-dim);
+  transition:color .3s var(--sc-out)}
+.pv-toc a span{font:400 var(--sc-t-label)/1.5 var(--sc-mono);letter-spacing:.1em;color:var(--sc-dim);flex:none}
+.pv-toc a:hover,.pv-toc a:focus-visible{color:var(--sc-fg)}
+.pv-toc a:hover span,.pv-toc a:focus-visible span{color:var(--sc-brand)}
+
+.pv-doc{grid-column:5 / -1;border-top:1px solid var(--sc-rule)}
+.pv-sec{padding:clamp(32px,3.6vw,52px) 0;border-bottom:1px solid var(--sc-rule);scroll-margin-top:96px}
+.pv-sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:18px}
+.pv-n{font:400 var(--sc-t-label)/1.5 var(--sc-mono);letter-spacing:.1em;color:var(--sc-dim);flex:none}
+.pv-h{margin:0;font:400 var(--sc-t-h3)/1.05 var(--sc-serif);letter-spacing:-.02em;text-wrap:balance}
+.pv-h i{font-style:italic}
+.pv-prose{display:grid;gap:16px;max-width:62ch;padding-left:clamp(0px,3vw,36px)}
+.pv-prose p{margin:0;font:400 var(--sc-t-body)/1.65 var(--sc-sans);color:var(--sc-body-ink)}
+.pv-prose ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pv-prose li{position:relative;padding-left:18px;font:400 var(--sc-t-body)/1.6 var(--sc-sans);color:var(--sc-body-ink)}
+.pv-prose li::before{content:"";position:absolute;left:0;top:.72em;width:6px;height:1px;background:var(--sc-brand)}
+.pv-prose strong{font-weight:500;color:var(--sc-fg)}
+.pv-prose code{font:400 var(--sc-t-label)/1.4 var(--sc-mono);letter-spacing:.04em;padding:2px 6px;border-radius:6px;background:var(--sc-paper-deep);color:var(--sc-fg)}
+html[data-mode="dark"] .pv-prose code{background:#1c1c1e}
+
+/* subtle callout card for Google API Limited Use disclosure */
+.pv-note{margin-top:6px;padding:clamp(20px,2.2vw,28px);border:1px solid var(--sc-rule);border-radius:var(--sc-radius-card);background:var(--sc-card)}
+.pv-note .pv-k{margin-bottom:8px;color:var(--sc-brand)}
+.pv-note p{font:400 var(--sc-t-small)/1.65 var(--sc-sans);color:var(--sc-dim)}
+
+/* closing contact card inside the doc */
+.pv-contact{display:grid;gap:16px;margin-top:12px;padding:clamp(24px,2.6vw,36px);border:1px solid var(--sc-rule);border-radius:var(--sc-radius);background:var(--sc-card)}
+.pv-contact-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.pv-contact-d{display:grid;gap:4px}
+.pv-contact-d a{justify-self:start;font:400 var(--sc-t-nav)/1.1 var(--sc-serif);letter-spacing:-.02em}
+.pv-contact-d span{font:400 var(--sc-t-small)/1.6 var(--sc-sans);color:var(--sc-dim)}
+
+@media (max-width:1000px){
+  .pv-toc{grid-column:1 / -1;position:static}
+  .pv-toc ol{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));column-gap:var(--sc-gutter)}
+  .pv-doc{grid-column:1 / -1}
+  .pv-prose{padding-left:0}
+}
+@media (max-width:600px){
+  .pv-sec-head{flex-direction:column;gap:6px}
+  .pv-meta div{grid-template-columns:1fr;gap:4px}
+}

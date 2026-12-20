@@ -107,11 +107,14 @@ export default function Footer({ className = "", talkHref = "/contact" }: {
       <div className="fx-bar">
         <span>© {year} Soconn Media</span>
         <span>Technology · AI · Automation · Growth</span>
-        <a href="#top" onClick={(e) => {
-          e.preventDefault();
-          const l = window.__lenis as unknown as { scrollTo?: (y: number, o: object) => void } | null | undefined;
-          if (l?.scrollTo) l.scrollTo(0, { duration: 1.4 }); else window.scrollTo({ top: 0, behavior: "smooth" });
-        }}>Back to top <i aria-hidden="true">↑</i></a>
+        <span className="fx-bar-links">
+          <Link href="/privacy">Privacy Policy</Link>
+          <a href="#top" onClick={(e) => {
+            e.preventDefault();
+            const l = window.__lenis as unknown as { scrollTo?: (y: number, o: object) => void } | null | undefined;
+            if (l?.scrollTo) l.scrollTo(0, { duration: 1.4 }); else window.scrollTo({ top: 0, behavior: "smooth" });
+          }}>Back to top <i aria-hidden="true">↑</i></a>
+        </span>
       </div>
 
       <p className="fx-word fx-rise" aria-label={WORD}>
