@@ -138,7 +138,6 @@ export default function AboutPage() {
             <ul className="ab-founders">
               {FOUNDERS.map((f, i) => (
                 <li key={f} className="ab-rise" data-in="" data-world={WORLDS[i]}>
-                  <span className="sc-label">({String(i + 1).padStart(2, "0")})</span>
                   <span className="ab-founder"><Words text={f} /></span>
                 </li>
               ))}

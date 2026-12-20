@@ -62,9 +62,9 @@ const BLOOMS: Record<BloomSet, string[]> = {
 const SOIL = "#2a2014", LITTER = "#6b5a34", BARK = "#5b5247", MOSS = "#3d5a1a", STEM = "#3f6a22"
 
 const TIERS = {
-    low: { grass: 60000, leaf: 0.6, msaa: 2, dpr: 1, shadow: 1024, budget: 1.4e6 },
-    medium: { grass: 120000, leaf: 0.8, msaa: 4, dpr: 1.25, shadow: 2048, budget: 2.4e6 },
-    high: { grass: 190000, leaf: 1, msaa: 4, dpr: 1.5, shadow: 2048, budget: 3.2e6 },
+    low: { grass: 35000, leaf: 0.5, msaa: 0, dpr: 1, shadow: 512, budget: 1.0e6 },
+    medium: { grass: 55000, leaf: 0.65, msaa: 2, dpr: 1.25, shadow: 1024, budget: 1.8e6 },
+    high: { grass: 75000, leaf: 0.75, msaa: 2, dpr: 1.5, shadow: 1024, budget: 2.4e6 },
 }
 type Tier = keyof typeof TIERS
 
@@ -176,7 +176,7 @@ float ggx(vec3 n, vec3 v, vec3 l, float rough){
 }
 `
 const VCOMMON = /* glsl */ `
-uniform mat4 uRootInv; uniform float uWT; uniform float uWind; uniform vec2 uWindDir; uniform float uGrow; uniform vec3 uGlade; uniform vec3 uHome;
+uniform mat4 uRoot; uniform mat4 uRootInv; uniform float uWT; uniform float uWind; uniform vec2 uWindDir; uniform float uGrow; uniform vec3 uGlade; uniform vec3 uHome;
 float growAt(vec3 lp){ return clamp((uGrow * 40.0 - length(lp.xz - uHome.xz)) / 5.0, 0.0, 1.0); }
 uniform sampler2D uSim; uniform vec4 uSimRect;
 float gustAt(vec2 p){
@@ -221,7 +221,7 @@ void main(){
   vec3 lp = lb + side * position.x * aG.y * g + P;
   vN = normalize(cross(side, T)); vSide = side;
   vLp = lp; vT = t; vR = aG.w; vX = position.x * 2.0;
-  vec4 wp = inverse(uRootInv) * vec4(lp, 1.0);
+  vec4 wp = uRoot * vec4(lp, 1.0);
   gl_Position = projectionMatrix * viewMatrix * wp;
 }`
 const GRASS_FS = /* glsl */ `
@@ -456,7 +456,7 @@ void main(){
   vec3 lp = stem + (aHead < 0.5 ? R * loc : loc);
   vLp = lp; vN = normalize(R * normal); vUv = uv; vPart = aPart; vSeed = aF.w;
   vCol = uFl[int(aF.z + 0.5)];
-  gl_Position = projectionMatrix * viewMatrix * (inverse(uRootInv) * vec4(lp, 1.0));
+  gl_Position = projectionMatrix * viewMatrix * (uRoot * vec4(lp, 1.0));
 }`
 const FLOWER_FS = /* glsl */ `
 ${COMMON}
@@ -1141,7 +1141,7 @@ function buildWorld(m: Cfg["meadow"], seed: number, tier: Tier, M: Mats): Built 
     const geos: THREE.BufferGeometry[] = []
     const flowerSpots: THREE.Vector3[] = []
     const gK = clamp(m.grass / 7, 0, 1.45), fK = clamp(m.flowers / 6, 0, 1.7), tK = clamp(m.trees / 6, 0, 1.7)
-    const widen = Math.pow(TIERS.high.grass / Math.max(T.grass, 1), 0.4)
+    const widen = Math.pow(190000 / Math.max(T.grass, 1), 0.4)
     const sh = shapeOf((seed % 97) * 0.13)
     const glade = new THREE.Vector3(0, sh.top(0, 0), 0)
     const hx = Math.cos(HERO_AZ) * CAM_D, hz = Math.sin(HERO_AZ) * CAM_D
@@ -1307,7 +1307,7 @@ function buildWorld(m: Cfg["meadow"], seed: number, tier: Tier, M: Mats): Built 
 
 /** A cumulus puff for cloud billboards: R = top light, A = coverage. */
 function puffTexture() {
-    const N = 256, data = new Uint8Array(N * N * 4)
+    const N = 128, data = new Uint8Array(N * N * 4)
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
         const u = ((x + 0.5) / N) * 2 - 1, v = ((y + 0.5) / N) * 2 - 1, r = Math.hypot(u, v * 1.1), n = fbm(u * 3 + 5, v * 3 + 1), n2 = fbm(u * 9 - 3, v * 9 + 7)
         const a = smooth(0.08, 0.5, (1 - r) * 1.6 + (n - 0.5) * 1.0 + (n2 - 0.5) * 0.35)
@@ -1323,7 +1323,7 @@ function puffTexture() {
 
 // ── Engine ───────────────────────────────────────────────────────────────────
 const FRAME_MS = 1000 / 60
-const GROW_S = 2.4
+const GROW_S = 0.9
 const NB = 40 // butterfly pool
 const N_MOTES = 160
 const N_PETALS = 24
@@ -1354,7 +1354,10 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
     renderer.setPixelRatio(1)
     renderer.debug.checkShaderErrors = false
     const gl = renderer.getContext() as WebGL2RenderingContext
-    const maxSamples = gl.getParameter(gl.MAX_SAMPLES) as number
+    const maxSamples = (gl.getParameter(gl.MAX_SAMPLES) as number) || 0
+    const hasHalfFloatRT = Boolean(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"))
+    const rtType = hasHalfFloatRT ? THREE.HalfFloatType : THREE.UnsignedByteType
+    let msaaAllowed = true
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const scene = new THREE.Scene()
@@ -1368,7 +1371,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
     const U = {
         uTime: { value: 0 }, uWT: { value: 0 }, uWind: { value: 0.4 }, uWindK: { value: 0.5 }, uWindDir: { value: new THREE.Vector2(0.94, -0.34) },
         uSim: { value: dummy as THREE.Texture }, uSimRect: { value: new THREE.Vector4(-SIM_HALF, -SIM_HALF, SIM_HALF * 2, SIM_HALF * 2) },
-        uGrow: { value: 1 }, uGlade: { value: new THREE.Vector3() }, uHome: { value: new THREE.Vector3() }, uRootInv: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() },
+        uGrow: { value: 1 }, uGlade: { value: new THREE.Vector3() }, uHome: { value: new THREE.Vector3() }, uRoot: { value: new THREE.Matrix4() }, uRootInv: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() },
         uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uSkyAmb: { value: new THREE.Color() }, uGndAmb: { value: new THREE.Color() },
         uFogCol: { value: new THREE.Color() }, uFogDen: { value: 0.005 },
         uShadow: { value: dummy as THREE.Texture }, uShadowM: { value: new THREE.Matrix4() }, uShadowTx: { value: 1 / 2048 }, uPass: { value: 0 },
@@ -1494,7 +1497,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
     let shadowDirty = true
 
     // Post targets
-    const rtOpts = { type: THREE.HalfFloatType, depthBuffer: false, stencilBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }
+    const rtOpts = { type: rtType, depthBuffer: false, stencilBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }
     let sceneRT: THREE.WebGLRenderTarget | null = null
     const bloomA = new THREE.WebGLRenderTarget(4, 4, rtOpts), bloomB = new THREE.WebGLRenderTarget(4, 4, rtOpts), raysRT = new THREE.WebGLRenderTarget(4, 4, rtOpts)
     const cocRT = new THREE.WebGLRenderTarget(4, 4, rtOpts), dofRT = new THREE.WebGLRenderTarget(4, 4, rtOpts)
@@ -1515,7 +1518,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
         uGrain: { value: 0.03 }, uVig: { value: 0.2 }, ...grade, uSeed: { value: 0 }, uFringe: { value: 0.0025 },
     })
     const pass = (m: THREE.ShaderMaterial, target: THREE.WebGLRenderTarget | null) => { quad.material = m; renderer.setRenderTarget(target); renderer.render(postScene, postCam) }
-    const simRT = [0, 1].map(() => new THREE.WebGLRenderTarget(SIM_RES, SIM_RES, { type: THREE.HalfFloatType, depthBuffer: false, stencilBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }))
+    const simRT = [0, 1].map(() => new THREE.WebGLRenderTarget(SIM_RES, SIM_RES, { type: rtType, depthBuffer: false, stencilBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }))
     let simI = 0
     const simM = pm(SIM_FS, {
         uPrev: { value: null }, uRect: U.uSimRect, uDt: { value: 1 / 60 }, uSpring: { value: 1 },
@@ -1632,15 +1635,15 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
         sunCam.lookAt(0, 0, 0); sunCam.updateMatrixWorld(); sunCam.updateProjectionMatrix()
         U.uShadowM.value.multiplyMatrices(sunCam.projectionMatrix, sunCam.matrixWorldInverse)
         // Render in meadow space: undo Placement and the grow-in for this pass.
-        const keep = { p: root.position.clone(), q: root.quaternion.clone(), grow: U.uGrow.value, inv: U.uRootInv.value.clone() }
+        const keep = { p: root.position.clone(), q: root.quaternion.clone(), grow: U.uGrow.value, root: U.uRoot.value.clone(), inv: U.uRootInv.value.clone() }
         root.position.set(0, 0, 0); root.quaternion.identity(); root.updateMatrixWorld(true)
-        U.uRootInv.value.identity(); U.uGrow.value = 1; U.uPass.value = 1; U.uShadow.value = dummy
+        U.uRoot.value.identity(); U.uRootInv.value.identity(); U.uGrow.value = 1; U.uPass.value = 1; U.uShadow.value = dummy
         renderer.setRenderTarget(shadowRT); renderer.setClearColor(0xffffff, 1); renderer.clear(true, true, false)
         const swapped: THREE.Mesh[] = []
         world.group.traverse((o) => { if (o instanceof THREE.Mesh && o.material === mats.leaf) { o.material = leafShadowMat; swapped.push(o) } })
         renderer.render(scene, sunCam)
         for (const o of swapped) o.material = mats.leaf
-        U.uPass.value = 0; U.uShadow.value = shadowRT.depthTexture as THREE.Texture; U.uGrow.value = keep.grow; U.uRootInv.value.copy(keep.inv)
+        U.uPass.value = 0; U.uShadow.value = shadowRT.depthTexture as THREE.Texture; U.uGrow.value = keep.grow; U.uRoot.value.copy(keep.root); U.uRootInv.value.copy(keep.inv)
         root.position.copy(keep.p); root.quaternion.copy(keep.q); root.updateMatrixWorld(true)
     }
 
@@ -1652,11 +1655,21 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
         const w = Math.max(2, Math.round(cssW * k)), h = Math.max(2, Math.round(cssH * k))
         if (w !== bufW || h !== bufH) { bufW = w; bufH = h; renderer.setSize(w, h, false) }
         const sw = Math.max(2, Math.round(bufW * res)), sh = Math.max(2, Math.round(bufH * res))
-        const samples = Math.min(T.msaa, maxSamples)
+        const samples = msaaAllowed ? Math.min(T.msaa, maxSamples) : 0
         if (!sceneRT || sw !== rtW || sh !== rtH || sceneRT.samples !== samples) {
             rtW = sw; rtH = sh
             sceneRT?.dispose(); sceneRT?.depthTexture?.dispose()
-            sceneRT = new THREE.WebGLRenderTarget(sw, sh, { type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: false, samples, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthTexture: new THREE.DepthTexture(sw, sh) })
+            sceneRT = new THREE.WebGLRenderTarget(sw, sh, { type: rtType, depthBuffer: true, stencilBuffer: false, samples, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthTexture: new THREE.DepthTexture(sw, sh) })
+            if (samples > 0) {
+                renderer.setRenderTarget(sceneRT)
+                const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE
+                renderer.setRenderTarget(null)
+                if (!ok) {
+                    msaaAllowed = false
+                    sceneRT.dispose(); sceneRT.depthTexture?.dispose()
+                    sceneRT = new THREE.WebGLRenderTarget(sw, sh, { type: rtType, depthBuffer: true, stencilBuffer: false, samples: 0, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthTexture: new THREE.DepthTexture(sw, sh) })
+                }
+            }
             const hw = Math.max(2, Math.round(sw / 2)), hh = Math.max(2, Math.round(sh / 2))
             cocRT.setSize(hw, hh); dofRT.setSize(hw, hh)
             const qw = Math.max(2, Math.round(sw / 4)), qh = Math.max(2, Math.round(sh / 4))
@@ -1700,6 +1713,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
         root.quaternion.copy(tmp.q)
         root.position.copy(L0).sub(tmp.c.copy(L0).applyQuaternion(tmp.q))
         root.updateMatrixWorld(true)
+        U.uRoot.value.copy(root.matrixWorld)
         U.uRootInv.value.copy(root.matrixWorld).invert()
         U.uCam.value.copy(camera.position).applyMatrix4(U.uRootInv.value)
         cloudU.uCamW.value.copy(camera.position)
@@ -1813,7 +1827,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
         const grow = c.grow && !reduced
         if (!reduced) { clock += dt; windT += dt * (0.35 + clamp(c.wind, 0, 10) * 0.13) }
         U.uTime.value = reduced ? 0 : clock; U.uWT.value = windT
-        U.uGrow.value = grow ? clamp(clock / GROW_S, 0, 1) : 1
+        U.uGrow.value = grow ? clamp(0.55 + (clock / GROW_S) * 0.45, 0.55, 1) : 1
         // Once the meadow has grown, a few butterflies lift off in front of the camera.
         if (grow && !launched && clock >= GROW_S + 0.6) {
             launched = true
@@ -1973,7 +1987,12 @@ export default function LifelikeMeadow(props: LifelikeMeadowProps) {
         const canvas = document.createElement("canvas")
         canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"
         host.prepend(canvas)
-        const e = startEngine(host, canvas, () => cfgRef.current, () => setGen((g) => g + 1))
+        let e: { wake: () => void; dispose: () => void } | null = null
+        try {
+            e = startEngine(host, canvas, () => cfgRef.current, () => setGen((g) => g + 1))
+        } catch (err) {
+            console.error("Meadow init failed:", err)
+        }
         engine.current = e
         return () => { e?.dispose(); engine.current = null; canvas.remove() }
     }, [gen])

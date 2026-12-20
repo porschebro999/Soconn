@@ -29,7 +29,7 @@
 
 /* ---------- 3 · founded by: three names on ruled rows, and the pass ---------- */
 .ab-team-l{grid-column:4 / span 5}
-.ab-founders li{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:baseline;padding:clamp(14px,1.6vw,24px) 0;border-top:1px solid var(--sc-rule)}
+.ab-founders li{display:grid;grid-template-columns:minmax(0,1fr);align-items:baseline;padding:clamp(14px,1.6vw,24px) 0;border-top:1px solid var(--sc-rule)}
 .ab-founders li:last-child{border-bottom:1px solid var(--sc-rule)}
 .ab-founder{position:relative;font:400 var(--sc-t-display)/.92 var(--sc-serif);letter-spacing:-.035em;transition:transform .8s var(--sc-out)}
 .ab-founder::before{content:"";position:absolute;left:-.32em;top:50%;width:.16em;height:.16em;margin-top:-.08em;border-radius:50%;background:var(--world);
@@ -199,7 +199,6 @@
   .ab-k,.ab-state,.ab-sub,.ab-sub-l,.ab-team-l,.ab-pass,.ab-bento,.ab-act,.ab-status,.ab-studio,.ab-clock{grid-column:1 / -1}
   .ab-k{padding:0 0 22px}
   .ab-pass{margin-top:24px}
-  .ab-founders li{grid-template-columns:44px minmax(0,1fr)}
   .ab-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ab-studio-sec>.ab-k{grid-row:auto}
   .ab-act,.ab-status,.ab-studio,.ab-clock{grid-row:auto}
