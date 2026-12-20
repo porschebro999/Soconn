@@ -25,10 +25,8 @@ import Pass from "./Pass";
 import Beliefs from "./Beliefs";
 import Arrow from "@/components/ui/Arrow";
 
-// eslint-disable-next-line @next/next/no-img-element
-const MeadowFallback = () => <img src="/services/meadow-fallback.webp" alt="" decoding="async" fetchPriority="high" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} />;
-// the /services meadow, as it is there (photo fallback shows immediately and if WebGL is unavailable)
-const Meadow = dynamic(() => import("@/components/services/Meadow"), { ssr: false, loading: MeadowFallback });
+// the /services meadow, as it is there
+const Meadow = dynamic(() => import("@/components/services/Meadow"), { ssr: false });
 
 const WORLDS = ["tech", "ai", "automation", "growth", "tech"] as const;
 // an extra studio number shown on this page only (user ask 2026-12-10)

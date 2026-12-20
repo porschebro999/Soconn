@@ -22,10 +22,8 @@ import Header from "@/components/Header";
 import PageOpen from "@/components/PageOpen";
 import Reach from "./Reach";
 import dynamic from "next/dynamic";
-// eslint-disable-next-line @next/next/no-img-element
-const MeadowFallback = () => <img src="/services/meadow-fallback.webp" alt="" decoding="async" fetchPriority="high" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} />;
-// three.js is big: the meadow loads after the page, on the client only (the photo shows instantly until then or if WebGL is off)
-const Meadow = dynamic(() => import("./Meadow"), { ssr: false, loading: MeadowFallback });
+// three.js is big: the meadow loads after the page, on the client only (the card shows its sky colour until then)
+const Meadow = dynamic(() => import("./Meadow"), { ssr: false });
 import { reveal } from "@/components/home/motion";
 import Arrow from "@/components/ui/Arrow";
 

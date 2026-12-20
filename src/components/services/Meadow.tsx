@@ -1817,7 +1817,6 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
     }
 
     // ── Loop ─────────────────────────────────────────────────────────────────
-    let painted = false
     const draw = (now: number) => {
         const c = get()
         ensureWorld(c, now)
@@ -1884,7 +1883,6 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
         compM.uniforms.uSeed.value = reduced ? 0 : (compM.uniforms.uSeed.value + 0.6180339) % 1
         pass(compM, null)
         compM.uniforms.uRays.value = raysKeep
-        if (!painted) { painted = true; canvas.style.opacity = "1" }
     }
 
     const tick = (now: number) => {
@@ -1935,7 +1933,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
     host.addEventListener("pointerdown", onDown)
     host.addEventListener("pointerup", onUp)
     host.addEventListener("pointercancel", onLeave)
-    const onLost = (e: Event) => { e.preventDefault(); lost = true; canvas.style.opacity = "0"; if (raf) cancelAnimationFrame(raf); raf = 0 }
+    const onLost = (e: Event) => { e.preventDefault(); lost = true; if (raf) cancelAnimationFrame(raf); raf = 0 }
     const onRestored = () => onRestore()
     canvas.addEventListener("webglcontextlost", onLost)
     canvas.addEventListener("webglcontextrestored", onRestored)
@@ -1996,8 +1994,8 @@ export default function LifelikeMeadow(props: LifelikeMeadowProps) {
         if (!host) return
         // a fresh canvas per run: dispose() releases the GL context for good (iOS), so a canvas is never reused
         const canvas = document.createElement("canvas")
-        canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .45s ease"
-        host.append(canvas)
+        canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"
+        host.prepend(canvas)
         let e: { wake: () => void; dispose: () => void } | null = null
         try {
             e = startEngine(host, canvas, () => cfgRef.current, () => setGen((g) => g + 1))
@@ -2015,15 +2013,6 @@ export default function LifelikeMeadow(props: LifelikeMeadowProps) {
             data-sky={props.sky}
             style={{ position: "relative", width: "100%", height: "100%", aspectRatio: `${REF_W} / ${REF_H}`, overflow: "hidden", background: fill, touchAction: "pan-y", ...style }}
         >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-                src="/services/meadow-fallback.webp"
-                alt=""
-                decoding="async"
-                fetchPriority="high"
-                draggable={false}
-                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }}
-            />
         </div>
     )
 }

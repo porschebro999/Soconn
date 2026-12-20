@@ -42,7 +42,7 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   let view: View = { fw: 16, fh: 9, x: 0, y: 0, w: 16, h: 9 };
 
   const loader = new THREE.TextureLoader();
-  const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const aniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   let need = 0;   // the room's own pictures: the canvas takes over from the page only once they are in
   const tex = (src: string, essential = false) => {
     if (essential) need++;
@@ -341,7 +341,8 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   // number and status, the name, what and where, the story in as many whole sentences as fit (the whole of it is a click away), what
   // we did and the address
   function placard(w: GalleryWork, i: number) {
-    const W = Math.round(LW * 1600), Hh = Math.round(LH * 1600), P = 124, inner = W - 2 * P;
+    const D = 960, K = D / 1600;
+    const W = Math.round(LW * D), Hh = Math.round(LH * D), P = Math.round(124 * K), inner = W - 2 * P;
     const c = document.createElement("canvas"); c.width = W; c.height = Hh;
     const g = c.getContext("2d")! as CanvasRenderingContext2D & { letterSpacing: string };
     const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = aniso;
@@ -354,49 +355,51 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
       }
       return [...out, cur];
     };
+    const px = (n: number) => Math.round(n * K);
     const paint = () => {
       g.fillStyle = "#161617"; g.fillRect(0, 0, W, Hh);
       g.textBaseline = "alphabetic";
       // number, and the status with its light
-      g.letterSpacing = "8px"; g.font = `500 76px ${mono}`; g.fillStyle = "#B9B9BC";
-      g.fillText(`${pad(i + 1)} / ${pad(works.length)}`, P, P + 62);
+      g.letterSpacing = `${px(8)}px`; g.font = `500 ${px(76)}px ${mono}`; g.fillStyle = "#B9B9BC";
+      g.fillText(`${pad(i + 1)} / ${pad(works.length)}`, P, P + px(62));
       const st = w.status.toUpperCase(), sw = g.measureText(st).width;
-      g.fillText(st, W - P - sw, P + 62);
+      g.fillText(st, W - P - sw, P + px(62));
       g.fillStyle = w.status === "Live" ? "#3DDC84" : "#FFB020";
-      g.beginPath(); g.arc(W - P - sw - 50, P + 36, 19, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(W - P - sw - px(50), P + px(36), px(19), 0, Math.PI * 2); g.fill();
       g.letterSpacing = "0px";
       // the name, as large as fits on two lines
-      let fs = 300, lines: string[] = [];
-      for (; fs >= 200; fs -= 10) { lines = wrap(w.name, `400 ${fs}px ${serif}`, inner); if (lines.length <= 2) break; }
+      let fs = px(300), lines: string[] = [];
+      for (; fs >= px(200); fs -= px(10)) { lines = wrap(w.name, `400 ${fs}px ${serif}`, inner); if (lines.length <= 2) break; }
       g.fillStyle = "#FFFFFF"; g.font = `400 ${fs}px ${serif}`;
-      let y = P + 110 + fs * 0.84;
-      lines.forEach((l, k) => g.fillText(l, P - 6, y + k * fs * 0.94));
-      y += (lines.length - 1) * fs * 0.94 + 150;
-      g.fillStyle = "#A6A6AA"; g.font = `400 112px ${serif}`;
+      let y = P + px(110) + fs * 0.84;
+      lines.forEach((l, k) => g.fillText(l, P - px(6), y + k * fs * 0.94));
+      y += (lines.length - 1) * fs * 0.94 + px(150);
+      g.fillStyle = "#A6A6AA"; g.font = `400 ${px(112)}px ${serif}`;
       g.fillText(`${w.kind}${w.place ? `, ${w.place}` : ""}`, P, y);
-      // the story in whole sentences, as many as fit above the foot at 128 px (the first one smaller if it alone won't)
-      const fy = Hh - P - 230, sent = w.story.split(/(?<=\.)\s/);
-      const fits = (n: number, sz: number) => y + 60 + sz + (n - 1) * sz * 1.2 <= fy - 70;
-      let bs = 128, body = wrap(sent[0], `400 ${bs}px ${serif}`, inner);
-      while (!fits(body.length, bs) && bs > 96) { bs -= 6; body = wrap(sent[0], `400 ${bs}px ${serif}`, inner); }
+      // the story in whole sentences, as many as fit above the foot (the first one smaller if it alone won't)
+      const fy = Hh - P - px(230), sent = w.story.split(/(?<=\.)\s/);
+      const fits = (n: number, sz: number) => y + px(60) + sz + (n - 1) * sz * 1.2 <= fy - px(70);
+      let bs = px(128), body = wrap(sent[0], `400 ${bs}px ${serif}`, inner);
+      while (!fits(body.length, bs) && bs > px(96)) { bs -= px(6); body = wrap(sent[0], `400 ${bs}px ${serif}`, inner); }
       for (let k = 2; k <= sent.length; k++) { const more = wrap(sent.slice(0, k).join(" "), `400 ${bs}px ${serif}`, inner); if (!fits(more.length, bs)) break; body = more; }
       g.fillStyle = "#F2F2F2"; g.font = `400 ${bs}px ${serif}`;
-      body.forEach((l, k) => g.fillText(l, P, y + 60 + bs + k * bs * 1.2));
+      body.forEach((l, k) => g.fillText(l, P, y + px(60) + bs + k * bs * 1.2));
       // foot: what we did, and where it lives
-      g.fillStyle = "#3A3A3D"; g.fillRect(P, fy, inner, 4);
-      let df = 104; const did = w.did.join(" · ");
-      do { g.font = `400 ${df}px ${serif}`; } while (g.measureText(did).width > inner && (df -= 4) > 64);
-      g.fillStyle = "#D8D8DB"; g.fillText(did, P, fy + 118);
-      g.letterSpacing = "8px"; g.font = `500 72px ${mono}`; g.fillStyle = "#FFFFFF";
+      g.fillStyle = "#3A3A3D"; g.fillRect(P, fy, inner, Math.max(2, px(4)));
+      let df = px(104); const did = w.did.join(" · ");
+      do { g.font = `400 ${df}px ${serif}`; } while (g.measureText(did).width > inner && (df -= px(4)) > px(64));
+      g.fillStyle = "#D8D8DB"; g.fillText(did, P, fy + px(118));
+      g.letterSpacing = `${px(8)}px`; g.font = `500 ${px(72)}px ${mono}`; g.fillStyle = "#FFFFFF";
       const ul = `${w.urlLabel.toUpperCase()} `;
-      g.fillText(ul, P, fy + 214);
-      const ax = P + g.measureText(ul).width + 8, ay = fy + 214;
-      g.strokeStyle = "#FFFFFF"; g.lineWidth = 6; g.lineCap = "square"; g.beginPath();
-      g.moveTo(ax, ay - 4); g.lineTo(ax + 44, ay - 48); g.moveTo(ax + 10, ay - 50); g.lineTo(ax + 46, ay - 50); g.lineTo(ax + 46, ay - 14); g.stroke();
+      g.fillText(ul, P, fy + px(214));
+      const ax = P + g.measureText(ul).width + px(8), ay = fy + px(214);
+      g.strokeStyle = "#FFFFFF"; g.lineWidth = Math.max(3, px(6)); g.lineCap = "square"; g.beginPath();
+      g.moveTo(ax, ay - px(4)); g.lineTo(ax + px(44), ay - px(48)); g.moveTo(ax + px(10), ay - px(50)); g.lineTo(ax + px(46), ay - px(50)); g.lineTo(ax + px(46), ay - px(14)); g.stroke();
       g.letterSpacing = "0px";
       x.needsUpdate = true; draw();
     };
-    paint(); document.fonts?.ready.then(() => { if (!dead) paint(); });
+    paint();
+    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if (!dead) paint(); });
     return x;
   }
 
@@ -443,7 +446,10 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   const imgs = items.map((it) => it.img);
   const targets = [...imgs, scr];
   return {
-    setView(v) { view = v; applyView(); },
+    setView(v) {
+      if (v.fw === view.fw && v.fh === view.fh && v.x === view.x && v.y === view.y && v.w === view.w && v.h === view.h) return;
+      view = v; applyView();
+    },
     setTime(n) { if (n !== t) { t = n; draw(); } },
     resize,
     look(y, p) { want.y = y; want.p = p; draw(); },
@@ -473,8 +479,8 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
       place(); it.g.updateMatrixWorld(true);   // the image sits left of the group's centre, its placard right
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-        const v = new THREE.Vector3((sx * it.fw) / 2, (sy * it.fh) / 2, 0).applyMatrix4(it.img.matrixWorld).project(camera);
-        const px = r.left + ((v.x + 1) / 2) * r.width, py = r.top + ((1 - v.y) / 2) * r.height;
+        v3.set((sx * it.fw) / 2, (sy * it.fh) / 2, 0).applyMatrix4(it.img.matrixWorld).project(camera);
+        const px = r.left + ((v3.x + 1) / 2) * r.width, py = r.top + ((1 - v3.y) / 2) * r.height;
         x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
       }
       return new DOMRect(x0, y0, x1 - x0, y1 - y0);

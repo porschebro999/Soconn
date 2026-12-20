@@ -24,10 +24,8 @@ import Cursor from "@/components/Cursor";
 import CanvasReel from "@/components/ui/CanvasReel";
 import PageOpen from "@/components/PageOpen";
 import dynamic from "next/dynamic";
-// eslint-disable-next-line @next/next/no-img-element
-const MeadowFallback = () => <img src="/services/meadow-fallback.webp" alt="" decoding="async" fetchPriority="high" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }} />;
-// three.js is big: the stream loads after the page, on the client only (photo fallback shows immediately and if WebGL is off)
-const Meadow = dynamic(() => import("@/components/services/Meadow"), { ssr: false, loading: MeadowFallback });
+// three.js is big: the stream loads after the page, on the client only (the card shows its sky colour until then)
+const Meadow = dynamic(() => import("@/components/services/Meadow"), { ssr: false });
 import Arrow from "@/components/ui/Arrow";
 import { gsap } from "@/lib/gsap";
 import { PROJECTS, GALLERY, SOCIAL, WORK_COVER, DISCIPLINES } from "@/lib/content";

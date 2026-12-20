@@ -125,12 +125,11 @@ export default function Film() {
       room.style.transformOrigin = `${ox}px ${oy}px`;
     };
     const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);   // power2.inOut
-    let capI = "", lastShown = false, lastSound = true, lastHint = false, free = 0;
+    let capI = "", lastShown = false, lastSound = true, lastHint = false, free = 0, lastRoomTf = "";
     const look = { y: 0, p: 0 };   // the visitor's look, set by dragging in the gallery
     function apply() {
       const z = ease(Math.min(1, Math.max(0, (t - T_HOLD) / T_ZOOM)));
       const s = f.scale + (1 - f.scale) * z, ty = f.y * (1 - z);
-      room.style.transform = `translate3d(0,${ty}px,0) scale(${s})`;
       const p = pose(t);
       free = p.free;
       const nowRoom = p.z > BZ - 0.05;
@@ -140,6 +139,10 @@ export default function Film() {
       const g = gal.current;
       const shown = !!g && ready && t > 0.0005;
       if (shown !== lastShown) { lastShown = shown; galEl.classList.toggle("is-on", shown); }
+      if (!(shown && z >= 1)) {
+        const tf = `translate3d(0,${ty}px,0) scale(${s})`;
+        if (tf !== lastRoomTf) { lastRoomTf = tf; room.style.transform = tf; }
+      }
       if (g) {
         g.setView({ fw: f.rw, fh: f.rh, x: f.ox + (-f.bx - f.ox) / s, y: f.oy + (-f.by - f.oy - ty) / s, w: f.sw / s, h: f.sh / s });
         g.setTime(t);

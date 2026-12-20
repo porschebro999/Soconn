@@ -157,7 +157,7 @@ export function initHero(root: HTMLElement): () => void {
   const warm = () => {
     const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
     if (nav.connection?.saveData || matchMedia("(max-width: 600px)").matches) return;
-    cards.forEach((c, i) => later(1.4 + i * 0.25, () => { if (c.v.preload !== "auto") c.v.preload = "auto"; }));
+    cards.forEach((c, i) => later(1.4 + i * 0.25, () => { if (alive && active && c.v.preload !== "auto") c.v.preload = "auto"; }));
   };
   /* the ring's turn, as on the reference: `spin` is its own steady rotation; drag and wheel move a target
      (`uTarget`) that the shown offset (`uOff`) follows on a spring (stiffness 150, damping 27, mass 1) */
@@ -334,7 +334,7 @@ export function initHero(root: HTMLElement): () => void {
     if (!alive) return;
     const now = performance.now();
     const dt = Math.min(0.05, gsap.ticker.deltaRatio(60) / 60);
-    if (!active) return;
+    if (!active || document.hidden) return;
 
     const F = state.formation, E = state.expansion;
     // the counter runs on the deal's clock, finishing ~1 s before the last card lands; it waits at 99 while assets load
@@ -384,7 +384,7 @@ export function initHero(root: HTMLElement): () => void {
     const recycle = E >= 1;
     // laps are counted from the landing, so no card changes reel at the moment the ring lands
     if (recycle && !turn0) turn0 = cards.map((_, i) => Math.floor(((i * 360) / SLOTS + spin + yawOff + 180) / 360));
-    const yaws = cards.map((_, i) => Math.abs(reelAngle(i, spin + yawOff))).sort((x, y) => x - y);
+    const yaws = E >= 1 ? cards.map((_, i) => Math.abs(reelAngle(i, spin + yawOff))).sort((x, y) => x - y) : null;
     // frame pacing once landed: every 1.5 s, compare frames with the device's usual interval and adjust the budget
     if (E >= 1 && lastNow && now - settledAt > 2500 && !document.hidden) {
       dts.push(now - lastNow);
@@ -425,12 +425,12 @@ export function initHero(root: HTMLElement): () => void {
       write(c, "p", pe, () => (c.el.style.pointerEvents = pe));
 
       // videos wait until the ring has landed, then start centre-out one at a time (a video's first decode
-      // costs a frame on slow devices, so they never start together); then every card on the front plays
-      const settled = E >= 1 && now - settledAt > 250 + Math.min(8, yaws.indexOf(Math.abs(a))) * 300;
-      /* every card that can be seen plays, edge to edge: a still poster sliding in at the edge and then jumping into
-         motion (or a reel pausing while it is still on its way out) reads as a flicker on the big near cards.
-         Cards behind the camera (vis 0) stay paused; the next one buffers while it is still out of sight. */
-      const front = vis > 0.001 && !reduce;
+      // costs a frame on slow devices, so they never start together); skip cards completely outside the viewport edge
+      const dz = Math.max(60, P - p.z);
+      const persp = P / dz;
+      const inFrame = Math.abs(p.x * s * persp) - 135 * cardScale * s * persp <= vw * 0.55;
+      const settled = E >= 1 && !!yaws && now - settledAt > 250 + Math.min(8, yaws.indexOf(Math.abs(a))) * 300;
+      const front = vis > 0.001 && inFrame && !reduce;
       // all eleven reels are ~4 MB together: once landed every card buffers, so none arrives still loading
       if (E >= 1 && !reduce && !saveData && c.v.preload !== "auto") c.v.preload = "auto";
       // a playing card keeps its place until it is two past the budget, so none starts and stops at the boundary
@@ -443,7 +443,7 @@ export function initHero(root: HTMLElement): () => void {
       }
       else if (!playIt && c.playing && !c.el.matches(":hover")) { c.playing = false; c.v.pause(); }
       // a new frame of the reel goes onto the card's canvas (once a frame is up it stays: a pause holds it)
-      if (vis > 0.001 && c.g && c.v.readyState >= 2 && c.v.currentTime !== c.drawn) {
+      if (front && c.g && c.v.readyState >= 2 && c.v.currentTime !== c.drawn) {
         const w = c.v.videoWidth, h = c.v.videoHeight;
         if (w && (c.cv.width !== w || c.cv.height !== h)) { c.cv.width = w; c.cv.height = h; }
         c.g.drawImage(c.v, 0, 0, c.cv.width, c.cv.height);
@@ -474,11 +474,12 @@ export function initHero(root: HTMLElement): () => void {
   let startX = 0, startOff = 0;
   const pill = document.querySelector(".pill") as HTMLElement | null;
   on(window, "pointermove", (e) => {
+    if (!active) return;
     tmx = (e.clientX / innerWidth) * 2 - 1;
     tmy = (e.clientY / innerHeight) * 2 - 1;
-    if (pill) { pill.style.left = e.clientX + "px"; pill.style.top = e.clientY + "px"; }
+    if (pill && hovered > 0) { pill.style.setProperty("--px", e.clientX + "px"); pill.style.setProperty("--py", e.clientY + "px"); }
     if (dragging) uTarget = startOff + (e.clientX - startX) * 0.2; // 0.2° per px, as on the reference
-  });
+  }, { passive: true });
   const down = (e: PointerEvent) => {
     dragging = true; startX = e.clientX; startOff = uTarget;
     lens.classList.add("dragging");
@@ -492,7 +493,8 @@ export function initHero(root: HTMLElement): () => void {
   lens.addEventListener("wheel", wheel, { passive: false });
 
   const enter = (c: (typeof cards)[number]) => (e: PointerEvent) => {
-    pill?.classList.add("on"); c.v.play().catch(() => {});
+    if (pill) { pill.style.setProperty("--px", e.clientX + "px"); pill.style.setProperty("--py", e.clientY + "px"); pill.classList.add("on"); }
+    c.v.play().catch(() => {});
     if (e.pointerType === "mouse") hovered = 1;
   };
   const leave = () => { pill?.classList.remove("on"); hovered = 0; };

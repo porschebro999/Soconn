@@ -43,8 +43,10 @@ export function initHeroPreview(root: HTMLElement): () => void {
     if (Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(vx) + Math.abs(vy) > 0.1) raf = requestAnimationFrame(step);
     else raf = 0;
   };
+  let sentenceTop = 0;
+  const syncTop = () => { sentenceTop = sentence.getBoundingClientRect().top + 12; };
   const move = (cx: number, cy: number, jump = false) => {
-    tx = cx; ty = Math.min(cy, sentence.getBoundingClientRect().top + 12);
+    tx = cx; ty = Math.min(cy, sentenceTop);
     if (jump) { x = tx; y = ty; vx = vy = 0; }
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
   };
@@ -63,18 +65,22 @@ export function initHeroPreview(root: HTMLElement): () => void {
   };
 
   const offs: Array<() => void> = [];
+  window.addEventListener("scroll", syncTop, { passive: true });
+  window.addEventListener("resize", syncTop, { passive: true });
+  offs.push(() => { window.removeEventListener("scroll", syncTop); window.removeEventListener("resize", syncTop); });
   const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement, ev: K, fn: (e: HTMLElementEventMap[K]) => void) => {
     el.addEventListener(ev, fn as EventListener);
     offs.push(() => el.removeEventListener(ev, fn as EventListener));
   };
   choices.forEach((c) => {
     const k = c.dataset.world!;
-    on(c, "pointerenter", (e) => { if (e.pointerType !== "mouse" || !fine.matches) return; move(e.clientX, e.clientY, current === null); show(k); });
+    on(c, "pointerenter", (e) => { if (e.pointerType !== "mouse" || !fine.matches) return; syncTop(); move(e.clientX, e.clientY, current === null); show(k); });
     on(c, "pointermove", (e) => { if (e.pointerType === "mouse") move(e.clientX, e.clientY); });
     on(c, "pointerleave", () => show(null));
     on(c, "focus", () => {
       if (!c.matches(":focus-visible") || !fine.matches) return;
       const r = c.getBoundingClientRect();
+      sentenceTop = r.top + 12;
       move(r.left + r.width / 2, r.top, true); show(k);
     });
     on(c, "blur", () => show(null));

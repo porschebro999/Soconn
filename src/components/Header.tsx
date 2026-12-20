@@ -109,7 +109,7 @@ export default function Header() {
       const sy = scrollY, dy = sy - lastY;
       lastY = sy;
       const m = sy > 80;
-      const locked = document.body.classList.contains("loading") || h.matches(":focus-within");
+      const locked = document.body.classList.contains("loading") || h.contains(document.activeElement);
       const hid = m && !locked && (dy > 4 ? sy > 240 : dy < -4 ? false : hidden);
       if (m !== mini) { h.classList.toggle("is-mini", m); mini = m; }
       if (hid !== hidden) { h.classList.toggle("is-hidden", hid); hidden = hid; }
