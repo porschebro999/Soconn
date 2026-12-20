@@ -33,7 +33,7 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   screen: { x: number; y: number; w: number; h: number }, onReady: () => void): Gallery {
   let raf = 0, vfc = 0, dead = false, t = 0;
   const isCoarse = matchMedia("(pointer: coarse)").matches;
-  const pxRatio = () => Math.min(devicePixelRatio, isCoarse && innerHeight > innerWidth ? 2 : 1.5);
+  const pxRatio = () => Math.min(devicePixelRatio, isCoarse ? 1.25 : 1.5);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(pxRatio());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -411,11 +411,13 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   const inRoom = () => camera.position.z > BZ - 0.05;
   function place(ly = look.y, lp = look.p) {
     cur = pose(t, ly);
-    // Widen vertical FOV gently inside the corridor on portrait/narrow screens so works fit naturally;
-    // stays at exact FOV when cur.free === 0 (the room hand-over) and on desktop (aspect >= 1.1).
+    // Widen FOV gently inside the corridor on portrait/narrow screens so each artwork fits cleanly;
+    // stays at exact FOV when cur.free === 0 (front wall & seamless room hand-over) and on desktop (aspect >= 1.1).
     const viewAspect = view.w / Math.max(1, view.h);
-    const fullFov = viewAspect < 1.1 ? Math.min(92, FOV + (1.1 - viewAspect) * 68) : FOV;
-    const targetFov = FOV + (fullFov - FOV) * cur.free;
+    const baseHalfTanX = Math.tan((FOV * Math.PI) / 360) * (PHOTO.w / PHOTO.h) * (view.w / view.fw);
+    const wantHalfTanX = viewAspect < 1.1 ? Math.max(baseHalfTanX, Math.min(0.54, 0.36 + viewAspect * 0.2)) : baseHalfTanX;
+    const wantFov = Math.min(82, (2 * Math.atan((wantHalfTanX / baseHalfTanX) * Math.tan((FOV * Math.PI) / 360)) * 180) / Math.PI);
+    const targetFov = FOV + (wantFov - FOV) * cur.free;
     if (Math.abs(camera.fov - targetFov) > 0.05) {
       camera.fov = targetFov;
       camera.updateProjectionMatrix();

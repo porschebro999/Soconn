@@ -41,16 +41,22 @@
 .fm-sound[aria-pressed="true"] i{background:var(--sc-marketing)}
 .fm-sound:focus-visible,.fm-tv:focus-visible{outline:2px solid var(--sc-brand);outline-offset:3px}
 
-/* pinned: one stage the height of the screen; the room covers it, the screen sits where the render put it */
+/* pinned: one stage the height of the screen; the room covers it, the screen sits where the render put it.
+   On portrait/near-square screens the stage stays transparent so the site's moving grain shows above and below while
+   .fm-vp starts clipped to the landscape video and opens smoothly to full screen as you scroll (Film.tsx). */
 .fm.is-pin .fm-stage{height:100svh;min-height:480px;overflow:hidden;background:#8d8e8c}
 .fm.is-pin .fm-vp{position:absolute;inset:0;overflow:hidden;background:#8d8e8c}
 .fm.is-pin .fm-room{position:absolute;left:50%;top:50%;width:max(100%,calc(100svh * 16 / 9));aspect-ratio:16/9;translate:-50% -50%;will-change:transform}
 .fm.is-pin .fm-wall{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fm.is-pin .fm-tv{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);aspect-ratio:auto;transform-origin:0 0}
-.fm.is-pin .fm-sound{left:50%;bottom:auto;top:calc(var(--sc-frame) + 68px);translate:-50% 0} /* below the header bar, so it is never covered */
+.fm.is-pin .fm-sound{left:50%;bottom:auto;top:calc(var(--sc-frame) + 68px);translate:-50% 0;will-change:transform} /* below the header bar, so it is never covered */
 @media (max-width:600px){
   .fm-sound{left:10px;bottom:10px}
   .fm.is-pin .fm-sound{left:50%;bottom:auto;top:calc(var(--sc-frame) + 56px);translate:-50% 0}
+}
+@media (max-aspect-ratio:6/5){
+  .fm.is-pin .fm-stage{background:transparent}
+  .fm.is-pin .fm-vp{background:linear-gradient(180deg,#9b8e7b 0% 32%,#8d8e8c 32% 68%,#47443f 68% 100%)}
 }
 /* the room and gallery in 3D (gallery.ts): one canvas over the room, shown once it has loaded. It starts from exactly
    the picture underneath, so it takes over without a visible change. A small line names the work being looked at. */
@@ -75,16 +81,6 @@
 @media (max-width:600px){
   .fm-gal-cap,.fm-gal-hint{bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 24px);white-space:normal;justify-content:center}
   .fm-gal-hint{padding:9px 16px 9px 12px}
-}
-/* portrait & near-square screens (phones, portrait tablets): keep a landscape 7:5 frame (taller than 16:9 while still
-   showing both doors, side grass, and artworks + placards) over the page's transparent moving-grain paper */
-@media (max-aspect-ratio:6/5){
-  .fm.is-pin .fm-stage{display:flex;align-items:center;justify-content:center;background:transparent}
-  .fm.is-pin .fm-vp{position:relative;inset:auto;width:100%;aspect-ratio:7/5;overflow:hidden;background:#8d8e8c}
-  .fm.is-pin .fm-room{width:auto;height:100%;min-width:100%;aspect-ratio:16/9}
-  .fm.is-pin .fm-sound{left:50%;bottom:auto;top:max(calc(var(--sc-frame) + 56px),calc(50% - min(50svh,35.714vw) - 52px));translate:-50% 0}
-  .fm.is-pin .fm-gal-cap,.fm.is-pin .fm-gal-hint{top:calc(50% + min(50svh,35.714vw) + 18px);bottom:auto;max-width:calc(100% - 24px);white-space:normal;justify-content:center}
-  .fm.is-pin .fm-gal-cap{border:1px solid var(--sc-rule)}
 }
 @media (prefers-reduced-motion:reduce){.fm-gal-hint svg{animation:none}}
 

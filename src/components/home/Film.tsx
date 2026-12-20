@@ -97,6 +97,7 @@ export default function Film() {
           console.warn("Gallery WebGL unavailable:", err);
           pin = false; el.classList.remove("is-pin"); ctx?.revert();
           room.style.transform = ""; room.style.transformOrigin = "";
+          vp.style.clipPath = ""; soundBtn.style.transform = "";
           gsap.set(soundBtn, { clearProps: "opacity,visibility" });
           setPinned(false);
           return;
@@ -118,19 +119,33 @@ export default function Film() {
 
     /* the room as the page lays it out (covering the stage), and the film filling the screen: the same room scaled up
        around the screen's centre. The 3D is told which part of the photo is on screen, so it shows exactly the same. */
-    let f = { sw: 1, sh: 1, rw: 1, rh: 1, bx: 0, by: 0, ox: 0, oy: 0, scale: 1, y: 0 };
+    let f = { sw: 1, sh: 1, rw: 1, rh: 1, bx: 0, by: 0, ox: 0, oy: 0, scale: 1, s1: 1, y: 0, bar: 0, soundDy: 0, portrait: false };
     const geo = () => {
       const sw = vp.clientWidth, sh = vp.clientHeight, rw = room.offsetWidth, rh = room.offsetHeight;
       const bx = sw / 2 - rw / 2, by = sh / 2 - rh / 2, ox = rw / 2, oy = rh * (SCREEN.y + SCREEN.h / 2);
-      f = { sw, sh, rw, rh, bx, by, ox, oy, scale: Math.max(sw / (rw * SCREEN.w), sh / (rh * SCREEN.h)) * 1.004, y: sh / 2 - (by + oy) };
+      const portrait = sh > 0 && sw / sh < 1.2;
+      // On portrait phones/tablets, start clipped to the full uncropped 16:9 landscape video over the site's grain,
+      // then smoothly expand to full screen (100svh) and pull back just enough to show the full front wall + TV screen.
+      const bar = portrait ? Math.max(0, (sh - (sw * 9) / 16) / 2) : 0;
+      const scale = (portrait ? sw / (rw * SCREEN.w) : Math.max(sw / (rw * SCREEN.w), sh / (rh * SCREEN.h))) * 1.004;
+      const s1 = portrait ? Math.min(1, sw / (rw * SCREEN.w * 1.24)) : 1;
+      const soundBase = soundBtn.offsetTop || (innerWidth <= 600 ? 66 : 80);
+      const soundDy = portrait ? Math.max(0, bar - 52 - soundBase) : 0;
+      f = { sw, sh, rw, rh, bx, by, ox, oy, scale, s1, y: sh / 2 - (by + oy), bar, soundDy, portrait };
       room.style.transformOrigin = `${ox}px ${oy}px`;
     };
     const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);   // power2.inOut
-    let capI = "", lastShown = false, lastSound = true, lastHint = false, free = 0, lastRoomTf = "";
+    let capI = "", lastShown = false, lastSound = true, lastHint = false, free = 0, lastRoomTf = "", lastClip = "", lastSoundTf = "";
     const look = { y: 0, p: 0 };   // the visitor's look, set by dragging in the gallery
     function apply() {
       const z = ease(Math.min(1, Math.max(0, (t - T_HOLD) / T_ZOOM)));
-      const s = f.scale + (1 - f.scale) * z, ty = f.y * (1 - z);
+      const s = f.scale + (f.s1 - f.scale) * z, ty = f.y * (1 - z);
+      const clipY = f.bar * (1 - z);
+      const clip = f.portrait && clipY > 0.5 ? `inset(${clipY.toFixed(1)}px 0 ${clipY.toFixed(1)}px 0)` : "";
+      if (clip !== lastClip) { lastClip = clip; vp.style.clipPath = clip; }
+      const sdy = f.soundDy * (1 - z);
+      const stf = f.portrait && sdy > 0.5 ? `translateY(${sdy.toFixed(1)}px)` : "";
+      if (stf !== lastSoundTf) { lastSoundTf = stf; soundBtn.style.transform = stf; }
       const p = pose(t);
       free = p.free;
       const nowRoom = p.z > BZ - 0.05;
@@ -258,6 +273,7 @@ export default function Film() {
     const off = onHeroReady(() => ScrollTrigger.refresh());
     return () => {
       ctx.revert(); off(); stopAll(); removeEventListener("resize", onResize);
+      vp.style.clipPath = ""; soundBtn.style.transform = "";
       canvas.removeEventListener("pointerdown", onDown); canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp); canvas.removeEventListener("pointercancel", onUp);
       canvas.removeEventListener("click", onClick);
