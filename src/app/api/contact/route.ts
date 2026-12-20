@@ -61,7 +61,7 @@ async function viaGoogle(v: Visit) {
   }
   const mine: Section[] = [{ title: "Your call", rows: [["When", when], ...(meet ? [["Google Meet", meet] as [string, string]] : [])] }];
   const hi = `Thanks, ${v.name.split(" ")[0]}. We have your message and we have read it.`;
-  sendGmail({
+  await sendGmail({
     to: v.email, replyTo: STUDIO(), subject: `Your call with Soconn: ${when}`,
     html: mailHtml("Your call with Soconn", `${hi} ${meet ? "The calendar invite is in your inbox too." : "We will send the link before the call."} Need another time? Reply to this email.`, mine),
     text: mailText(`${hi} Need another time? Reply to this email.`, mine),
