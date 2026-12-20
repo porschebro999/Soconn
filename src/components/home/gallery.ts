@@ -32,8 +32,9 @@ const ART_Y = 1.85;                      // centre of each work, a little above 
 export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement, works: GalleryWork[],
   screen: { x: number; y: number; w: number; h: number }, onReady: () => void): Gallery {
   let raf = 0, vfc = 0, dead = false, t = 0;
+  const isCoarse = matchMedia("(pointer: coarse)").matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, isCoarse ? 1.25 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   scene.background = CEIL;
@@ -341,7 +342,7 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   // number and status, the name, what and where, the story in as many whole sentences as fit (the whole of it is a click away), what
   // we did and the address
   function placard(w: GalleryWork, i: number) {
-    const D = 960, K = D / 1600;
+    const D = isCoarse ? 640 : 960, K = D / 1600;
     const W = Math.round(LW * D), Hh = Math.round(LH * D), P = Math.round(124 * K), inner = W - 2 * P;
     const c = document.createElement("canvas"); c.width = W; c.height = Hh;
     const g = c.getContext("2d")! as CanvasRenderingContext2D & { letterSpacing: string };
@@ -393,7 +394,7 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
       const ul = `${w.urlLabel.toUpperCase()} `;
       g.fillText(ul, P, fy + px(214));
       const ax = P + g.measureText(ul).width + px(8), ay = fy + px(214);
-      g.strokeStyle = "#FFFFFF"; g.lineWidth = Math.max(3, px(6)); g.lineCap = "square"; g.beginPath();
+      g.strokeStyle = "#FFFFFF"; g.lineWidth = Math.max(2, px(6)); g.lineCap = "square"; g.beginPath();
       g.moveTo(ax, ay - px(4)); g.lineTo(ax + px(44), ay - px(48)); g.moveTo(ax + px(10), ay - px(50)); g.lineTo(ax + px(46), ay - px(50)); g.lineTo(ax + px(46), ay - px(14)); g.stroke();
       g.letterSpacing = "0px";
       x.needsUpdate = true; draw();
@@ -409,6 +410,15 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   const inRoom = () => camera.position.z > BZ - 0.05;
   function place(ly = look.y, lp = look.p) {
     cur = pose(t, ly);
+    // Widen vertical FOV gently inside the corridor on portrait/narrow screens so works fit naturally;
+    // stays at exact FOV when cur.free === 0 (the room hand-over) and on desktop (aspect >= 1.1).
+    const viewAspect = view.w / Math.max(1, view.h);
+    const fullFov = viewAspect < 1.1 ? Math.min(92, FOV + (1.1 - viewAspect) * 68) : FOV;
+    const targetFov = FOV + (fullFov - FOV) * cur.free;
+    if (Math.abs(camera.fov - targetFov) > 0.05) {
+      camera.fov = targetFov;
+      camera.updateProjectionMatrix();
+    }
     camera.position.set(cur.x, EYE, cur.z);
     camera.rotation.set(lp * cur.free, cur.yaw, 0);
     camera.updateMatrixWorld();
@@ -499,6 +509,7 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
       });
       [wallTex, floorTex, vtex, poster, glow].forEach((x) => x.dispose());
       renderer.dispose();
+      renderer.forceContextLoss();
     },
   };
 }

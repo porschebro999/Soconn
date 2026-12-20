@@ -187,7 +187,6 @@ export default function Header() {
 
       {/* phones and small tablets: the bar has no room left, so "Let's talk" rides at the bottom right of the screen */}
       <Link className="hd-talk hd-talk-m" href="/contact">{CTA_LABEL} <i aria-hidden="true"><Arrow /></i></Link>
-      <div className="pill" aria-hidden="true">Play</div>
     </>
   );
 }

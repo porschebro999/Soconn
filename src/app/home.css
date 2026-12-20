@@ -42,18 +42,21 @@
 .fm-sound:focus-visible,.fm-tv:focus-visible{outline:2px solid var(--sc-brand);outline-offset:3px}
 
 /* pinned: one stage the height of the screen; the room covers it, the screen sits where the render put it */
-.fm.is-pin .fm-stage{height:100svh;min-height:600px;overflow:hidden;background:#8d8e8c}
+.fm.is-pin .fm-stage{height:100svh;min-height:480px;overflow:hidden;background:#8d8e8c}
 .fm.is-pin .fm-room{position:absolute;left:50%;top:50%;width:max(100%,calc(100svh * 16 / 9));aspect-ratio:16/9;translate:-50% -50%;will-change:transform}
 .fm.is-pin .fm-wall{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fm.is-pin .fm-tv{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);aspect-ratio:auto;transform-origin:0 0}
 .fm.is-pin .fm-sound{left:50%;bottom:auto;top:calc(var(--sc-frame) + 68px);translate:-50% 0} /* below the header bar, so it is never covered */
-@media (max-width:600px){.fm-sound{left:10px;bottom:10px}}
+@media (max-width:600px){
+  .fm-sound{left:10px;bottom:10px}
+  .fm.is-pin .fm-sound{left:50%;bottom:auto;top:calc(var(--sc-frame) + 56px);translate:-50% 0}
+}
 /* the room and gallery in 3D (gallery.ts): one canvas over the room, shown once it has loaded. It starts from exactly
    the picture underneath, so it takes over without a visible change. A small line names the work being looked at. */
 .fm-gal{display:none}
 .fm.is-pin .fm-gal{display:block;position:absolute;inset:0;z-index:4;visibility:hidden;pointer-events:none}
 .fm.is-pin .fm-gal.is-on{visibility:visible;pointer-events:auto}
-.fm-gal canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fm-gal canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 .fm-gal-cap{position:absolute;left:50%;bottom:clamp(22px,4vh,40px);translate:-50% 0;margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;
   padding:12px 18px 11px;border-radius:14px;background:rgba(243,243,241,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .6s var(--sc-out)}
@@ -67,6 +70,10 @@
 .fm-gal-hint.is-on{opacity:1;transform:none}
 .fm-gal-hint svg{flex:none;animation:fm-sway 2.4s ease-in-out infinite}
 @keyframes fm-sway{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@media (max-width:600px){
+  .fm-gal-cap,.fm-gal-hint{bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 24px);white-space:normal;justify-content:center}
+  .fm-gal-hint{padding:9px 16px 9px 12px}
+}
 @media (prefers-reduced-motion:reduce){.fm-gal-hint svg{animation:none}}
 
 /* the works as a list (phones, reduced motion) */
@@ -119,6 +126,13 @@
   .pl-row:hover :is(.pl-n,.pl-line){color:var(--on)}
   .pl-row:hover .pl-arrow{transform:none}
 }
+.pl-list:has(.pl-row.is-tap) .pl-row:not(.is-tap){opacity:.28}
+.pl-row.is-tap{color:var(--on)}
+.pl-row.is-tap .pl-fill{transform:none;transform-origin:50% 100%}
+.pl-row.is-tap .pl-title{transform:translateX(16px)}
+.pl-row.is-tap :is(.pl-n,.pl-line){color:var(--on)}
+.pl-row.is-tap .pl-arrow{transform:none}
+@media (max-width:600px){ .pl-row.is-tap .pl-title{transform:translateX(8px)} }
 .pl-row:focus-visible{outline:none;color:var(--on)}
 .pl-row:focus-visible .pl-fill{transform:none}
 .pl-row:focus-visible :is(.pl-n,.pl-line){color:var(--on)}

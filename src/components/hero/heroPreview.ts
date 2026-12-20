@@ -45,13 +45,27 @@ export function initHeroPreview(root: HTMLElement): () => void {
   };
   let sentenceTop = 0;
   const syncTop = () => { sentenceTop = sentence.getBoundingClientRect().top + 12; };
-  const move = (cx: number, cy: number, jump = false) => {
-    tx = cx; ty = Math.min(cy, sentenceTop);
+  const move = (cx: number, cy: number, jump = false, clampTouch = false) => {
+    if (clampTouch) {
+      // Keep the 220px preview card (positioned left:+18, bottom:+22 from anchor) fully inside mobile/tablet viewports
+      const left = Math.max(12, Math.min(innerWidth - 232, cx - 110));
+      tx = left - 18;
+      ty = Math.max(170, cy + 22);
+    } else {
+      tx = cx; ty = Math.min(cy, sentenceTop);
+    }
     if (jump) { x = tx; y = ty; vx = vy = 0; }
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
   };
 
   let current: string | null = null;
+  let tapChoice: HTMLElement | null = null;
+  const setTap = (el: HTMLElement | null) => {
+    if (tapChoice === el) return;
+    tapChoice?.classList.remove("is-tap");
+    tapChoice = el;
+    el?.classList.add("is-tap");
+  };
   const show = (k: string | null) => {
     if (k === current) return;
     current = k;
@@ -63,6 +77,11 @@ export function initHeroPreview(root: HTMLElement): () => void {
     label.textContent = p.label; meta.textContent = p.meta;
     card.setAttribute("data-on", "");
   };
+  const clearTap = () => {
+    if (!tapChoice) return;
+    setTap(null);
+    show(null);
+  };
 
   const offs: Array<() => void> = [];
   window.addEventListener("scroll", syncTop, { passive: true });
@@ -72,23 +91,52 @@ export function initHeroPreview(root: HTMLElement): () => void {
     el.addEventListener(ev, fn as EventListener);
     offs.push(() => el.removeEventListener(ev, fn as EventListener));
   };
+  let lastPointer = "mouse";
+  const onPointerType = (e: PointerEvent) => { lastPointer = e.pointerType || "mouse"; };
+  window.addEventListener("pointerdown", onPointerType, { capture: true, passive: true });
+  offs.push(() => window.removeEventListener("pointerdown", onPointerType, true));
+
   choices.forEach((c) => {
     const k = c.dataset.world!;
-    on(c, "pointerenter", (e) => { if (e.pointerType !== "mouse" || !fine.matches) return; syncTop(); move(e.clientX, e.clientY, current === null); show(k); });
+    on(c, "pointerenter", (e) => { if (e.pointerType !== "mouse" || !fine.matches) return; setTap(null); syncTop(); move(e.clientX, e.clientY, current === null); show(k); });
     on(c, "pointermove", (e) => { if (e.pointerType === "mouse") move(e.clientX, e.clientY); });
-    on(c, "pointerleave", () => show(null));
+    on(c, "pointerleave", (e) => { if (e.pointerType === "mouse") show(null); });
     on(c, "focus", () => {
       if (!c.matches(":focus-visible") || !fine.matches) return;
       const r = c.getBoundingClientRect();
       sentenceTop = r.top + 12;
       move(r.left + r.width / 2, r.top, true); show(k);
     });
-    on(c, "blur", () => show(null));
+    on(c, "blur", () => { if (!tapChoice) show(null); });
+  });
+
+  // Capture on window (fires before ContactPanel's document capture listener on [data-contact]):
+  // on touch/tablet, first tap shows the colored highlight + preview card; second tap on the same choice navigates/opens.
+  const onWinClick = (e: MouseEvent) => {
+    const target = (e.target as Element | null)?.closest?.(".choice[data-world]") as HTMLElement | null;
+    if (!target || !root.contains(target)) { if (tapChoice) clearTap(); return; }
+    if (lastPointer === "mouse" && fine.matches) return;
+    if (tapChoice === target) { clearTap(); return; } // second tap proceeds to navigation / contact panel
+    e.preventDefault();
+    e.stopPropagation();
+    setTap(target);
+    const r = target.getBoundingClientRect();
+    syncTop();
+    move(r.left + r.width / 2, r.top - 10, true, true);
+    show(target.dataset.world!);
+  };
+  const onOutsideScroll = () => { if (tapChoice) clearTap(); };
+  window.addEventListener("click", onWinClick, true);
+  window.addEventListener("scroll", onOutsideScroll, { passive: true });
+  offs.push(() => {
+    window.removeEventListener("click", onWinClick, true);
+    window.removeEventListener("scroll", onOutsideScroll);
   });
 
   return () => {
     offs.forEach((f) => f());
     cancelAnimationFrame(raf);
+    setTap(null);
     anchor.remove();
     delete root.dataset.focus;
   };

@@ -99,11 +99,9 @@ body:not(.sky-on) .petal,body:not(.sky-on) .mote,body:not(.sky-on) .sky::after{a
   .card:hover .card-label{clip-path:inset(0 round 12px)}
   .card:hover .card-frame{clip-path:inset(0 round 23px)}
 }
-
-/* hover pill that follows the cursor */
-.pill{position:fixed;left:0;top:0;z-index:70;pointer-events:none;font:500 var(--sc-t-button)/1 var(--sc-sans);letter-spacing:0;color:var(--c-paper);background:rgba(10,10,10,.82);
-  padding:9px 12px;border-radius:99px;transform:translate3d(var(--px,0),var(--py,0),0) translate(-50%,-50%) scale(.6);opacity:0;transition:opacity .2s,transform .25s var(--out)}
-.pill.on{opacity:1;transform:translate3d(var(--px,0),var(--py,0),0) translate(-50%,-50%) scale(1)}
+.card.is-active .card-label i{transform:none}
+.card.is-active .card-label{clip-path:inset(0 round 12px)}
+.card.is-active .card-frame{clip-path:inset(0 round 23px)}
 
 /* ---------- below the frame: the sentence and the numbers ---------- */
 .below{position:relative;z-index:4;flex:0 0 auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:end;
@@ -128,11 +126,11 @@ body.ready .underline{transform:none}
 .choice sup{position:relative;top:.5em;vertical-align:top;margin-left:.12em;font:max(10px,.19em)/1 var(--mono);letter-spacing:.08em;color:var(--ink-soft);
   opacity:0;transition:opacity .5s ease calc(1s + var(--k) * 80ms),color .35s}
 body.ready .choice sup{opacity:1}
-/* hovering a choice dims the rest of the sentence and fills that choice with its colour */
-.sentence:has(.choice:hover,.choice:focus-visible) .wm>span{opacity:.28;transition-delay:0s}
-.sentence .choice:is(:hover,:focus-visible) .wm>span{opacity:1;color:var(--on)}
-.choice:is(:hover,:focus-visible) .marker{transform:none}
-.choice:is(:hover,:focus-visible) sup{color:var(--on);transition-delay:0s}
+/* hovering (or tapping on touch) a choice dims the rest of the sentence and fills that choice with its colour */
+.sentence:has(.choice:hover,.choice:focus-visible,.choice.is-tap) .wm>span{opacity:.28;transition-delay:0s}
+.sentence .choice:is(:hover,:focus-visible,.is-tap) .wm>span{opacity:1;color:var(--on)}
+.choice:is(:hover,:focus-visible,.is-tap) .marker{transform:none}
+.choice:is(:hover,:focus-visible,.is-tap) sup{color:var(--on);transition-delay:0s}
 .choice:focus-visible{outline:none}
 .choice:focus-visible .underline{height:max(4px,.09em)}
 

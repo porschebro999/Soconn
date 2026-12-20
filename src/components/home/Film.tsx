@@ -8,9 +8,9 @@
       comes off the wall, its story beside it.
    4. It comes back into the room through the right doorway and turns round to the film, still playing, and lets go.
    The page shows the film and the room itself (a <video> on the photo) until the 3D has loaded; the 3D starts from
-   exactly that picture, so the hand-over can't be seen. Under 900px wide or with reduced motion: the film full width,
-   then the works as a list that opens the same way. Everything loads only when the section comes near; the film
-   plays only while it is in view and the camera is in the room. */
+   exactly that picture, so the hand-over can't be seen. With reduced motion: the film full width, then the works as a
+   list that opens the same way. Everything loads only when the section comes near; the film plays only while it is in
+   view and the camera is in the room. */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { gsap, ScrollTrigger, prefersReduced } from "@/lib/gsap";
@@ -69,7 +69,7 @@ export default function Film() {
     const cap = el.querySelector<HTMLElement>(".fm-gal-cap")!;
     const hint = el.querySelector<HTMLElement>(".fm-gal-hint")!;
     const soundBtn = el.querySelector<HTMLElement>(".fm-sound")!;
-    let pin = matchMedia("(min-width:900px)").matches && !prefersReduced();
+    let pin = !prefersReduced();
     el.classList.toggle("is-pin", pin);
     setPinned(pin);
 
@@ -163,25 +163,47 @@ export default function Film() {
     // pointer over the canvas: a work reads "View" and opens on click; the film screen toggles the sound; anywhere else
     // in the gallery it reads "Drag", and dragging turns the view (up to 100° either way, a little up and down)
     let hoverRaf = 0, lx = 0, ly = 0, moved = false;
-    let drag: { x: number; y: number; ly: number; lp: number } | null = null;
+    let drag: { pid: number; x: number; y: number; ly: number; lp: number; touch: boolean; engaged: boolean } | null = null;
     const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
     const onDown = (e: PointerEvent) => {
-      if (!gal.current || free < 0.5 || e.button !== 0) return;
-      drag = { x: e.clientX, y: e.clientY, ly: look.y + pose(t).g, lp: look.p }; moved = false;   // ly: the whole turn, glance included
-      canvas.setPointerCapture(e.pointerId); canvas.style.cursor = "grabbing";
+      if (!gal.current || free < 0.5 || e.button > 0) return;
+      const isTouch = e.pointerType !== "mouse";
+      drag = { pid: e.pointerId, x: e.clientX, y: e.clientY, ly: look.y + pose(t).g, lp: look.p, touch: isTouch, engaged: !isTouch };
+      moved = false;   // ly: the whole turn, glance included
+      if (!isTouch) {
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = "grabbing";
+      }
     };
-    const onUp = () => { if (drag) { drag = null; canvas.style.cursor = "grab"; } };
+    const onUp = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.pid) return;
+      if (drag.engaged && canvas.hasPointerCapture?.(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+      drag = null;
+      canvas.style.cursor = "grab";
+    };
     const onMove = (e: PointerEvent) => {
       lx = e.clientX; ly = e.clientY;
-      if (drag && gal.current) {
+      if (drag && gal.current && e.pointerId === drag.pid) {
         const dx = lx - drag.x, dy = ly - drag.y;
-        if (Math.hypot(dx, dy) > 5) moved = true;
-        look.y = clamp(drag.ly + dx * 0.0035, 1.75) - pose(t).g; look.p = clamp(drag.lp + dy * 0.0025, 0.3);
+        if (drag.touch && !drag.engaged) {
+          if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
+          if (Math.abs(dx) > 6 && Math.abs(dx) >= Math.abs(dy)) {
+            drag.engaged = true;
+            moved = true;
+            try { canvas.setPointerCapture(e.pointerId); } catch {}
+          } else {
+            return;
+          }
+        } else if (Math.hypot(dx, dy) > 5) {
+          moved = true;
+        }
+        look.y = clamp(drag.ly + dx * (drag.touch ? 0.005 : 0.0035), 1.75) - pose(t).g;
+        look.p = clamp(drag.lp + dy * (drag.touch ? 0.0012 : 0.0025), 0.3);
         gal.current.look(look.y, look.p);
         apply();
         return;
       }
-      if (hoverRaf) return;
+      if (e.pointerType !== "mouse" || hoverRaf) return;
       hoverRaf = requestAnimationFrame(() => {
         hoverRaf = 0;
         const i = gal.current ? gal.current.pick(lx, ly) : -1;

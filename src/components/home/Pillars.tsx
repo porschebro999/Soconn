@@ -24,13 +24,20 @@ export default function Pillars() {
   useEffect(() => {
     const el = ref.current!;
     const stopReveal = reveal(el);
-    if (!finePointer()) return stopReveal;
+    const fine = finePointer();
 
     const anchor = card.current!;
     const box = anchor.firstElementChild as HTMLElement;
     const f = follower(anchor);
     const rows = [...el.querySelectorAll<HTMLElement>(".pl-row")];
     let current: string | null = null, warmed = false, px = -1, py = -1;
+    let tapRow: HTMLElement | null = null, lastPointer = "mouse";
+    const setTap = (row: HTMLElement | null) => {
+      if (tapRow === row) return;
+      tapRow?.classList.remove("is-tap");
+      tapRow = row;
+      row?.classList.add("is-tap");
+    };
     /* everything the card can show is made ready before the first hover: the image decoded, and each reel loaded and
        played for a moment out of sight, so its decoder is up. Without this the first hover waited for the decode
        and the card stuttered while it chased the pointer. */
@@ -62,27 +69,57 @@ export default function Pillars() {
       (box.querySelector(".hp-meta > span") as HTMLElement).textContent = MEDIA[k].meta;
       box.setAttribute("data-on", "");
     };
-    // the reels buffer while the section is still on its way up the screen, so a hover shows them at once
+    const placeTouchCard = (r: HTMLElement) => {
+      const rect = r.getBoundingClientRect();
+      const isAsk = !!MEDIA[r.dataset.world!]?.ask;
+      const cardH = isAsk ? 160 : 350;
+      const left = Math.max(12, Math.min(innerWidth - 232, innerWidth / 2 - 110));
+      const ax = left - 18;
+      // Sit above the tapped row when there's room, otherwise neatly below it inside the viewport
+      const ay = rect.top > cardH + 76 ? rect.top + 10 : Math.min(innerHeight - 16, rect.bottom + cardH + 14);
+      f.move(ax, ay, true);
+    };
+    // the reels buffer while the section is still on its way up the screen, so a hover/tap shows them at once
     const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { warm(); near.disconnect(); } }, { rootMargin: "800px 0px" });
     near.observe(el);
     const offs: Array<() => void> = [];
+    const onPointerType = (e: PointerEvent) => { lastPointer = e.pointerType || "mouse"; };
+    window.addEventListener("pointerdown", onPointerType, { capture: true, passive: true });
     rows.forEach((r) => {
       const k = r.dataset.world!;
-      const enter = (e: PointerEvent) => { if (e.pointerType !== "mouse") return; px = e.clientX; py = e.clientY; warm(); f.move(px, py, current === null); show(k, r); };
-      const move = (e: PointerEvent) => { if (e.pointerType === "mouse") { px = e.clientX; py = e.clientY; f.move(px, py, current === null); show(k, r); } };
-      const leave = () => show(null);
+      const enter = (e: PointerEvent) => { if (e.pointerType !== "mouse" || !fine) return; setTap(null); px = e.clientX; py = e.clientY; warm(); f.move(px, py, current === null); show(k, r); };
+      const move = (e: PointerEvent) => { if (e.pointerType === "mouse" && fine) { px = e.clientX; py = e.clientY; f.move(px, py, current === null); show(k, r); } };
+      const leave = (e: PointerEvent) => { if (e.pointerType === "mouse" && !tapRow) show(null); };
+      const click = (e: MouseEvent) => {
+        if (lastPointer === "mouse" && fine) return;
+        if (tapRow === r) { setTap(null); show(null); return; } // second tap navigates normally
+        e.preventDefault();
+        warm();
+        setTap(r);
+        show(k, r);
+        placeTouchCard(r);
+      };
       r.addEventListener("pointerenter", enter); r.addEventListener("pointermove", move); r.addEventListener("pointerleave", leave);
-      offs.push(() => { r.removeEventListener("pointerenter", enter); r.removeEventListener("pointermove", move); r.removeEventListener("pointerleave", leave); });
+      r.addEventListener("click", click);
+      offs.push(() => {
+        r.removeEventListener("pointerenter", enter); r.removeEventListener("pointermove", move); r.removeEventListener("pointerleave", leave);
+        r.removeEventListener("click", click);
+      });
     });
+    const onDocClick = (e: MouseEvent) => {
+      if (tapRow && !(e.target as Element | null)?.closest?.(".pl-row")) { setTap(null); show(null); }
+    };
+    document.addEventListener("click", onDocClick);
     /* scrolling under a still pointer: the card stays at the pointer (it is fixed) and shows whichever row is now under it */
     let sraf = 0;
     const track = (e: PointerEvent) => { if (e.pointerType === "mouse") { px = e.clientX; py = e.clientY; } };
-    window.addEventListener("pointermove", track, { passive: true });
+    if (fine) window.addEventListener("pointermove", track, { passive: true });
     let inView = false;
-    const seen = new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (!inView && current) show(null); });
+    const seen = new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (!inView && current) { setTap(null); show(null); } });
     seen.observe(el);
     const onScroll = () => {
-      if (px < 0 || sraf || !inView) return;
+      if (tapRow) { setTap(null); show(null); return; }
+      if (!fine || px < 0 || sraf || !inView) return;
       sraf = requestAnimationFrame(() => {
         sraf = 0;
         const row = (document.elementFromPoint(px, py) as Element | null)?.closest<HTMLElement>(".pl-row");
@@ -92,8 +129,10 @@ export default function Pillars() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      offs.forEach((o) => o()); f.stop(); stopReveal(); near.disconnect();
-      window.removeEventListener("scroll", onScroll); window.removeEventListener("pointermove", track); cancelAnimationFrame(sraf); seen.disconnect();
+      offs.forEach((o) => o()); f.stop(); stopReveal(); near.disconnect(); setTap(null);
+      window.removeEventListener("pointerdown", onPointerType, true);
+      document.removeEventListener("click", onDocClick);
+      window.removeEventListener("scroll", onScroll); if (fine) window.removeEventListener("pointermove", track); cancelAnimationFrame(sraf); seen.disconnect();
       anchor.querySelectorAll("video").forEach((v) => v.pause());
     };
   }, []);

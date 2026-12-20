@@ -84,7 +84,16 @@ export function initHero(root: HTMLElement): () => void {
     c.drawn = -1;
     c.v.src = `/hero/reels/${id}.mp4`;
     c.playing = false;
+    c.el.classList.remove("is-active");
+    if (activeCard === c) activeCard = null;
     c.lb.textContent = cat; c.lt.textContent = title;
+  };
+  let activeCard: Card | null = null;
+  const setActiveCard = (c: Card | null) => {
+    if (activeCard === c) return;
+    activeCard?.el.classList.remove("is-active");
+    activeCard = c;
+    c?.el.classList.add("is-active");
   };
   const cards: Card[] = Array.from({ length: SLOTS }, (_, i) => {
     const el = document.createElement("div");
@@ -470,22 +479,48 @@ export function initHero(root: HTMLElement): () => void {
 
   on(window, "keydown", (e) => { if (!chromeDone && (e.key === "Escape" || e.key === "Tab")) skip(); });
 
-  /* ---------- interaction: parallax, drag-to-spin, wheel, hover pill ---------- */
-  let startX = 0, startOff = 0;
-  const pill = document.querySelector(".pill") as HTMLElement | null;
+  /* ---------- interaction: parallax, drag-to-spin, wheel, tap-to-highlight ---------- */
+  let startX = 0, startY = 0, startOff = 0, activePid = -1, pendingDrag = false, moved = false;
+  let lastDownCard: Card | null = null;
+  const endDrag = (e?: PointerEvent) => {
+    if (e && activePid !== -1 && e.pointerId !== activePid) return;
+    const wasMoved = moved, tapped = lastDownCard;
+    pendingDrag = false; dragging = false; moved = false; activePid = -1; lastDownCard = null;
+    lens.classList.remove("dragging");
+    if (e && e.type === "pointerup" && !wasMoved && e.pointerType !== "mouse") {
+      setActiveCard(tapped && tapped !== activeCard ? tapped : null);
+    }
+  };
   on(window, "pointermove", (e) => {
     if (!active) return;
     tmx = (e.clientX / innerWidth) * 2 - 1;
     tmy = (e.clientY / innerHeight) * 2 - 1;
-    if (pill && hovered > 0) { pill.style.setProperty("--px", e.clientX + "px"); pill.style.setProperty("--py", e.clientY + "px"); }
-    if (dragging) uTarget = startOff + (e.clientX - startX) * 0.2; // 0.2° per px, as on the reference
+    if (pendingDrag && e.pointerId === activePid) {
+      const dx = e.clientX - startX, dy = e.clientY - startY;
+      if (!dragging) {
+        if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
+          pendingDrag = false; activePid = -1; lastDownCard = null;
+          return;
+        }
+        if (Math.abs(dx) > 6 && Math.abs(dx) >= Math.abs(dy)) {
+          dragging = true; moved = true;
+          lens.classList.add("dragging");
+        }
+      }
+      if (dragging) uTarget = startOff + dx * 0.2; // 0.2° per px, as on the reference
+    }
   }, { passive: true });
   const down = (e: PointerEvent) => {
-    dragging = true; startX = e.clientX; startOff = uTarget;
-    lens.classList.add("dragging");
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    startX = e.clientX; startY = e.clientY; startOff = uTarget;
+    activePid = e.pointerId; pendingDrag = true; moved = false;
+    const hit = (e.target as Element | null)?.closest?.(".card") as HTMLElement | null;
+    lastDownCard = hit ? (cards.find((c) => c.el === hit) ?? null) : null;
+    if (e.pointerType === "mouse") { dragging = true; lens.classList.add("dragging"); }
   };
   lens.addEventListener("pointerdown", down);
-  on(window, "pointerup", () => { dragging = false; lens.classList.remove("dragging"); });
+  on(window, "pointerup", endDrag);
+  on(window, "pointercancel", endDrag);
   const wheel = (e: WheelEvent) => {
     // sideways wheel turns the ring (0.5° per unit, as on the reference); vertical wheel keeps scrolling the page
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { uTarget += 0.5 * Math.max(-480, Math.min(480, e.deltaX)); e.preventDefault(); }
@@ -493,16 +528,19 @@ export function initHero(root: HTMLElement): () => void {
   lens.addEventListener("wheel", wheel, { passive: false });
 
   const enter = (c: (typeof cards)[number]) => (e: PointerEvent) => {
-    if (pill) { pill.style.setProperty("--px", e.clientX + "px"); pill.style.setProperty("--py", e.clientY + "px"); pill.classList.add("on"); }
     c.v.play().catch(() => {});
     if (e.pointerType === "mouse") hovered = 1;
   };
-  const leave = () => { pill?.classList.remove("on"); hovered = 0; };
+  const leave = (e?: PointerEvent) => { if (!e || e.pointerType === "mouse") hovered = 0; };
   cards.forEach((c) => {
     c.el.addEventListener("pointerenter", enter(c));
     c.el.addEventListener("pointerleave", leave);
   });
   lens.addEventListener("pointerleave", leave);
+  const onOutsideTap = (e: PointerEvent) => {
+    if (activeCard && !(e.target as Element | null)?.closest?.(".card")) setActiveCard(null);
+  };
+  on(window, "pointerdown", onOutsideTap, { passive: true });
 
   return () => {
     alive = false;
