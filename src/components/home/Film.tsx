@@ -49,6 +49,16 @@ export default function Film() {
     setOpen(i);
   };
 
+  // Refresh ScrollTrigger AFTER React commits `pinned` changes (e.g. when WebGL fails and .fm-works leaves sr-only),
+  // otherwise Process measures its pin start too high and overlaps Pillars.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    }));
+    return () => cancelAnimationFrame(id);
+  }, [pinned]);
+
   useEffect(() => {
     const el = ref.current!, v = vid.current!;
     const stage = el.querySelector<HTMLElement>(".fm-stage")!;
@@ -80,9 +90,14 @@ export default function Film() {
         if (dead) return;
         try {
           gal.current = createGallery(canvas, v, GALLERY, SCREEN, () => { ready = true; apply(); });
-        } catch {
-          // no WebGL: the page keeps the film, and the works become the list
-          pin = false; el.classList.remove("is-pin"); setPinned(false); ctx?.revert(); ScrollTrigger.refresh();
+        } catch (err) {
+          // no WebGL: the page keeps the film (clear any pin transform/opacity), and the works become the list;
+          // useEffect([pinned]) refreshes ScrollTrigger after React commits the DOM change
+          console.warn("Gallery WebGL unavailable:", err);
+          pin = false; el.classList.remove("is-pin"); ctx?.revert();
+          room.style.transform = ""; room.style.transformOrigin = "";
+          gsap.set(soundBtn, { clearProps: "opacity,visibility" });
+          setPinned(false);
           return;
         }
         apply();

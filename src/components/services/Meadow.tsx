@@ -1346,9 +1346,9 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
     const grade = { uExpo: { value: 1 }, uSat: { value: 1 } }   // shared with the composite, so the home sky lands on its own colours
     let renderer: THREE.WebGLRenderer
     try {
-        renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: "low-power", preserveDrawingBuffer: false })
-    } catch { return null }
-    if (!renderer.capabilities.isWebGL2) { renderer.dispose(); return null }
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, preserveDrawingBuffer: false })
+    } catch (err) { console.warn("Meadow WebGL unavailable:", err); return null }
+    if (!renderer.capabilities.isWebGL2) { console.warn("Meadow requires WebGL2; showing fallback."); renderer.dispose(); return null }
     renderer.autoClear = false
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace
     renderer.setPixelRatio(1)
@@ -1817,6 +1817,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
     }
 
     // ── Loop ─────────────────────────────────────────────────────────────────
+    let painted = false
     const draw = (now: number) => {
         const c = get()
         ensureWorld(c, now)
@@ -1883,6 +1884,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
         compM.uniforms.uSeed.value = reduced ? 0 : (compM.uniforms.uSeed.value + 0.6180339) % 1
         pass(compM, null)
         compM.uniforms.uRays.value = raysKeep
+        if (!painted) { painted = true; canvas.style.opacity = "1" }
     }
 
     const tick = (now: number) => {
@@ -1891,7 +1893,16 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
         if (!reduced) raf = requestAnimationFrame(tick)
         if (!reduced && lastDraw && now - lastDraw < FRAME_MS - 1.5) return
         const gap = lastDraw ? now - lastDraw : FRAME_MS
-        draw(now)
+        try {
+            draw(now)
+        } catch (err) {
+            console.warn("Meadow render failed; keeping fallback:", err)
+            lost = true
+            canvas.style.opacity = "0"
+            if (raf) cancelAnimationFrame(raf)
+            raf = 0
+            return
+        }
         // Resolution ladder: lower the scene target when frames run long, win it back when quick.
         if (!reduced && gap < 200) {
             ema += (gap - ema) * 0.08
@@ -1924,7 +1935,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
     host.addEventListener("pointerdown", onDown)
     host.addEventListener("pointerup", onUp)
     host.addEventListener("pointercancel", onLeave)
-    const onLost = (e: Event) => { e.preventDefault(); lost = true; if (raf) cancelAnimationFrame(raf); raf = 0 }
+    const onLost = (e: Event) => { e.preventDefault(); lost = true; canvas.style.opacity = "0"; if (raf) cancelAnimationFrame(raf); raf = 0 }
     const onRestored = () => onRestore()
     canvas.addEventListener("webglcontextlost", onLost)
     canvas.addEventListener("webglcontextrestored", onRestored)
@@ -1985,8 +1996,8 @@ export default function LifelikeMeadow(props: LifelikeMeadowProps) {
         if (!host) return
         // a fresh canvas per run: dispose() releases the GL context for good (iOS), so a canvas is never reused
         const canvas = document.createElement("canvas")
-        canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"
-        host.prepend(canvas)
+        canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .45s ease"
+        host.append(canvas)
         let e: { wake: () => void; dispose: () => void } | null = null
         try {
             e = startEngine(host, canvas, () => cfgRef.current, () => setGen((g) => g + 1))
@@ -2004,6 +2015,15 @@ export default function LifelikeMeadow(props: LifelikeMeadowProps) {
             data-sky={props.sky}
             style={{ position: "relative", width: "100%", height: "100%", aspectRatio: `${REF_W} / ${REF_H}`, overflow: "hidden", background: fill, touchAction: "pan-y", ...style }}
         >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+                src="/services/meadow-fallback.webp"
+                alt=""
+                decoding="async"
+                fetchPriority="high"
+                draggable={false}
+                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", pointerEvents: "none" }}
+            />
         </div>
     )
 }

@@ -6,7 +6,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { gsap, ScrollTrigger, prefersReduced } from "@/lib/gsap";
-import { reveal } from "./motion";
+import { onHeroReady, reveal } from "./motion";
 import Arrow from "@/components/ui/Arrow";
 
 const TEXT =
@@ -26,7 +26,8 @@ export default function Studio() {
       });
     }, el);
     requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => { stop(); ctx.revert(); };
+    const offHero = onHeroReady(() => { ScrollTrigger.sort(); ScrollTrigger.refresh(); });
+    return () => { offHero(); stop(); ctx.revert(); };
   }, []);
 
   return (

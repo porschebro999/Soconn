@@ -32,7 +32,7 @@ const ART_Y = 1.85;                      // centre of each work, a little above 
 export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement, works: GalleryWork[],
   screen: { x: number; y: number; w: number; h: number }, onReady: () => void): Gallery {
   let raf = 0, vfc = 0, dead = false, t = 0;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();

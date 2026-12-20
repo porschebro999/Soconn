@@ -85,9 +85,9 @@ body:not(.sky-on) .petal,body:not(.sky-on) .mote,body:not(.sky-on) .sky::after{a
   background:var(--world);color:var(--on);clip-path:inset(0 100% 0 0 round 12px);transition:clip-path .5s cubic-bezier(.22,1,.36,1) 50ms}
 .card-label b{flex:0 0 auto;font:400 var(--sc-t-label)/1 var(--sc-mono);letter-spacing:.1em;}
 .card-label span{flex:1 1 0;min-width:0;font:21px/1.1 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* hover frame: a world-colour border wipes in around the card (reference values) */
-.card-frame{position:absolute;inset:-9px;border:3px solid var(--world);border-radius:28px;pointer-events:none;opacity:.95;
-  box-shadow:0 40px 80px -30px var(--world);clip-path:inset(0 100% 0 0 round 28px);transition:clip-path .55s cubic-bezier(.22,1,.36,1)}
+/* hover frame: a world-colour border wipes in flush around the card, equal on all four sides even in 3D */
+.card-frame{position:absolute;inset:-3px;border:3px solid var(--world);border-radius:23px;pointer-events:none;opacity:.95;
+  transform:translateZ(1px);box-shadow:0 32px 64px -28px var(--world);clip-path:inset(0 100% 0 0 round 23px);transition:clip-path .55s cubic-bezier(.22,1,.36,1)}
 .card-label i{flex:0 0 auto;font-size:18px;font-style:normal;transform:translate(-6px,6px);transition:transform .5s cubic-bezier(.34,1.56,.64,1) .15s}
 /* hovering a word in the sentence fades the reels of the other pillars back into the paper */
 .face::after{content:"";position:absolute;inset:0;z-index:4;background:var(--h-paper);opacity:0;pointer-events:none;transition:opacity .5s}
@@ -96,7 +96,7 @@ body:not(.sky-on) .petal,body:not(.sky-on) .mote,body:not(.sky-on) .sky::after{a
 @media (hover:hover){
   .card:hover .card-label i{transform:none}
   .card:hover .card-label{clip-path:inset(0 round 12px)}
-  .card:hover .card-frame{clip-path:inset(0 round 28px)}
+  .card:hover .card-frame{clip-path:inset(0 round 23px)}
 }
 
 /* hover pill that follows the cursor */
