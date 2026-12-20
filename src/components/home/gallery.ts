@@ -33,8 +33,9 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   screen: { x: number; y: number; w: number; h: number }, onReady: () => void): Gallery {
   let raf = 0, vfc = 0, dead = false, t = 0;
   const isCoarse = matchMedia("(pointer: coarse)").matches;
+  const pxRatio = () => Math.min(devicePixelRatio, isCoarse && innerHeight > innerWidth ? 2 : 1.5);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, isCoarse ? 1.25 : 1.5));
+  renderer.setPixelRatio(pxRatio());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   scene.background = CEIL;
@@ -447,6 +448,7 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
+    renderer.setPixelRatio(pxRatio());
     renderer.setSize(w, h, false);
     applyView();
   }

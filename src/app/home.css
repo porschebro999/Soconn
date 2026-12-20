@@ -43,6 +43,7 @@
 
 /* pinned: one stage the height of the screen; the room covers it, the screen sits where the render put it */
 .fm.is-pin .fm-stage{height:100svh;min-height:480px;overflow:hidden;background:#8d8e8c}
+.fm.is-pin .fm-vp{position:absolute;inset:0;overflow:hidden;background:#8d8e8c}
 .fm.is-pin .fm-room{position:absolute;left:50%;top:50%;width:max(100%,calc(100svh * 16 / 9));aspect-ratio:16/9;translate:-50% -50%;will-change:transform}
 .fm.is-pin .fm-wall{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fm.is-pin .fm-tv{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);aspect-ratio:auto;transform-origin:0 0}
@@ -54,17 +55,18 @@
 /* the room and gallery in 3D (gallery.ts): one canvas over the room, shown once it has loaded. It starts from exactly
    the picture underneath, so it takes over without a visible change. A small line names the work being looked at. */
 .fm-gal{display:none}
+.fm:not(.is-pin) :is(.fm-gal-cap,.fm-gal-hint){display:none}
 .fm.is-pin .fm-gal{display:block;position:absolute;inset:0;z-index:4;visibility:hidden;pointer-events:none}
 .fm.is-pin .fm-gal.is-on{visibility:visible;pointer-events:auto}
 .fm-gal canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
-.fm-gal-cap{position:absolute;left:50%;bottom:clamp(22px,4vh,40px);translate:-50% 0;margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;
+.fm-gal-cap{position:absolute;z-index:5;left:50%;bottom:clamp(22px,4vh,40px);translate:-50% 0;margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;
   padding:12px 18px 11px;border-radius:14px;background:rgba(243,243,241,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .6s var(--sc-out)}
 .fm-gal-cap.is-on{opacity:1;transform:none}
 .fm-gal-n{color:#111}
 .fm-gal-h{color:#6E6E73}
 /* how to look round the gallery: a dark pill, as the sound button, where the caption would be */
-.fm-gal-hint{position:absolute;left:50%;bottom:clamp(22px,4vh,40px);translate:-50% 0;margin:0;display:flex;align-items:center;gap:12px;
+.fm-gal-hint{position:absolute;z-index:5;left:50%;bottom:clamp(22px,4vh,40px);translate:-50% 0;margin:0;display:flex;align-items:center;gap:12px;
   padding:10px 20px 10px 14px;border-radius:999px;background:rgba(17,18,20,.78);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .6s var(--sc-out)}
 .fm-gal-hint.is-on{opacity:1;transform:none}
@@ -73,6 +75,16 @@
 @media (max-width:600px){
   .fm-gal-cap,.fm-gal-hint{bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 24px);white-space:normal;justify-content:center}
   .fm-gal-hint{padding:9px 16px 9px 12px}
+}
+/* portrait & near-square screens (phones, portrait tablets): keep the exact 16:9 desktop frame so the full film, both
+   doors, and artworks + placards show uncropped, with sound/caption pills sitting cleanly above and below the frame */
+@media (max-aspect-ratio:6/5){
+  .fm.is-pin .fm-stage{display:flex;align-items:center;justify-content:center;background:var(--sc-bg)}
+  .fm.is-pin .fm-vp{position:relative;inset:auto;width:100%;aspect-ratio:16/9;overflow:hidden;background:#8d8e8c}
+  .fm.is-pin .fm-room{width:100%;height:100%}
+  .fm.is-pin .fm-sound{left:50%;bottom:auto;top:max(calc(var(--sc-frame) + 56px),calc(50% - min(50svh,28.125vw) - 52px));translate:-50% 0}
+  .fm.is-pin .fm-gal-cap,.fm.is-pin .fm-gal-hint{top:calc(50% + min(50svh,28.125vw) + 18px);bottom:auto;max-width:calc(100% - 24px);white-space:normal;justify-content:center}
+  .fm.is-pin .fm-gal-cap{border:1px solid var(--sc-rule)}
 }
 @media (prefers-reduced-motion:reduce){.fm-gal-hint svg{animation:none}}
 
@@ -139,7 +151,7 @@
 
 /* ---------- (03) how we work, on the sky (pinned on wide screens: Process.tsx) ---------- */
 .pr{padding:84px 0 16px}
-.pr-sky{height:calc(100svh - 100px);min-height:640px}
+.pr-sky{height:calc(100svh - 100px);min-height:640px;overflow:clip}
 .pr-in{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:clamp(24px,3vw,44px)}
 .pr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .pr-eyebrow{color:rgba(255,255,255,.78);margin-bottom:20px}

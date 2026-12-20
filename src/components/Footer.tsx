@@ -23,7 +23,7 @@ function MumbaiTime() {
   const [t, setT] = useState("");
   useEffect(() => {
     const fmt = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: CALL.zone });
-    const tick = () => setT(fmt.format(Date.now()).replace(/\s?([ap])\.?m\.?/i, " $1m").toLowerCase());
+    const tick = () => setT(fmt.format(Date.now()).replace(/\s?([ap])\.?m\.?/i, "\u00a0$1m").toLowerCase());
     tick();
     const id = window.setInterval(tick, 20000);
     return () => clearInterval(id);

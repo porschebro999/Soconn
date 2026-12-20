@@ -62,6 +62,7 @@ export default function Film() {
   useEffect(() => {
     const el = ref.current!, v = vid.current!;
     const stage = el.querySelector<HTMLElement>(".fm-stage")!;
+    const vp = el.querySelector<HTMLElement>(".fm-vp")!;
     const room = el.querySelector<HTMLElement>(".fm-room")!;
     const tv = el.querySelector<HTMLElement>(".fm-tv")!;
     const galEl = el.querySelector<HTMLElement>(".fm-gal")!;
@@ -119,7 +120,7 @@ export default function Film() {
        around the screen's centre. The 3D is told which part of the photo is on screen, so it shows exactly the same. */
     let f = { sw: 1, sh: 1, rw: 1, rh: 1, bx: 0, by: 0, ox: 0, oy: 0, scale: 1, y: 0 };
     const geo = () => {
-      const sw = stage.clientWidth, sh = stage.clientHeight, rw = room.offsetWidth, rh = room.offsetHeight;
+      const sw = vp.clientWidth, sh = vp.clientHeight, rw = room.offsetWidth, rh = room.offsetHeight;
       const bx = sw / 2 - rw / 2, by = sh / 2 - rh / 2, ox = rw / 2, oy = rh * (SCREEN.y + SCREEN.h / 2);
       f = { sw, sh, rw, rh, bx, by, ox, oy, scale: Math.max(sw / (rw * SCREEN.w), sh / (rh * SCREEN.h)) * 1.004, y: sh / 2 - (by + oy) };
       room.style.transformOrigin = `${ox}px ${oy}px`;
@@ -268,29 +269,32 @@ export default function Film() {
   return (
     <section ref={ref} id="film" className="fm" data-theme aria-label="Soconn, the film and selected work">
       <div className="fm-stage">
-        <div className="fm-room">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="fm-wall" src="/film/room.webp" alt="" loading="lazy" decoding="async" draggable={false} />
-          <div className="fm-tv" data-cursor={sound ? "Sound off" : "Sound on"} onClick={toggle}
-            style={{ "--sx": `${SCREEN.x * 100}%`, "--sy": `${SCREEN.y * 100}%`, "--sw": `${SCREEN.w * 100}%`, "--sh": `${SCREEN.h * 100}%` } as CSSProperties}>
-            <video ref={vid} poster="/film/poster.webp" muted loop playsInline preload="none"
-              aria-label="Soconn launch film, 90 seconds" />
+        <div className="fm-vp">
+          <div className="fm-room">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="fm-wall" src="/film/room.webp" alt="" loading="lazy" decoding="async" draggable={false} />
+            <div className="fm-tv" data-cursor={sound ? "Sound off" : "Sound on"} onClick={toggle}
+              style={{ "--sx": `${SCREEN.x * 100}%`, "--sy": `${SCREEN.y * 100}%`, "--sw": `${SCREEN.w * 100}%`, "--sh": `${SCREEN.h * 100}%` } as CSSProperties}>
+              <video ref={vid} poster="/film/poster.webp" muted loop playsInline preload="none"
+                aria-label="Soconn launch film, 90 seconds" />
+            </div>
+          </div>
+
+          <div className="fm-gal" aria-hidden={!pinned}>
+            <canvas aria-label={`The film room and a gallery of ${GALLERY.length} Soconn projects. Use the list of works to open one.`} />
           </div>
         </div>
 
-        <div className="fm-gal" aria-hidden={!pinned}>
-          <canvas aria-label={`The film room and a gallery of ${GALLERY.length} Soconn projects. Use the list of works to open one.`} />
-          <p className="fm-gal-cap">
-            <span className="sc-label fm-gal-n" />
-            <span className="sc-label fm-gal-h">Click the work to see the story</span>
-          </p>
-          <p className="fm-gal-hint" aria-hidden="true">
-            <svg viewBox="0 0 40 24" width="40" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="20" cy="12" r="5" /><path d="M9 12H2m0 0 3.5-3.5M2 12l3.5 3.5M31 12h7m0 0-3.5-3.5M38 12l-3.5 3.5" />
-            </svg>
-            <span className="sc-label">Drag to look around · Scroll to walk</span>
-          </p>
-        </div>
+        <p className="fm-gal-cap">
+          <span className="sc-label fm-gal-n" />
+          <span className="sc-label fm-gal-h">Click the work to see the story</span>
+        </p>
+        <p className="fm-gal-hint" aria-hidden="true">
+          <svg viewBox="0 0 40 24" width="40" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="20" cy="12" r="5" /><path d="M9 12H2m0 0 3.5-3.5M2 12l3.5 3.5M31 12h7m0 0-3.5-3.5M38 12l-3.5 3.5" />
+          </svg>
+          <span className="sc-label">Drag to look around · Scroll to walk</span>
+        </p>
 
         <button type="button" className="fm-sound" onClick={toggle} aria-pressed={sound}>
           <i aria-hidden="true" /> {label}

@@ -361,8 +361,8 @@ export function initHero(root: HTMLElement): () => void {
     const ax = sample(ANCHOR_X, E) * k, ay = sample(ANCHOR_Y, E) * k;
 
     // 9°/s while loading → 18°/s (0.3°/frame) once landed; still until the deal starts, so the landing is predictable.
-    // A card under the mouse eases it to 20% (reference: k += (target − k) × min(1, 0.08 per frame)); a drag holds it.
-    hoverK += ((hovered > 0 ? 0.2 : 1) - hoverK) * Math.min(1, 0.08 * dt * 60);
+    // A card under the mouse (or tapped active on touch) eases it to 20% (reference: k += (target − k) × min(1, 0.08 per frame)); a drag holds it.
+    hoverK += ((hovered > 0 || activeCard ? 0.2 : 1) - hoverK) * Math.min(1, 0.08 * dt * 60);
     if (dealing && !dragging) spin += (reduce ? 0 : lerp(9, 18, E)) * hoverK * dt;
     for (let t = dt; t > 1e-4; t -= 1 / 120) {
       const h = Math.min(t, 1 / 120);
