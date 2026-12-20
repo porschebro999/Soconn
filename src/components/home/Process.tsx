@@ -41,7 +41,7 @@ export default function Process() {
         gsap.to(track, {
           x: () => -dist(), ease: "none",
           scrollTrigger: {
-            trigger: el, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 0.8, invalidateOnRefresh: true,
+            trigger: el, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 0.8, refreshPriority: 2, invalidateOnRefresh: true,
             onUpdate: (s) => { cur.textContent = pad(1 + Math.min(PROCESS.length - 1, Math.floor(s.progress * PROCESS.length))); },
           },
         });

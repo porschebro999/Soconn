@@ -204,7 +204,7 @@ export default function Film() {
         },
         scrollTrigger: {
           trigger: stage, start: "top top", end: () => "+=" + innerHeight * TOTAL, pin: true, scrub: 0.8,
-          invalidateOnRefresh: true,
+          refreshPriority: 3, invalidateOnRefresh: true,
           onRefreshInit: () => geo(),
           onRefresh: () => { gal.current?.resize(); apply(); },
         },

@@ -513,5 +513,6 @@ export function initHero(root: HTMLElement): () => void {
     lens.removeEventListener("pointerleave", leave);
     cards.forEach((c) => { c.v.pause(); c.v.removeAttribute("src"); c.v.load(); });
     center.innerHTML = "";
+    body.classList.remove("loading", "landing", "landed");
   };
 }

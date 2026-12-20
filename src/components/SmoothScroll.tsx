@@ -40,7 +40,7 @@ export default function SmoothScroll() {
     };
     document.addEventListener("click", onClick);
 
-    const refresh = () => ScrollTrigger.refresh();
+    const refresh = () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); };
     window.addEventListener("load", refresh);
     // arriving from another page with a #section: the browser jumps before the pinned sections
     // have their real height, so go there again once the intro is done and the layout is measured

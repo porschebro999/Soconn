@@ -7,7 +7,6 @@ import "./ui.css";
 import "./system.css";
 import { MODE_SCRIPT } from "@/lib/modeScript";
 import ContactPanel from "@/components/ui/ContactPanel";
-import PageTransition from "@/components/PageTransition";
 import WorkPreload from "@/components/WorkPreload";
 
 /* "block", not "swap": the loader counter is set in it at 180px, and a stand-in font drawn first and swapped a moment
@@ -53,7 +52,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="loading">
         {children}
         <ContactPanel />
-        <PageTransition />
         <WorkPreload />
       </body>
     </html>

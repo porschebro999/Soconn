@@ -12,6 +12,7 @@
    With reduced motion it is simply the line. */
 import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger, prefersReduced } from "@/lib/gsap";
+import { onHeroReady } from "./motion";
 
 const TEXT = "Ideas are easy. Let’s ship yours.";
 const LEAD = 0.04, TRAIL = 0.06; // empty ground before the first letter enters and after the last one leaves
@@ -62,14 +63,15 @@ export default function Ready() {
         scrollTrigger: {
           // the scroll moves the line at about 1.6 px across for every px down
           trigger: stage, start: "top top", end: () => "+=" + Math.round((innerWidth + line.scrollWidth) / 1.6 / (1 - LEAD - TRAIL)),
-          pin: true, scrub: true,
+          pin: true, scrub: true, refreshPriority: 1,
           invalidateOnRefresh: true, onRefresh: () => { measure(); draw(state.p); },
         },
         onUpdate: () => draw(state.p),
       });
     }, el);
-    document.fonts?.ready.then(() => { measure(); draw(state.p); ScrollTrigger.refresh(); });
-    return () => ctx.revert();
+    const offHero = onHeroReady(() => { measure(); draw(state.p); ScrollTrigger.sort(); ScrollTrigger.refresh(); });
+    document.fonts?.ready.then(() => { measure(); draw(state.p); ScrollTrigger.sort(); ScrollTrigger.refresh(); });
+    return () => { offHero(); ctx.revert(); };
   }, []);
 
   return (
