@@ -33,7 +33,13 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   screen: { x: number; y: number; w: number; h: number }, onReady: () => void): Gallery {
   let raf = 0, vfc = 0, dead = false, t = 0;
   const isCoarse = matchMedia("(pointer: coarse)").matches;
-  const pxRatio = () => Math.min(devicePixelRatio, isCoarse ? 2 : 1.75);
+  // Use native Retina resolution (up to 3x on phones, 2x on desktop) within a safe framebuffer pixel budget
+  // so small placard serif/mono text stays razor-sharp when the full artwork + placard fit on portrait screens.
+  const pxRatio = (w = canvas.clientWidth, h = canvas.clientHeight) => {
+    const raw = Math.min(devicePixelRatio, isCoarse ? 3 : 2);
+    const maxPx = isCoarse ? 3.0e6 : 3.8e6;
+    return w && h ? Math.min(raw, Math.sqrt(maxPx / (w * h))) : Math.min(raw, 2);
+  };
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(pxRatio());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -353,7 +359,8 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
     const x = new THREE.CanvasTexture(c);
     x.colorSpace = THREE.SRGBColorSpace;
     x.anisotropy = aniso;
-    x.minFilter = THREE.LinearMipmapLinearFilter;
+    // LinearMipmapNearestFilter picks the single sharpest mip level instead of trilinear-blurring thin text strokes.
+    x.minFilter = THREE.LinearMipmapNearestFilter;
     x.magFilter = THREE.LinearFilter;
     const pad = (n: number) => String(n).padStart(2, "0");
     const wrap = (text: string, font: string, max: number) => {
@@ -419,12 +426,12 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   function place(ly = look.y, lp = look.p) {
     cur = pose(t, ly);
     // Widen FOV inside the corridor on portrait/narrow screens so the FULL artwork (left side of bay)
-    // AND placard (right side of bay, ~4.3 m combined at 3.45 m) both fit completely inside the screen.
-    // Stays at exact FOV when cur.free === 0 (front wall & seamless room hand-over) and on desktop (aspect >= 1.1).
+    // AND placard (right side of bay, ~4.29 m combined at 3.45 m) both fit completely (~4.42 m visible)
+    // while staying as large and crisp as possible. Unchanged in the room (cur.free === 0) and on desktop.
     const viewAspect = view.w / Math.max(1, view.h);
     const baseHalfTanX = Math.tan((FOV * Math.PI) / 360) * (PHOTO.w / PHOTO.h) * (view.w / view.fw);
-    const wantHalfTanX = viewAspect < 1.1 ? Math.max(baseHalfTanX, 0.70) : baseHalfTanX;
-    const wantFov = Math.min(96, (2 * Math.atan((wantHalfTanX / baseHalfTanX) * Math.tan((FOV * Math.PI) / 360)) * 180) / Math.PI);
+    const wantHalfTanX = viewAspect < 1.1 ? Math.max(baseHalfTanX, 0.64) : baseHalfTanX;
+    const wantFov = Math.min(94, (2 * Math.atan((wantHalfTanX / baseHalfTanX) * Math.tan((FOV * Math.PI) / 360)) * 180) / Math.PI);
     const targetFov = FOV + (wantFov - FOV) * cur.free;
     if (Math.abs(camera.fov - targetFov) > 0.05) {
       camera.fov = targetFov;
@@ -458,7 +465,7 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(pxRatio());
+    renderer.setPixelRatio(pxRatio(w, h));
     renderer.setSize(w, h, false);
     applyView();
   }
