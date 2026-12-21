@@ -418,12 +418,13 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   const inRoom = () => camera.position.z > BZ - 0.05;
   function place(ly = look.y, lp = look.p) {
     cur = pose(t, ly);
-    // Widen FOV gently inside the corridor on portrait/narrow screens so each artwork fits cleanly;
-    // stays at exact FOV when cur.free === 0 (front wall & seamless room hand-over) and on desktop (aspect >= 1.1).
+    // Widen FOV inside the corridor on portrait/narrow screens so the FULL artwork (left side of bay)
+    // AND placard (right side of bay, ~4.3 m combined at 3.45 m) both fit completely inside the screen.
+    // Stays at exact FOV when cur.free === 0 (front wall & seamless room hand-over) and on desktop (aspect >= 1.1).
     const viewAspect = view.w / Math.max(1, view.h);
     const baseHalfTanX = Math.tan((FOV * Math.PI) / 360) * (PHOTO.w / PHOTO.h) * (view.w / view.fw);
-    const wantHalfTanX = viewAspect < 1.1 ? Math.max(baseHalfTanX, Math.min(0.54, 0.36 + viewAspect * 0.2)) : baseHalfTanX;
-    const wantFov = Math.min(82, (2 * Math.atan((wantHalfTanX / baseHalfTanX) * Math.tan((FOV * Math.PI) / 360)) * 180) / Math.PI);
+    const wantHalfTanX = viewAspect < 1.1 ? Math.max(baseHalfTanX, 0.70) : baseHalfTanX;
+    const wantFov = Math.min(96, (2 * Math.atan((wantHalfTanX / baseHalfTanX) * Math.tan((FOV * Math.PI) / 360)) * 180) / Math.PI);
     const targetFov = FOV + (wantFov - FOV) * cur.free;
     if (Math.abs(camera.fov - targetFov) > 0.05) {
       camera.fov = targetFov;

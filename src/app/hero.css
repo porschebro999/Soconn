@@ -21,7 +21,7 @@ body.loading{overflow:hidden;height:var(--vh,100svh)}
 
 /* ---------- shell: the stage sits under the 68px header ---------- */
 .hero{position:relative;height:var(--vh,100svh);min-height:560px;--h-ink:#111;--h-paper:#F3F3F1;background:var(--h-paper);color:var(--h-ink);overflow:hidden;z-index:1}
-.stage{position:absolute;inset:calc(68px + env(safe-area-inset-top,0px)) 0 0;padding-top:4px;display:flex;flex-direction:column}
+.stage{position:absolute;inset:68px 0 0;padding-top:4px;display:flex;flex-direction:column}
 
 /* ---------- the world frame: full screen while loading, then closes to a rounded card ---------- */
 .world-frame{position:relative;z-index:1;isolation:isolate;flex:1 1 0;min-height:0;margin:20px 16px 0;background:var(--h-paper); /* page colour: wherever the sky leaves a gap (a frame mid-move), nothing shows (user saw a grey band under the header) */
