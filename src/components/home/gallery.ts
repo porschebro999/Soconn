@@ -44,7 +44,7 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   let view: View = { fw: 16, fh: 9, x: 0, y: 0, w: 16, h: 9 };
 
   const loader = new THREE.TextureLoader();
-  const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const aniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
   let need = 0;   // the room's own pictures: the canvas takes over from the page only once they are in
   const tex = (src: string, essential = false) => {
     if (essential) need++;
@@ -343,10 +343,13 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   // number and status, the name, what and where, the story in as many whole sentences as fit (the whole of it is a click away), what
   // we did and the address
   function placard(w: GalleryWork, i: number) {
-    const D = isCoarse ? 1024 : 1280, K = D / 1600;
+    const maxTex = renderer.capabilities.maxTextureSize || 2048;
+    const D = Math.min(isCoarse ? 1024 : 1280, Math.floor(maxTex / 1.5)), K = D / 1600;
     const W = Math.round(LW * D), Hh = Math.round(LH * D), P = Math.round(124 * K), inner = W - 2 * P;
     const c = document.createElement("canvas"); c.width = W; c.height = Hh;
     const g = c.getContext("2d")! as CanvasRenderingContext2D & { letterSpacing: string };
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = "high";
     const x = new THREE.CanvasTexture(c);
     x.colorSpace = THREE.SRGBColorSpace;
     x.anisotropy = aniso;
