@@ -33,15 +33,17 @@ async function resend(subject: string, text: string, replyTo: string) {
   return NextResponse.json({ ok: true });
 }
 
-type Visit = { name: string; email: string; subject: string; text: string; day: string; time: string; sections: Section[] };
+type Visit = { name: string; organisation?: string; email: string; subject: string; text: string; day: string; time: string; sections: Section[] };
 
 /* calendar first (so the emails can carry the Meet link), then the two emails; Resend if Google fails */
 async function viaGoogle(v: Visit) {
   const when = callLabel(v.day, v.time);
+  const org = v.organisation?.trim();
+  const summary = org ? `Soconn × ${org} (${v.name})` : `Soconn × ${v.name}`;
   let meet = "";
   try {
     ({ meet } = await bookMeet({
-      summary: `Soconn × ${v.name}`,
+      summary,
       description: `${v.text}\n\nBooked from the Soconn Media website.`,
       start: slotMs(v.day, v.time),
       end: slotMs(v.day, endOf(v.time)),
@@ -80,7 +82,7 @@ export async function POST(req: Request) {
     const subject = subjectOf(d);
     if (googleReady()) {
       return viaGoogle({
-        name: d.name, email: d.email, subject, text: textOf(d), day: d.day, time: d.time,
+        name: d.name, organisation: d.organisation, email: d.email, subject, text: textOf(d), day: d.day, time: d.time,
         sections: [
           { title: "How", rows: [["Method", methodLabel(d.method)], ...(d.method === "phone" ? [["Call them on", `${d.code} ${d.phone}`] as [string, string]] : [])] },
           { title: "The project", rows: [["Interested in", d.services.join(", ")], ...d.services.map((sv) => [`Budget: ${sv}`, `${budgetLabel(sv, d.budget[sv])} (${serviceOf(sv)?.per})`] as [string, string]), ["The idea", d.message]] },
