@@ -49,10 +49,10 @@
 .fm.is-pin .fm-room{position:absolute;left:50%;top:50%;width:max(100%,calc(100vh * 16 / 9));width:max(100%,calc(100lvh * 16 / 9));aspect-ratio:16/9;translate:-50% -50%;will-change:transform}
 .fm.is-pin .fm-wall{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fm.is-pin .fm-tv{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);aspect-ratio:auto;transform-origin:0 0}
-.fm.is-pin .fm-sound{left:50%;bottom:auto;top:calc(var(--sc-frame) + 68px);translate:-50% 0;will-change:transform} /* below the header bar, so it is never covered */
+.fm.is-pin .fm-sound{left:50%;bottom:auto;top:calc(var(--sc-frame) + 68px + env(safe-area-inset-top,0px));translate:-50% 0;will-change:transform} /* below the header bar, so it is never covered */
 @media (max-width:600px){
   .fm-sound{left:10px;bottom:10px}
-  .fm.is-pin .fm-sound{left:50%;bottom:auto;top:calc(var(--sc-frame) + 56px);translate:-50% 0}
+  .fm.is-pin .fm-sound{left:50%;bottom:auto;top:calc(var(--sc-frame) + 56px + env(safe-area-inset-top,0px));translate:-50% 0}
 }
 @media (max-aspect-ratio:6/5){
   .fm.is-pin .fm-stage{background:transparent}
@@ -94,7 +94,7 @@
 
 /* an opened work: the image on the left, its story beside it */
 .wc{--wc-bg:0;position:fixed;inset:0;z-index:300;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:clamp(28px,4vw,72px);
-  padding:clamp(72px,9vh,110px) clamp(24px,5vw,88px);background:rgba(232,234,237,calc(var(--wc-bg) * .94));color:#141518;font-family:var(--sc-serif)}
+  padding:calc(clamp(72px,9vh,110px) + env(safe-area-inset-top,0px)) clamp(24px,5vw,88px) calc(clamp(72px,9vh,110px) + env(safe-area-inset-bottom,0px));background:rgba(232,234,237,calc(var(--wc-bg) * .94));color:#141518;font-family:var(--sc-serif)}
 .wc-img{display:block;width:100%;max-height:calc(100svh - 2 * clamp(72px,9vh,110px));object-fit:contain;justify-self:center;width:auto;max-width:100%;
   box-shadow:0 30px 80px -30px rgba(20,24,32,.45);outline:12px solid #F3F3F1;cursor:zoom-out;will-change:transform}
 .wc:focus{outline:none}

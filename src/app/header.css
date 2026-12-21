@@ -6,8 +6,8 @@
    ===================================================================== */
 .hd{
   --hd-band:#000; --hd-c:#111; --hd-mute:#8e8e93;
-  position:fixed;inset:0 0 auto 0;z-index:60;height:68px;
-  display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 40px 0;
+  position:fixed;inset:0 0 auto 0;z-index:60;height:calc(68px + env(safe-area-inset-top,0px));
+  display:flex;justify-content:space-between;align-items:center;gap:24px;padding:calc(26px + env(safe-area-inset-top,0px)) 40px 0;
   color:var(--hd-c);pointer-events:none;text-transform:none;
   transition:color .4s cubic-bezier(.22,1,.36,1),opacity .6s ease,transform .55s cubic-bezier(.22,1,.36,1),height .5s cubic-bezier(.22,1,.36,1),padding .5s cubic-bezier(.22,1,.36,1)}
 :where(.hd a,.hd button){pointer-events:auto;color:inherit;text-decoration:none}
@@ -89,7 +89,7 @@ body.talk-dark .hd-talk-m:is(:hover,:focus-visible,.is-tap){color:#fff!important
    The shrink is a scale of the two sides (wordmark from its left edge, links and button from the right) on the same
    0.5 s curve as the bar's height and band, so the text never re-lays out mid-way (user ask 2026-12-14: smoother) */
 .hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;opacity:0;pointer-events:none;transition:opacity .5s}
-.hd.is-mini{height:60px;padding-top:0}
+.hd.is-mini{height:calc(60px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
 .hd.is-mini::after{opacity:.1}
 .hd.is-hidden{transform:translateY(-101%)}
 .site-wordmark{transform-origin:0 60%;transition:transform .5s cubic-bezier(.22,1,.36,1)}
@@ -110,11 +110,11 @@ body.landing .wordmark-first{visibility:hidden}
    showed through the wordmark, user's iPhone screenshot 2026-12-18) */
 @media (max-width:1100px){ .hd::before{background-color:color-mix(in srgb,var(--hd-band) 97%,transparent)} }
 @media (max-width:600px){
-  .hd{gap:12px;padding:18px 20px 0;height:51px}
+  .hd{gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 20px 0;height:calc(51px + env(safe-area-inset-top,0px))}
   .wordmark-last{display:none}
   .wordmark-name{font-size:32px}
   .world-nav{font-size:19px}
-  .hd.is-mini{height:46px;padding-top:0}
+  .hd.is-mini{height:calc(46px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
   .hd.is-mini .site-wordmark{transform:scale(.75)}
 }
 /* our page names are longer than the reference's: the type steps down so the bar stays on one line */

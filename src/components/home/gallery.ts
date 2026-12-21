@@ -33,7 +33,7 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   screen: { x: number; y: number; w: number; h: number }, onReady: () => void): Gallery {
   let raf = 0, vfc = 0, dead = false, t = 0;
   const isCoarse = matchMedia("(pointer: coarse)").matches;
-  const pxRatio = () => Math.min(devicePixelRatio, isCoarse ? 1.25 : 1.5);
+  const pxRatio = () => Math.min(devicePixelRatio, isCoarse ? 2 : 1.75);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(pxRatio());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -44,7 +44,7 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   let view: View = { fw: 16, fh: 9, x: 0, y: 0, w: 16, h: 9 };
 
   const loader = new THREE.TextureLoader();
-  const aniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   let need = 0;   // the room's own pictures: the canvas takes over from the page only once they are in
   const tex = (src: string, essential = false) => {
     if (essential) need++;
@@ -343,11 +343,15 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   // number and status, the name, what and where, the story in as many whole sentences as fit (the whole of it is a click away), what
   // we did and the address
   function placard(w: GalleryWork, i: number) {
-    const D = isCoarse ? 640 : 960, K = D / 1600;
+    const D = isCoarse ? 1024 : 1280, K = D / 1600;
     const W = Math.round(LW * D), Hh = Math.round(LH * D), P = Math.round(124 * K), inner = W - 2 * P;
     const c = document.createElement("canvas"); c.width = W; c.height = Hh;
     const g = c.getContext("2d")! as CanvasRenderingContext2D & { letterSpacing: string };
-    const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = aniso;
+    const x = new THREE.CanvasTexture(c);
+    x.colorSpace = THREE.SRGBColorSpace;
+    x.anisotropy = aniso;
+    x.minFilter = THREE.LinearMipmapLinearFilter;
+    x.magFilter = THREE.LinearFilter;
     const pad = (n: number) => String(n).padStart(2, "0");
     const wrap = (text: string, font: string, max: number) => {
       g.font = font; const out: string[] = []; let cur = "";
@@ -359,10 +363,10 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
     };
     const px = (n: number) => Math.round(n * K);
     const paint = () => {
-      g.fillStyle = "#161617"; g.fillRect(0, 0, W, Hh);
+      g.fillStyle = "#141415"; g.fillRect(0, 0, W, Hh);
       g.textBaseline = "alphabetic";
       // number, and the status with its light
-      g.letterSpacing = `${px(8)}px`; g.font = `500 ${px(76)}px ${mono}`; g.fillStyle = "#B9B9BC";
+      g.letterSpacing = `${px(8)}px`; g.font = `500 ${px(76)}px ${mono}`; g.fillStyle = "#D2D2D8";
       g.fillText(`${pad(i + 1)} / ${pad(works.length)}`, P, P + px(62));
       const st = w.status.toUpperCase(), sw = g.measureText(st).width;
       g.fillText(st, W - P - sw, P + px(62));
@@ -376,7 +380,7 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
       let y = P + px(110) + fs * 0.84;
       lines.forEach((l, k) => g.fillText(l, P - px(6), y + k * fs * 0.94));
       y += (lines.length - 1) * fs * 0.94 + px(150);
-      g.fillStyle = "#A6A6AA"; g.font = `400 ${px(112)}px ${serif}`;
+      g.fillStyle = "#B8B8BE"; g.font = `400 ${px(112)}px ${serif}`;
       g.fillText(`${w.kind}${w.place ? `, ${w.place}` : ""}`, P, y);
       // the story in whole sentences, as many as fit above the foot (the first one smaller if it alone won't)
       const fy = Hh - P - px(230), sent = w.story.split(/(?<=\.)\s/);
@@ -384,18 +388,18 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
       let bs = px(128), body = wrap(sent[0], `400 ${bs}px ${serif}`, inner);
       while (!fits(body.length, bs) && bs > px(96)) { bs -= px(6); body = wrap(sent[0], `400 ${bs}px ${serif}`, inner); }
       for (let k = 2; k <= sent.length; k++) { const more = wrap(sent.slice(0, k).join(" "), `400 ${bs}px ${serif}`, inner); if (!fits(more.length, bs)) break; body = more; }
-      g.fillStyle = "#F2F2F2"; g.font = `400 ${bs}px ${serif}`;
+      g.fillStyle = "#FFFFFF"; g.font = `400 ${bs}px ${serif}`;
       body.forEach((l, k) => g.fillText(l, P, y + px(60) + bs + k * bs * 1.2));
       // foot: what we did, and where it lives
-      g.fillStyle = "#3A3A3D"; g.fillRect(P, fy, inner, Math.max(2, px(4)));
+      g.fillStyle = "#48484C"; g.fillRect(P, fy, inner, Math.max(2, px(4)));
       let df = px(104); const did = w.did.join(" · ");
       do { g.font = `400 ${df}px ${serif}`; } while (g.measureText(did).width > inner && (df -= px(4)) > px(64));
-      g.fillStyle = "#D8D8DB"; g.fillText(did, P, fy + px(118));
+      g.fillStyle = "#E4E4E8"; g.fillText(did, P, fy + px(118));
       g.letterSpacing = `${px(8)}px`; g.font = `500 ${px(72)}px ${mono}`; g.fillStyle = "#FFFFFF";
       const ul = `${w.urlLabel.toUpperCase()} `;
       g.fillText(ul, P, fy + px(214));
       const ax = P + g.measureText(ul).width + px(8), ay = fy + px(214);
-      g.strokeStyle = "#FFFFFF"; g.lineWidth = Math.max(2, px(6)); g.lineCap = "square"; g.beginPath();
+      g.strokeStyle = "#FFFFFF"; g.lineWidth = Math.max(2, px(7)); g.lineCap = "square"; g.beginPath();
       g.moveTo(ax, ay - px(4)); g.lineTo(ax + px(44), ay - px(48)); g.moveTo(ax + px(10), ay - px(50)); g.lineTo(ax + px(46), ay - px(50)); g.lineTo(ax + px(46), ay - px(14)); g.stroke();
       g.letterSpacing = "0px";
       x.needsUpdate = true; draw();
