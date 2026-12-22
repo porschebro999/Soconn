@@ -135,7 +135,7 @@ export default function Film() {
       room.style.transformOrigin = `${ox}px ${oy}px`;
     };
     const ease = (u: number) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);   // power2.inOut
-    let capI = "", lastShown = false, lastSound = true, lastHint = false, free = 0, lastRoomTf = "", lastClip = "", lastSoundTf = "";
+    let capI = "", lastShown = false, lastSound = true, lastHint = false, free = 0, over = false, hoverRaf = 0, lastRoomTf = "", lastClip = "", lastSoundTf = "";
     const look = { y: 0, p: 0 };   // the visitor's look, set by dragging in the gallery
     function apply() {
       const z = ease(Math.min(1, Math.max(0, (t - T_HOLD) / T_ZOOM)));
@@ -174,11 +174,25 @@ export default function Film() {
       }
       const h = shown && free > 0.5 && work < 0;
       if (h !== lastHint) { lastHint = h; hint.classList.toggle("is-on", h); }
+      if (over) hover();   // the walk moves the works under a still pointer
     }
 
     // pointer over the canvas: a work reads "View" and opens on click; the film screen toggles the sound; anywhere else
     // in the gallery it reads "Drag", and dragging turns the view (up to 100° either way, a little up and down)
-    let hoverRaf = 0, lx = 0, ly = 0, moved = false;
+    let lx = 0, ly = 0, moved = false;
+    function hover() {
+      hoverRaf ||= requestAnimationFrame(() => {
+        hoverRaf = 0;
+        if (!over || drag) return;
+        const i = gal.current ? gal.current.pick(lx, ly) : -1;
+        if (i >= 0) canvas.dataset.cursor = "View";
+        else if (i === -2) canvas.dataset.cursor = vid.current?.muted ? "Sound on" : "Sound off";
+        else if (free > 0.5) canvas.dataset.cursor = "Drag";
+        else delete canvas.dataset.cursor;
+        canvas.style.cursor = i !== -1 ? "pointer" : free > 0.5 ? "grab" : "";
+      });
+    }
+    const onLeave = () => { over = false; };
     let drag: { pid: number; x: number; y: number; ly: number; lp: number; touch: boolean; engaged: boolean } | null = null;
     const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
     const onDown = (e: PointerEvent) => {
@@ -196,6 +210,7 @@ export default function Film() {
       if (drag.engaged && canvas.hasPointerCapture?.(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
       drag = null;
       canvas.style.cursor = "grab";
+      hover();
     };
     const onMove = (e: PointerEvent) => {
       lx = e.clientX; ly = e.clientY;
@@ -213,22 +228,16 @@ export default function Film() {
         } else if (Math.hypot(dx, dy) > 5) {
           moved = true;
         }
+        if (moved && !drag.touch) canvas.dataset.cursor = "Drag";
         look.y = clamp(drag.ly + dx * (drag.touch ? 0.005 : 0.0035), 1.75) - pose(t).g;
         look.p = clamp(drag.lp + dy * (drag.touch ? 0.0012 : 0.0025), 0.3);
         gal.current.look(look.y, look.p);
         apply();
         return;
       }
-      if (e.pointerType !== "mouse" || hoverRaf) return;
-      hoverRaf = requestAnimationFrame(() => {
-        hoverRaf = 0;
-        const i = gal.current ? gal.current.pick(lx, ly) : -1;
-        if (i >= 0) canvas.dataset.cursor = "View";
-        else if (i === -2) canvas.dataset.cursor = vid.current?.muted ? "Sound on" : "Sound off";
-        else if (free > 0.5) canvas.dataset.cursor = "Drag";
-        else delete canvas.dataset.cursor;
-        canvas.style.cursor = i !== -1 ? "pointer" : free > 0.5 ? "grab" : "";
-      });
+      if (e.pointerType !== "mouse") return;
+      over = true;
+      hover();
     };
     const onClick = (e: MouseEvent) => {
       if (moved) { moved = false; return; }   // the end of a drag, not a click
@@ -240,6 +249,7 @@ export default function Film() {
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", onUp);
     canvas.addEventListener("pointercancel", onUp);
+    canvas.addEventListener("pointerleave", onLeave);
     canvas.addEventListener("click", onClick);
 
     const clock = { t: 0 };
@@ -276,7 +286,7 @@ export default function Film() {
       vp.style.clipPath = ""; soundBtn.style.transform = "";
       canvas.removeEventListener("pointerdown", onDown); canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp); canvas.removeEventListener("pointercancel", onUp);
-      canvas.removeEventListener("click", onClick);
+      canvas.removeEventListener("pointerleave", onLeave); canvas.removeEventListener("click", onClick);
       cancelAnimationFrame(hoverRaf);
     };
   }, []);

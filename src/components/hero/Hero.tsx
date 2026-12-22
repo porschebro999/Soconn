@@ -4,7 +4,7 @@
    (Marine Drive sky + ring) closes into a rounded frame under the header, and one sentence with four
    coloured choices sits below it with three real numbers on the right. */
 import ShootingStars from "@/components/ui/ShootingStars";
-import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { initHero } from "./heroEngine";
 import { initHeroPreview } from "./heroPreview";
@@ -52,6 +52,14 @@ const pillar = (key: string) => `/services/${PILLARS.find((p) => p.key === key)?
 
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
+
+  /* arriving from another page: the loading state is on before the first paint, and leaving takes the landed state
+     along, or the last visit's sentence, numbers and sky show under the loading screen (user report 2026-12-22) */
+  useLayoutEffect(() => {
+    const c = document.body.classList;
+    c.add("loading");
+    return () => c.remove("loading", "framed", "ready", "sky-on");
+  }, []);
 
   useEffect(() => {
     if (!ref.current) return;
@@ -176,6 +184,13 @@ export default function Hero() {
           </span>
         ))}
       </p>
+      {/* bottom left, under the wordmark and level with the counter; heroEngine shows it and does the skipping */}
+      <div className="skip-intro">
+        <button type="button" className="sc-pill" aria-label="Skip intro">
+          <svg className="sc-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.6 6h8.4M6.5 2.4 10.1 6 6.5 9.6" /></svg>
+        </button>
+        <span aria-hidden="true">Skip intro</span>
+      </div>
       <div className="loader" aria-hidden="true">
         <small>Loading reels</small>
         <div className="count">

@@ -20,7 +20,7 @@
 body.loading{overflow:hidden;height:var(--vh,100svh)}
 
 /* ---------- shell: the stage sits under the 68px header ---------- */
-.hero{position:relative;height:var(--vh,100svh);min-height:560px;--h-ink:#111;--h-paper:#F3F3F1;background:var(--h-paper);color:var(--h-ink);overflow:hidden;z-index:1}
+.hero{--count:clamp(80px,12vw,180px);--loader-b:4vh;position:relative;height:var(--vh,100svh);min-height:560px;--h-ink:#111;--h-paper:#F3F3F1;background:var(--h-paper);color:var(--h-ink);overflow:hidden;z-index:1}
 .stage{position:absolute;inset:68px 0 0;padding-top:4px;display:flex;flex-direction:column}
 
 /* ---------- the world frame: full screen while loading, then closes to a rounded card ---------- */
@@ -142,17 +142,33 @@ body.ready .meta-wrap{opacity:1;transform:none}
 .meta dd{margin:0;font:400 var(--sc-t-number)/1 var(--sc-serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 
 /* ---------- loader: counter bottom-right ---------- */
-.loader{position:absolute;right:5vw;bottom:4vh;z-index:25;display:flex;flex-direction:column;align-items:flex-end;color:var(--h-ink);pointer-events:none;
+.loader{position:absolute;right:5vw;bottom:var(--loader-b);z-index:25;display:flex;flex-direction:column;align-items:flex-end;color:var(--h-ink);pointer-events:none;
   transition:opacity .5s,transform .6s cubic-bezier(.6,0,.8,.4)}
 .loader small{font:400 12px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 4px}
 .count{opacity:0;transition:opacity .25s}.count.is-ready{opacity:1}
-.count{display:flex;align-items:flex-end;font:400 clamp(80px,12vw,180px)/1.1 var(--mono);letter-spacing:-.09em;font-variant-numeric:tabular-nums}
+.count{display:flex;align-items:flex-end;font:400 var(--count)/1.1 var(--mono);letter-spacing:-.09em;font-variant-numeric:tabular-nums}
 .digit{height:1.1em;overflow:hidden;display:inline-block;margin-right:-.09em;letter-spacing:0}
 .digit:nth-child(3){margin-right:0}
 .digit>span{display:flex;flex-direction:column;transition:transform .7s cubic-bezier(.22,1,.36,1)}
 .digit>span>span{display:block;height:1.1em;line-height:1.1}
 .count sup{font-size:.22em;letter-spacing:0;margin:0 0 .75em 22px;align-self:flex-end;line-height:1}
 body.sky-on .loader{opacity:0;transform:translateY(-30px)}
+
+/* ---------- loader: skip intro, bottom-left: its left edge under the wordmark's S, its foot on the counter's baseline ---------- */
+.skip-intro{position:absolute;left:4.3vw;bottom:calc(var(--loader-b) + .18*var(--count));z-index:26;display:flex;align-items:center;gap:14px;color:var(--h-ink);
+  opacity:0;transition:opacity .4s}
+.skip-intro.is-ready{opacity:1}
+body.sky-on .skip-intro{opacity:0;pointer-events:none}
+body:not(.loading) .skip-intro{visibility:hidden}   /* at once, so Tab never lands on it */
+.skip-intro .sc-pill{--base:transparent;flex:none;justify-content:center;width:clamp(52px,4.6vw,72px);aspect-ratio:1;padding:0;border:1px solid var(--h-ink);
+  font-size:clamp(20px,1.7vw,26px);color:var(--h-ink)}
+.skip-intro .sc-pill:is(:hover,:focus-visible,.is-tap){color:var(--on);border-color:var(--world)}
+.skip-intro .sc-arrow{width:1em;height:1em;vertical-align:0;stroke-width:1;transition:transform .5s var(--sc-spring)}
+.skip-intro .sc-pill:hover .sc-arrow{transform:translateX(3px)}
+.skip-intro span{font:400 12px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;opacity:0;transform:translateX(-8px);
+  transition:opacity .25s,transform .5s var(--out)}
+.skip-intro .sc-pill:is(:hover,:focus-visible)+span{opacity:1;transform:none}
+@media (hover:none){.skip-intro span{opacity:1;transform:none}}   /* nothing to hover with: the words always show */
 
 /* ---------- loader: the wordmark rolls in letter by letter, top-left ---------- */
 .loader-brand{position:absolute;left:4vw;top:3.2vh;z-index:102;margin:0;display:flex;pointer-events:none;transform-origin:0 0;
@@ -173,10 +189,10 @@ body.sky-on .loader{opacity:0;transform:translateY(-30px)}
   .stage{inset:51px 0 0;padding-top:6px}
   .world-frame{margin:10px 10px 0;clip-path:inset(0 round 20px)}
   .sentence{font-size:clamp(28px,8vw,36px);line-height:1.12}
-  .loader{bottom:7vh}
+  .hero{--loader-b:7vh}
   .loader-brand{top:2vh}
 }
-@media (max-height:450px){ .count{font-size:72px} }
+@media (max-height:450px){ .hero{--count:72px} }
 @media (prefers-reduced-motion:reduce){
   .hero *,.hero *::before,.hero *::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
   .petal,.mote,.sky::after{animation:none}

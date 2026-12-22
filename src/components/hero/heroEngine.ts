@@ -300,7 +300,7 @@ export function initHero(root: HTMLElement): () => void {
   };
   if (!reduce) requestAnimationFrame(begin);
 
-  /* escape hatches: Esc / Tab / reduced motion jump straight to the landed page */
+  /* escape hatches: Esc / Tab / reduced motion / the skip arrow jump straight to the landed page */
   function skip() {
     tweens.forEach((t) => t.kill());
     if (brand) brand.style.visibility = "hidden";
@@ -315,6 +315,19 @@ export function initHero(root: HTMLElement): () => void {
     warm();
   }
   if (reduce) skip();
+
+  /* the arrow at the bottom left of the loading screen: the loader fades out, the landed page fades in */
+  const skipBtn = $<HTMLButtonElement>(".skip-intro button");
+  const skipIntro = () => {
+    skipBtn.disabled = true;
+    gsap.to(root, { opacity: 0, duration: 0.2, ease: "none", onComplete: () => {
+      if (!chromeDone) skip();
+      gsap.to(root, { opacity: 1, duration: 0.5, ease: "none", clearProps: "opacity" });
+    } });
+  };
+  skipBtn.addEventListener("click", skipIntro);
+  skipBtn.parentElement!.classList.add("is-ready");
+  offs.push(() => { skipBtn.removeEventListener("click", skipIntro); skipBtn.disabled = false; gsap.killTweensOf(root); root.style.opacity = ""; });
 
   /* ---------- scene: values recorded live from the reference (1440×900) ----------
      Cards 270×480: radius 460 → 1800, scale 0.52 → 2.3 (squared), 16 slots.

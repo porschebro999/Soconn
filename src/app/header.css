@@ -101,7 +101,7 @@ body.talk-dark .hd-talk-m:is(:hover,:focus-visible,.is-tap){color:#fff!important
 
 /* loading screen: the bar is hidden while the loader wordmark is on screen; it fades in as that wordmark
    lands on the header's (see .loader-brand in hero.css) */
-body.loading:not(.landed) .hd{opacity:0}
+body.loading:not(.landed) .hd{opacity:0;transition:none}   /* gone at once when home is opened from another page */
 body.landed .hd{transition:none}   /* the wordmark is there at once, in place of the loader's (heroEngine landBrand) */
 .world-nav{transition:opacity .6s ease}
 body.loading .world-nav,body.loading .hd-talk,body.loading .wordmark-last{opacity:0}

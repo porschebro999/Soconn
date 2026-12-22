@@ -129,12 +129,6 @@
 .sc-pill i{font-style:normal;display:inline-block;transition:transform .5s var(--sc-spring)}
 .sc-pill:hover i{transform:translate(3px,-3px)}
 
-/* ---------- a reel drawn into a canvas (components/ui/CanvasReel): fills its box like an object-fit cover video ---------- */
-.canvas-reel{position:relative;display:block;width:100%;height:100%;overflow:hidden}
-.canvas-reel>img,.canvas-reel>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.canvas-reel>canvas{opacity:0}
-.canvas-reel[data-live]>canvas{opacity:1}
-
 /* ---------- world colours as attributes: [data-world] sets --world / --on ---------- */
 [data-world="brand"]{--world:var(--sc-brand);--on:var(--sc-brand-on)}
 [data-world="marketing"]{--world:var(--sc-marketing);--on:var(--sc-marketing-on)}
