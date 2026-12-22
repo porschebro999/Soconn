@@ -31,7 +31,7 @@ const ART_Y = 1.85;                      // centre of each work, a little above 
 
 export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement, works: GalleryWork[],
   screen: { x: number; y: number; w: number; h: number }, onReady: () => void): Gallery {
-  let raf = 0, vfc = 0, dead = false, t = 0;
+  let raf = 0, vfc = 0, dead = false, warmed = false, t = 0;
   const isCoarse = matchMedia("(pointer: coarse)").matches;
   // Use native Retina resolution (up to 3x on phones, 2x on desktop) within a safe framebuffer pixel budget
   // so small placard serif/mono text stays razor-sharp when the full artwork + placard fit on portrait screens.
@@ -41,6 +41,7 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
     return w && h ? Math.min(raw, Math.sqrt(maxPx / (w * h))) : Math.min(raw, 2);
   };
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; // reading the log makes the page wait for the card
   renderer.setPixelRatio(pxRatio());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
@@ -49,13 +50,18 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
   camera.rotation.order = "YXZ";
   let view: View = { fw: 16, fh: 9, x: 0, y: 0, w: 16, h: 9 };
 
-  const loader = new THREE.TextureLoader();
   const aniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
   let need = 0;   // the room's own pictures: the canvas takes over from the page only once they are in
   const tex = (src: string, essential = false) => {
     if (essential) need++;
-    const done = () => { draw(); if (essential && --need === 0 && !dead) requestAnimationFrame(() => { render(); onReady(); }); };
-    const x = loader.load(src, done, undefined, done);
+    const done = () => { draw(); if (essential && --need === 0 && !dead) warm(); };
+    const x = new THREE.Texture();
+    /* unpacked off the main thread: a plain image is unpacked while the page waits (half a second for this room) */
+    fetch(src).then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
+      .then((b) => createImageBitmap(b, { imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" }))
+      .then((bmp) => { x.image = bmp; x.flipY = false; })
+      .catch(() => new THREE.ImageLoader().loadAsync(src).then((img) => { x.image = img; }))
+      .then(() => { if (!dead) { x.needsUpdate = true; done(); } }, done);
     x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = aniso;
     return x;
   };
@@ -450,7 +456,32 @@ export function createGallery(canvas: HTMLCanvasElement, video: HTMLVideoElement
     place();
     renderer.render(scene, camera);
   }
-  function draw() { if (!raf && !dead) raf = requestAnimationFrame(render); }
+  /* The first picture needs every program and about twenty large textures: handed to the graphics card in one frame they
+     froze the page for half a second, so they go over one at a time, each once the card is done with the last, while the
+     page still shows its own photo of the room. */
+  const settled = async () => {
+    const gl = renderer.getContext() as WebGL2RenderingContext, f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    do await new Promise(requestAnimationFrame); while (f && !dead && gl.clientWaitSync(f, 0, 0) === gl.TIMEOUT_EXPIRED);
+    gl.deleteSync(f);
+  };
+  async function warm() {
+    await renderer.compileAsync(scene, camera).catch(() => {});
+    const maps = new Set<THREE.Texture>([wallTex]);
+    scene.traverse((o) => {
+      for (const m of [(o as THREE.Mesh).material ?? []].flat() as THREE.MeshBasicMaterial[]) if (m.map && !(m.map as THREE.VideoTexture).isVideoTexture) maps.add(m.map);
+    });
+    for (const x of maps) {
+      if (dead) return;
+      renderer.initTexture(x);
+      await settled();
+    }
+    if (dead) return;
+    warmed = true;
+    render();
+    onReady();
+  }
+  function draw() { if (warmed && !raf && !dead) raf = requestAnimationFrame(render); }
   // in the room, draw each new frame of the film
   const rvfc = (video as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number }).requestVideoFrameCallback?.bind(video);
   const onFrame = () => { if (dead) return; if (t > 0 && inRoom()) draw(); vfc = rvfc ? rvfc(onFrame) : 0; };

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import PrivacyPage from "@/components/privacy/PrivacyPage";
-import SmoothScroll from "@/components/SmoothScroll";
+import SmoothScroll from "@/components/layout/SmoothScroll";
 import "./privacy.css";
 
 export const metadata: Metadata = {

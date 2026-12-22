@@ -6,7 +6,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { PILLARS, STRATEGY } from "@/lib/content";
-import { finePointer, follower, reveal } from "./motion";
+import { finePointer, follower, reveal } from "@/lib/motion";
 import Arrow from "@/components/ui/Arrow";
 
 type Media = { video?: string; poster?: string; site?: string; ask?: string; meta: string };

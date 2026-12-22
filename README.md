@@ -22,10 +22,16 @@ credentials in `.env.local` (git ignores it): see [docs/GOOGLE-SETUP.md](docs/GO
 src/
   app/              routes (App Router): /, /services, /services/[slug], /work, /about, /contact, /play, /api/contact
                     plus the global styles: system.css holds the --sc-* colour, type and spacing tokens
-  components/       one folder per page (home, services, work, about, contact, play, hero) and ui/ for shared pieces;
-                    Header, Footer, PageOpen and the other site-wide components sit at the top level
-  lib/              data and helpers: content.ts (the site's copy), Google booking, gsap setup, theme
+  components/
+    layout/         what every page shares: Header, Footer, PageOpen (the opening card), SmoothScroll
+    ui/             small shared pieces: contact form and panel, sky frame, cursor, arrow
+    meadow/         the 3D meadow behind the opening cards: Meadow.tsx is what pages use, MeadowEngine.tsx draws it
+    home, hero, services, work, about, contact, play, privacy    one folder per page (hero is the top of home)
+  lib/              data and helpers: content.ts (the site's copy), booking, Google, motion, gsap setup
 public/             images, video and fonts served as-is
+  meadow/           the picture behind the meadow of each page: work, about, contact (services has real 3D trees)
+  sky/              the painted sky and clouds by day, evening and night, and the film grain
+  hero, film, services, work, brand, about    one folder per section
 scripts/            one-off tools (google-auth.mjs gets the Google refresh token)
 docs/               DESIGN-RULES.md, GOOGLE-SETUP.md, and brand/ (the brand kit PDF, its HTML source and fonts)
 ```

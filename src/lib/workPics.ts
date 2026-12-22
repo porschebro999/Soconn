@@ -22,12 +22,13 @@ export const SITE_H: Record<string, number> = {
 
 const kept: HTMLImageElement[] = []; // held, so the decoded pictures stay in memory
 const asked = new Set<string>();
-function warm(src: string, srcSet?: string, sizes?: string) {
+function warm(src: string, srcSet?: string, sizes?: string, later = false) {
   const key = `${srcSet ?? src}|${sizes ?? ""}`;
   if (asked.has(key)) return;
   asked.add(key);
   const img = new Image();
   img.decoding = "async";
+  if (later) img.fetchPriority = "low";   // behind whatever the page is showing now
   if (srcSet) { img.sizes = sizes ?? GRID_SIZES; img.srcset = srcSet; }
   img.src = src;
   img.decode?.().catch(() => {});
@@ -40,6 +41,6 @@ export function warmWork(level: "grid" | "deep" = "grid") {
   for (const [src, w, h] of Object.values(WORK_COVER)) warm(src, coverSet(src, w, h).srcSet);
   for (const s of Object.values(SOCIAL)) warm(s.cover.src);
   if (level === "grid") return;
-  for (const [src, w, h] of Object.values(WORK_COVER)) warm(src, coverSet(src, w, h).srcSet, HERO_SIZES);
-  for (const id of Object.keys(SITE_H)) warm(`/work/scroll/${id}.webp`);
+  for (const [src, w, h] of Object.values(WORK_COVER)) warm(src, coverSet(src, w, h).srcSet, HERO_SIZES, true);
+  for (const id of Object.keys(SITE_H)) warm(`/work/scroll/${id}.webp`, undefined, undefined, true);
 }

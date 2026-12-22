@@ -5,8 +5,8 @@
    then a hairline and a short line with a note and a link. */
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { gsap, ScrollTrigger, prefersReduced } from "@/lib/gsap";
-import { onHeroReady, reveal } from "./motion";
+import { gsap, ScrollTrigger, prefersReduced, refreshOnce } from "@/lib/gsap";
+import { onHeroReady, reveal } from "@/lib/motion";
 import Arrow from "@/components/ui/Arrow";
 
 const TEXT =
@@ -26,7 +26,7 @@ export default function Studio() {
       });
     }, el);
     requestAnimationFrame(() => ScrollTrigger.refresh());
-    const offHero = onHeroReady(() => { ScrollTrigger.sort(); ScrollTrigger.refresh(); });
+    const offHero = onHeroReady(refreshOnce);
     return () => { offHero(); stop(); ctx.revert(); };
   }, []);
 

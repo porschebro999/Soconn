@@ -40,7 +40,7 @@
 .pg-stats{display:grid;grid-template-columns:repeat(4,auto);gap:4px 22px;margin:0}
 .pg-stats dd{margin:0;font:400 var(--sc-t-nav)/1.1 var(--sc-serif);letter-spacing:-.02em}
 .pg-acts{display:flex;flex-wrap:wrap;gap:10px}
-.pg-btn{display:inline-flex;align-items:center;padding:12px 18px;border:1px solid var(--sc-rule);border-radius:var(--sc-pill);background:none;
+.pg-btn{display:inline-flex;align-items:center;padding:12px 18px;border:1px solid var(--sc-rule);border-radius:var(--sc-pill);
   font:500 var(--sc-t-button)/1.5 var(--sc-sans);color:var(--sc-fg);text-decoration:none;cursor:pointer}
 .pg-more{display:flex;flex-wrap:wrap;gap:8px 20px}
 .pg-more a{color:var(--sc-fg);text-decoration:underline;text-underline-offset:3px}

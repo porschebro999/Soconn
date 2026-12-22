@@ -6,11 +6,9 @@
    and into its code: a phone camera pointed at the code opens /play, "Super Soconn", with that name in it.
    Double-click (or the button) turns it over. The ID is worked out from the name, so a name always gets the same pass. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { CONTACT, FOUNDERS, PILLARS } from "@/lib/content";
 import { okName, NAME_HINT } from "@/lib/playerName";
 import { QRCode, QRErrorCorrectLevel } from "@/lib/qrcode";
-import Arrow from "@/components/ui/Arrow";
 
 const hash = (s: string) => {
   let h = 2166136261;
@@ -51,7 +49,7 @@ export default function Pass({ name, onName }: { name: string; onName: (v: strin
 
   useEffect(() => {
     setIssued(new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(Date.now()));
-    // the game's full address as this site serves it (the link's own resolved href), so a phone can open it
+    // the game's full address as this site serves it (the code's own resolved href), so a phone can open it
     setBase((play.current?.href || `${location.origin}/play`).split("?")[0]);
   }, []);
 
@@ -152,7 +150,7 @@ export default function Pass({ name, onName }: { name: string; onName: (v: strin
                   {PILLARS.map((p) => <li key={p.key} data-world={p.key}>{p.short}</li>)}
                 </ul>
                 <div className="ab-pass-code">
-                  <a className="ab-qr" href={`/play${q}`} target="_blank" rel="noopener" onClick={onCode} draggable={false}
+                  <a ref={play} className="ab-qr" href={`/play${q}`} target="_blank" rel="noopener" onClick={onCode} draggable={false}
                     aria-label="Play Super Soconn, the Soconn game">
                     <svg viewBox={`-2 -2 ${code.n + 4} ${code.n + 4}`} shapeRendering="crispEdges" aria-hidden="true"><path d={code.d} /></svg>
                     <i aria-hidden="true" />
@@ -188,7 +186,6 @@ export default function Pass({ name, onName }: { name: string; onName: (v: strin
           <button type="button" className="ab-pass-btn" onClick={() => setBack((b) => !b)} aria-pressed={back}>
             {back ? "Front" : "Turn over"} <i aria-hidden="true">↻</i>
           </button>
-          <Link ref={play} className="ab-pass-btn ab-pass-play" href={`/play${q}`}>Play here <i aria-hidden="true"><Arrow /></i></Link>
         </div>
       </div>
     </div>

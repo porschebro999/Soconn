@@ -64,12 +64,12 @@
   -webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 34px 60px -30px rgba(17,17,17,.5),0 0 0 1px rgba(17,17,17,.06)}
 .ab-pass-front{display:grid;grid-template-rows:124px auto}
 .ab-pass-sky{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px;color:#fff;
-  background:url(/hero/sky-blue.webp) 12% 30% / cover}
+  background:url(/sky/sky-day.webp) 12% 30% / cover}
 .ab-pass-sky::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,34,110,.45),rgba(0,34,110,0) 70%)} /* the words stay readable over the clouds */
 .ab-pass-sky>*{position:relative}
 .ab-pass-sky>.ab-pass-slot{position:absolute}
-:root[data-sky=evening] .ab-pass-sky{background-image:url(/hero/sky-evening.webp)}
-:root[data-sky=night] .ab-pass-sky{background-image:url(/hero/sky-night.webp)}
+:root[data-sky=evening] .ab-pass-sky{background-image:url(/sky/sky-evening.webp)}
+:root[data-sky=night] .ab-pass-sky{background-image:url(/sky/sky-night.webp)}
 .ab-pass-slot{position:absolute;top:12px;left:50%;width:44px;height:8px;margin-left:-22px;border-radius:99px;background:var(--sc-paper);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
 .ab-pass-mark{font:400 var(--sc-t-mark)/.95 var(--sc-serif);letter-spacing:-.03em}
 .ab-pass-kind{margin-top:6px;color:rgba(255,255,255,.85)}
@@ -117,11 +117,11 @@
 .ab-pass-in input[aria-invalid=true]{border-color:var(--sc-marketing)}
 .ab-pass-in input::placeholder{color:#a1a1a6}
 .ab-pass-btns{display:flex;gap:8px}
-.ab-pass-btn{flex:1;display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:11px 14px;border:1px solid var(--sc-rule);border-radius:var(--sc-pill);background:none;
+.ab-pass-btn{flex:1;display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:11px 14px;border:1px solid var(--sc-rule);border-radius:var(--sc-pill);
   font:500 var(--sc-t-button)/1 var(--sc-sans);color:var(--sc-fg);cursor:pointer}
 .ab-pass-btn i{font-style:normal;display:inline-block;transition:transform .6s var(--sc-out)}
 .ab-pass-btn:first-child:hover i{transform:rotate(180deg)}
-.ab-pass-play{background:var(--sc-ink);border-color:var(--sc-ink);color:var(--sc-paper)}
+.ab-pass-play{--base:var(--sc-ink);border-color:transparent;color:var(--sc-paper)}
 .ab-pass-btn:focus-visible{outline:2px solid var(--sc-brand);outline-offset:3px}
 @media (prefers-reduced-motion:no-preference){
   .sc-page .ab-pass[data-in]{opacity:1;transform:none}
@@ -162,7 +162,7 @@
 .ab-bento li{position:relative;display:grid;grid-template-rows:minmax(200px,1fr) auto;min-height:420px;border-radius:var(--sc-radius-card);
   background:var(--sc-card);box-shadow:inset 0 0 0 1px var(--sc-rule);overflow:hidden}
 .ab-bento li:first-child{grid-column:span 2;grid-template-rows:1fr;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.ab-dots{position:relative;min-height:200px;cursor:crosshair}
+.ab-dots{position:relative;min-height:200px} /* the normal arrow: no crosshair anywhere (user ask 2026-12-21) */
 .ab-dots canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .ab-bento-t{display:grid;gap:12px;align-content:end;padding:0 26px 26px}
 .ab-bento li:first-child .ab-bento-t{padding:26px 30px 30px 0}
@@ -211,3 +211,6 @@
   .ab-clock i{width:7px;height:7px}
   .ab-clock span{gap:3px}
 }
+
+/* the opening card's corner shade: the green of the glade in its picture (backdrop "about") */
+.ab .sc-open-shade{background:radial-gradient(70% 55% at 0 0,rgba(14,34,16,.34),rgba(14,34,16,0) 100%)}

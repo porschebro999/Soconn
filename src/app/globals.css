@@ -56,41 +56,7 @@ section:focus{outline:none}
 .hero-dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:30}
 
 /* ============================ site menu ============================ */
-.site-menu{position:fixed;inset:0;z-index:55;background:var(--c-ink);color:var(--c-paper);overflow:hidden;display:grid;grid-template-rows:1fr auto;
-  clip-path:inset(0 0 100% 0);transition:clip-path .8s var(--ease),visibility 0s .8s;visibility:hidden}
-.site-menu.is-open{clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .8s var(--ease),visibility 0s 0s}
-body.menu-open{overflow:hidden}
-.mn-stage{position:absolute;inset:0;perspective:1100px;perspective-origin:62% 50%;pointer-events:none}
-.mn-helix{--r:clamp(240px,30vw,460px);--rise:clamp(14px,1.9vw,26px);position:absolute;left:62%;top:50%;width:0;height:0;transform-style:preserve-3d}
-.mn-card{position:absolute;left:calc(var(--r) * -0.22);top:calc(var(--r) * -0.15);width:calc(var(--r) * .44);aspect-ratio:4/3;transform-style:preserve-3d}
-.mn-card img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:6px;box-shadow:0 20px 40px -18px rgba(0,0,0,.8);filter:saturate(.9)}
-.site-menu::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,10,10,.92) 0%,rgba(10,10,10,.6) 38%,rgba(10,10,10,.08) 70%)}
-.mn-list{position:relative;z-index:2;align-self:center;padding:calc(var(--top) + 30px) var(--pad) 20px;overflow-y:auto;max-height:100svh}
-.mn-item{display:grid;grid-template-columns:clamp(90px,14vw,220px) 1fr;align-items:center;border-bottom:1px solid rgba(248,248,246,.1)}
-.mn-item:first-child{border-top:1px solid rgba(248,248,246,.1)}
-.mn-meta{font:400 10px/1.35 var(--serif);letter-spacing:-.2px;text-transform:uppercase;color:rgba(248,248,246,.5);transition:color .3s}
-.mn-mask{display:block;overflow:hidden}
-.mn-row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:.08em 0;font:500 clamp(46px,7.4vw,124px)/1 var(--serif);letter-spacing:-.055em;text-transform:none;color:rgba(248,248,246,.55);transition:color .35s}
-.mn-arrow{width:.45em;height:.45em;flex-shrink:0;opacity:0;transform:translate(-20px,-20px);transition:opacity .35s,transform .5s var(--out);color:var(--gold)}
-.mn-item.is-active .mn-row,.mn-row:focus-visible{color:var(--c-paper)}
-.mn-item.is-active .mn-meta{color:var(--c-paper)}
-.mn-item.is-active .mn-arrow{opacity:1;transform:none}
-.mn-row:focus-visible{outline:none}
-.mn-row:focus-visible .mn-label{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:.12em}
-.mn-foot{position:relative;z-index:2;display:flex;gap:28px;align-items:center;padding:18px var(--pad) 24px;font:400 12px/1 var(--serif);letter-spacing:-.2px;text-transform:uppercase;color:rgba(248,248,246,.6);border-top:1px solid rgba(248,248,246,.16)}
 .mn-cta{margin-left:auto}
-@media (max-width:700px){
-  .mn-stage{perspective-origin:50% 30%}
-  .mn-helix{left:55%;top:28%;--r:52vw;--rise:14px}
-  .site-menu::after{background:linear-gradient(180deg,rgba(10,10,10,.15) 0%,rgba(10,10,10,.75) 42%,rgba(10,10,10,.95) 70%)}
-  .mn-list{align-self:end;padding-top:30svh}
-  .mn-item{grid-template-columns:1fr;padding:6px 0}
-  .mn-meta{font-size:10px}
-  .mn-meta br{display:none}
-  .mn-row{font-size:clamp(42px,12.5vw,60px)}
-  .mn-foot{flex-wrap:wrap;gap:10px 18px}
-  .mn-foot span{display:none}
-}
 
 /* ============================ cursor label ============================ */
 /* beside the pointer, not over it, and big enough to read (user ask 2026-12-18): its left edge 22px right of the tip */

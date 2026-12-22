@@ -54,7 +54,6 @@
 .tk-chosen.is-on{background:color-mix(in srgb,var(--sc-brand) 9%,var(--sc-card))}
 .tk-chosen-t{font:400 var(--sc-t-nav)/1 var(--sc-serif)!important;letter-spacing:-.02em;}
 .tk-chosen-s{color:var(--sc-dim)}
-html[data-mode="dark"] .tk-chosen{background:#1c1c1e}
 
 /* the right of the card: step 1 is two panes (the month, the day's times); steps 2 and 3 one */
 .tk-main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:560px;animation:tk-in .6s var(--sc-out)}
@@ -76,7 +75,6 @@ html[data-mode="dark"] .tk-chosen{background:#1c1c1e}
 .tk-cal-day{position:relative;aspect-ratio:1;max-height:76px;width:100%;border:0;border-radius:12px;cursor:pointer;
   font:400 var(--sc-t-small)/1 var(--sc-sans);letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--sc-fg);background:var(--sc-paper-deep);
   transition:background-color .25s,color .25s,transform .4s var(--sc-spring)}
-html[data-mode="dark"] .tk-cal-day{background:#1c1c1e}
 .tk-cal-day:hover:not(:disabled){background:color-mix(in srgb,var(--sc-fg) 16%,var(--sc-paper-deep))}
 .tk-cal-day:active:not(:disabled){transform:scale(.94)}
 .tk-cal-day.is-on,.tk-cal-day.is-on:hover:not(:disabled){background:var(--sc-fg);color:var(--sc-bg)}
@@ -139,10 +137,9 @@ html[data-mode="dark"] .tk-cal-day{background:#1c1c1e}
 .tk-back{border-bottom-color:transparent;transition:border-color .3s}
 .tk-back:hover{border-bottom-color:currentColor}
 .tk .sc-pill:disabled{opacity:.35;cursor:not-allowed}
-.tk .sc-pill:disabled::before{transform:scaleX(0)}
+.tk .sc-pill:disabled{--fx-p:0%}
 .tk a.sc-pill{color:var(--sc-paper)}
 .tk a.sc-pill:hover,.tk a.sc-pill:focus-visible{color:var(--on)}
-html[data-mode="dark"] .tk .sc-pill,html[data-mode="dark"] .tk a.sc-pill{background:#F3F3F1;color:#111}
 
 /* after sending */
 .tk-done{display:grid;justify-items:start;gap:16px;padding:clamp(36px,5vw,72px)}
@@ -199,3 +196,6 @@ html[data-mode="dark"] .tk .sc-pill,html[data-mode="dark"] .tk a.sc-pill{backgro
   .tk-main,.tk-slot{animation:none}
   .tk-chip::before,.tk-faq-a{transition-duration:.01ms}
 }
+
+/* the opening card's corner shade: deep sky blue, from the sky in the picture (backdrop "contact") */
+.tk .sc-open-shade{background:radial-gradient(70% 60% at 0 0,rgba(6,52,104,.4),rgba(6,52,104,0) 100%)}

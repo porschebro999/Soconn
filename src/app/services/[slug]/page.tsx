@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PILLARS } from "@/lib/content";
 import PillarPage from "@/components/services/PillarPage";
-import SmoothScroll from "@/components/SmoothScroll";
+import SmoothScroll from "@/components/layout/SmoothScroll";
 import "../services.css";
 import "../pillar.css";
 

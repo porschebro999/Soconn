@@ -13,11 +13,11 @@
    view and the camera is in the room. */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { gsap, ScrollTrigger, prefersReduced } from "@/lib/gsap";
+import { gsap, ScrollTrigger, prefersReduced, refreshOnce } from "@/lib/gsap";
 import { GALLERY } from "@/lib/content";
 import type { Gallery } from "./gallery";
 import { BZ, T_HOLD, T_ZOOM, TOTAL, pose } from "./galleryPath";
-import { onHeroReady } from "./motion";
+import { onHeroReady } from "@/lib/motion";
 import Arrow from "@/components/ui/Arrow";
 
 /* where the screen sits in /film/room.jpg, as fractions of the image */
@@ -270,7 +270,7 @@ export default function Film() {
 
     const onResize = () => gal.current?.resize();
     addEventListener("resize", onResize);
-    const off = onHeroReady(() => ScrollTrigger.refresh());
+    const off = onHeroReady(refreshOnce);
     return () => {
       ctx.revert(); off(); stopAll(); removeEventListener("resize", onResize);
       vp.style.clipPath = ""; soundBtn.style.transform = "";

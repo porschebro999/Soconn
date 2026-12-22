@@ -7,21 +7,76 @@
 :where(.wk,.wk-case) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 :where(.wk,.wk-case) a{color:inherit;text-decoration:none}
 
-/* ---------- the top: the shared opening card (PageOpen) with the mountain stream (Stream.tsx) ---------- */
-.wk .sc-open + .wk-bar{margin-top:clamp(48px,6vw,96px)}
+/* ---------- the projects on a computer: WorkScatter.tsx, one frame flicking through the pictures, then the cloud expands and
+   floats (after hertel.studio). Under the filters; the list switch still shows the numbered list instead ---------- */
+.wh{--u:min(1vw,1.6svh); /* a picture's size follows the shorter way of the screen, so short screens don't crowd */
+  position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:20px;height:calc(100svh - 96px);min-height:560px; /* a screen under the filters */
+  margin-top:calc(clamp(48px,6vw,96px) * -1 + 12px);padding:0 var(--sc-gutter) 28px;overflow:clip}
+.wh-stage{position:relative}
+/* each piece: centred on its place, drifting with the scroll (--sy), leaning with the pointer (--mx, --my, its depth --dz) */
+.wh-p,.wh-w,.wh-d{position:absolute;left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);
+  translate:calc(-50% + var(--mx, 0) * var(--dz, 0) * 1px) calc(-50% + var(--sy, 0px) + var(--my, 0) * var(--dz, 0) * 1px)}
+/* only the picture itself answers the pointer: not its hidden name, its corner square or the space the float leaves */
+.wh-p{display:block;width:calc(var(--w) * var(--u));transition:opacity .5s var(--sc-out);pointer-events:none}
+.wh.is-live .wh-p img{pointer-events:auto} /* not before the cloud has opened: a hover on a hidden picture would show the rest */
+.wh-p.is-away{visibility:hidden}
+.wh-g,.wh-f{display:block}
+.wh-p img{display:block;width:100%;height:auto;border-radius:6px;background:var(--sc-paper-deep);transition:scale .9s var(--sc-out)}
+.wh-p::after{content:"";position:absolute;right:-8px;bottom:-8px;width:5px;height:5px;background:var(--sc-ink)} /* a small square at a corner */
+.wh-cap{position:absolute;left:0;top:calc(100% + 10px);display:grid;gap:2px;white-space:nowrap;font:400 var(--sc-t-small)/1.35 var(--sc-sans);color:var(--sc-ink-soft);
+  opacity:0;translate:0 4px;transition:opacity .35s var(--sc-out),translate .35s var(--sc-out)}
+.wh-cap b{font:400 var(--sc-t-lead)/1.05 var(--sc-serif);letter-spacing:-.01em;color:var(--sc-ink)}
+.wh-p:is(:hover,:focus-visible) .wh-cap{opacity:1;translate:0 0}
+.wh-p:focus-visible{outline:2px solid var(--sc-brand);outline-offset:4px}
+@media (hover:hover) and (pointer:fine){
+  .wh-stage:has(.wh-p:hover) .wh-p:not(:hover){opacity:.28}
+  .wh-stage:has(.wh-p:hover) .wh-w{opacity:.2}
+  .wh-w{transition:opacity .5s var(--sc-out)}
+  .wh-p:hover{z-index:2}
+  .wh-p:hover img{scale:1.04}
+}
+@media (hover:none),(pointer:coarse){ .wh-cap{opacity:1;translate:0 0} } /* a touch laptop: the names always show */
+.wh-w{font:400 var(--sc-t-lead)/1 var(--sc-serif);letter-spacing:-.01em;white-space:nowrap;pointer-events:none}
+.wh-d{pointer-events:none}
+.wh-d b{width:6px;height:6px;background:var(--c, var(--sc-ink))}
+/* the float: every picture and word bobs on its own clock */
+@media (prefers-reduced-motion:no-preference){
+  .wh-f{animation:wh-float var(--fd, 6s) ease-in-out var(--fdl, 0s) infinite alternate}
+}
+@keyframes wh-float{from{transform:translate3d(0,-6px,0)}to{transform:translate3d(0,6px,0)}}
+/* the frame that flicks before the cloud expands, with a square at two corners */
+.wh-flick{position:absolute;left:50%;top:min(50%, 40svh);width:calc(9 * var(--u));min-width:96px;aspect-ratio:4 / 5;translate:-50% -50%;opacity:0;pointer-events:none}
+.wh.is-flick .wh-flick{opacity:1}
+.wh-flick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.wh-flick::before,.wh-flick::after{content:"";position:absolute;width:5px;height:5px;background:var(--sc-ink)}
+.wh-flick::before{left:-9px;top:-9px}
+.wh-flick::after{right:-9px;bottom:-9px}
+.wh.is-pre :is(.wh-p,.wh-w,.wh-d){opacity:0}
+.wh-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.wh-foot p{margin:0}
+.wh-tick{display:grid;gap:6px}
+.wh-tick-v{font:400 var(--sc-t-small)/1.4 var(--sc-sans);animation:wh-in .5s var(--sc-out)}
+.wh-tick-v::before{content:"";display:inline-block;width:5px;height:5px;margin:0 10px 2px 0;background:var(--sc-brand)}
+.wh-meta{color:var(--sc-ink-soft)}
+@keyframes wh-in{from{opacity:0;translate:0 6px}}
+/* computers get the scatter, phones and tablets the grid of cards as before (user ask 2026-12-21) */
+@media (max-width:1100px){ .wk .wh,.wk-v-big{display:none} }
+@media (min-width:1101px){ .wk .wk-grid,.wk-v-small{display:none} } /* the switch reads Scatter / List here, Grid / List below */
+@media (prefers-reduced-motion:reduce){ .wh-tick-v{animation:none} }
 
 /* ---------- the filters and the grid / list switch ---------- */
 .wk-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 40px;
   margin:0 var(--sc-gutter) clamp(48px,6vw,96px);padding-top:20px;border-top:1px solid var(--sc-line)}
+.wk .sc-open + .wk-bar{margin-top:clamp(48px,6vw,96px)}
 .wk-filters,.wk-views{display:flex;flex-wrap:wrap;gap:8px}
 .wx-f{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:baseline;gap:6px;padding:11px 16px;border-radius:var(--sc-pill);
   border:1px solid var(--sc-line);font:500 var(--sc-t-button)/1.2 var(--sc-sans);white-space:nowrap}
 .wx-f sup{font:400 var(--sc-t-label)/1 var(--sc-mono);letter-spacing:.06em;color:var(--sc-ink-mute);top:-.2em}
-.wx-f[aria-pressed="true"]{background:var(--sc-ink);color:var(--sc-paper);border-color:var(--sc-ink)}
+.wx-f[aria-pressed="true"]{--base:var(--sc-ink);color:var(--sc-paper);border-color:transparent}
 .wx-f[aria-pressed="true"] sup{color:rgba(243,243,241,.6)}
 .wx-f:is(:hover,:focus-visible,.is-tap) sup{color:inherit}
-/* the chosen one hovers like the rest: white label, the border in the fill's colour (it kept its ink border before) */
-.wx-f[aria-pressed="true"]:is(:hover,:focus-visible,.is-tap){color:#fff;border-color:var(--world)}
+/* the chosen one hovers like the rest: white label, no border of its own */
+.wx-f[aria-pressed="true"]:is(:hover,:focus-visible,.is-tap){color:#fff;border-color:transparent}
 
 .wk-empty{display:grid;justify-items:start;gap:28px;padding:0 var(--sc-gutter) clamp(40px,6vw,80px)}
 .wk-empty p{margin:0;font:400 var(--sc-t-lead)/1.35 var(--sc-serif);letter-spacing:-.01em}
@@ -144,9 +199,6 @@
 .wk-win-v img{display:block;width:100%;height:auto;will-change:transform}
 
 /* social work: the posts and reels */
-.wk-posts{columns:3 240px;column-gap:16px;padding-bottom:clamp(72px,9vw,140px)}
-.wk-post{position:relative;display:block;break-inside:avoid;margin-bottom:16px;overflow:hidden;border-radius:14px;background:var(--sc-paper-deep)}
-.wk-post > img{display:block;width:100%;height:100%;object-fit:cover}
 
 /* the next project */
 .wk-next{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,30vw,460px);align-items:end;gap:var(--sc-gutter);
@@ -191,7 +243,8 @@
   .wk-about{grid-template-columns:1fr}
   .wk-site{height:clamp(1400px,240svh,2200px)}
   .wk-site-in{padding:80px 0 calc(84px + env(safe-area-inset-bottom,0px))}
-  .wk-posts{columns:2;column-gap:10px}
-  .wk-post{margin-bottom:10px;border-radius:10px}
   .wk-next{grid-template-columns:1fr;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 }
+
+/* the opening card's corner shade: deep sky blue, from the sky in its picture (backdrop "work") */
+.wk .sc-open-shade{background:radial-gradient(70% 60% at 0 0,rgba(6,52,104,.46),rgba(6,52,104,0) 100%)}

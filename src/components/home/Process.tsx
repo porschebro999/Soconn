@@ -4,11 +4,10 @@
    five steps slide past as white cards over the cloud bank (pinned, scrubbed). Phones and reduced motion get
    the same cards stacked, without the pin. Copy: PROCESS and STRATEGY (content.ts). */
 import { useEffect, useRef } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap, refreshOnce } from "@/lib/gsap";
 import { PROCESS, STRATEGY } from "@/lib/content";
-import SkyFrame from "./SkyFrame";
-import { swapSky } from "@/lib/skyPhase";
-import { onHeroReady, reveal, skyMotion } from "./motion";
+import SkyFrame from "@/components/ui/SkyFrame";
+import { onHeroReady, reveal, skyMotion } from "@/lib/motion";
 import Arrow from "@/components/ui/Arrow";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -18,7 +17,6 @@ export default function Process() {
 
   useEffect(() => {
     const el = ref.current!;
-    swapSky(el);   // the sky of the visitor's time of day, as in the hero
     const stopReveal = reveal(el);
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
@@ -48,7 +46,7 @@ export default function Process() {
       });
       skyMotion(el);
     }, el);
-    const off = onHeroReady(() => ScrollTrigger.refresh());
+    const off = onHeroReady(refreshOnce);
     return () => { ctx.revert(); off(); stopReveal(); };
   }, []);
 

@@ -35,7 +35,6 @@ All five change content, imagery and even colour from page to page, yet still fe
 7. **One motion grammar.**
    - Pinned, scrubbed scenes for the one big idea on a page.
    - Everything else uses the same reveal: lines rise from a mask with `--sc-out` easing.
-   - The page transition is the city card.
    - Motion that repeats becomes part of the brand (*Jakob's law* inside our own site: people expect our pages to behave like our other pages).
 8. **Big statements set the tone; small type does the work.**
    - Evolve and Verum put one caps statement over full-bleed media; the detail sits in small columns beside it.

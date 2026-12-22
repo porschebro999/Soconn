@@ -3,7 +3,7 @@
 /* /about on the shared page skeleton (user ask 2026-12-16: the earlier editorial page, kept, with the studio pass,
    more tech, less scrolling, interactive parts and text animation, one continuous page like home and services):
    The order follows the conversion flow the user sent (2026-12-16): attention, interest, desire, trust, action.
-   1. attention: the shared opening card with India Gate (the picture the page transition lands in)
+   1. attention: the shared opening card over the meadow
    2. interest: who we are, the problem we solve; the statement lights up word by word as it scrolls past
    3. desire: what we believe, a bento of five cards, each with a dotted object that answers the pointer (Beliefs.tsx)
    4. trust: the three founders, and the studio pass beside them (Pass.tsx): it hangs on a lanyard the visitor can
@@ -13,20 +13,17 @@
    Everything is verified content from lib/content.ts: no bios, roles, photos or numbers are invented. */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
+import Meadow from "@/components/meadow/Meadow";
 import { ScrollTrigger, gsap } from "@/lib/gsap";
 import { CONTACT, FOUNDERS } from "@/lib/content";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
-import PageOpen from "@/components/PageOpen";
-import { reveal, skyMotion } from "@/components/home/motion";
+import Footer from "@/components/layout/Footer";
+import Header from "@/components/layout/Header";
+import PageOpen from "@/components/layout/PageOpen";
+import { reveal, skyMotion } from "@/lib/motion";
 import { Lit, Words, decode, lit } from "./textfx";
 import Pass from "./Pass";
 import Beliefs from "./Beliefs";
 import Arrow from "@/components/ui/Arrow";
-
-// the /services meadow, as it is there
-const Meadow = dynamic(() => import("@/components/services/Meadow"), { ssr: false });
 
 const WORLDS = ["tech", "ai", "automation", "growth", "tech"] as const;
 // an extra studio number shown on this page only (user ask 2026-12-10)
@@ -106,9 +103,9 @@ export default function AboutPage() {
       <Header />
 
       <main>
-        <PageOpen at="/about" title="About" label="Who we are"
+        <PageOpen title="About" label="Who we are"
           lede="A technology studio in Mumbai: three founders building software, AI and automation under one roof."
-          scene={<><Meadow /><span className="sc-open-shade" /></>} />
+          scene={<><Meadow backdrop="about" /><span className="sc-open-shade" /></>} />
 
         {/* 2 · interest: who we are, and the problem we solve */}
         <section className="ab-sec ab-intro" aria-labelledby="ab-who">

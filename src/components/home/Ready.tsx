@@ -11,8 +11,8 @@
    So scrolling back plays it exactly in reverse.
    With reduced motion it is simply the line. */
 import { useEffect, useRef } from "react";
-import { gsap, ScrollTrigger, prefersReduced } from "@/lib/gsap";
-import { onHeroReady } from "./motion";
+import { gsap, ScrollTrigger, prefersReduced, refreshOnce } from "@/lib/gsap";
+import { onHeroReady } from "@/lib/motion";
 
 const TEXT = "Ideas are easy. Let’s ship yours.";
 const LEAD = 0.04, TRAIL = 0.06; // empty ground before the first letter enters and after the last one leaves
@@ -69,7 +69,7 @@ export default function Ready() {
         onUpdate: () => draw(state.p),
       });
     }, el);
-    const offHero = onHeroReady(() => { measure(); draw(state.p); ScrollTrigger.sort(); ScrollTrigger.refresh(); });
+    const offHero = onHeroReady(() => { measure(); draw(state.p); refreshOnce(); });
     document.fonts?.ready.then(() => { measure(); draw(state.p); ScrollTrigger.sort(); ScrollTrigger.refresh(); });
     return () => { offHero(); ctx.revert(); };
   }, []);

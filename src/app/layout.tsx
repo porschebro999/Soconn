@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Bungee, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import "./hero.css";
 import "./theme.css";
 import "./ui.css";
 import "./system.css";
-import { MODE_SCRIPT } from "@/lib/modeScript";
+import { HEAD_SCRIPT } from "@/lib/headScript";
 import ContactPanel from "@/components/ui/ContactPanel";
-import WorkPreload from "@/components/WorkPreload";
+import WorkPreload from "@/components/layout/WorkPreload";
 
 /* "block", not "swap": the loader counter is set in it at 180px, and a stand-in font drawn first and swapped a moment
    later made the counter jump in size (user report 2026-12-14). It is preloaded, so the wait is a frame or two. */
@@ -21,6 +21,9 @@ const serif = Instrument_Serif({
   variable: "--font-serif",
   display: "swap",
 });
+
+// the game's name in the header and footer (user ask 2026-12-22, after an "Alienkind" sample): a chunky arcade face
+const game = Bungee({ subsets: ["latin"], weight: "400", variable: "--font-game", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Soconn Media | Technology & digital growth studio, Mumbai",
@@ -44,10 +47,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geistMono.variable} ${geist.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${geistMono.variable} ${geist.variable} ${serif.variable} ${game.variable}`} suppressHydrationWarning>
       <head>
         {/* always light, and the window height for the hero (--vh), before first paint */}
-        <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
       </head>
       <body className="loading">
         {children}

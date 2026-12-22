@@ -17,6 +17,8 @@
 }
 body{background:var(--c-paper);color:var(--ink)}
 ::selection{background:var(--sc-brand);color:#fff}   /* selected text: the brand blue */
+img,video,canvas,a:has(img,video,canvas){-webkit-touch-callout:none;-webkit-user-drag:none}   /* no "Save image" on a long press, no dragging out (the rest is in headScript.ts) */
+img,video,canvas{-webkit-user-select:none;user-select:none}
 
 /* white pages */
 :root{--lav:var(--c-paper);--bg:var(--c-paper);--paper:var(--c-paper);--ivory:var(--c-paper)}

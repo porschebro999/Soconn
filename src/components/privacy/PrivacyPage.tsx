@@ -10,10 +10,10 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { CONTACT } from "@/lib/content";
 import { gsap } from "@/lib/gsap";
-import { reveal, skyMotion } from "@/components/home/motion";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import PageOpen from "@/components/PageOpen";
+import { reveal, skyMotion } from "@/lib/motion";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import PageOpen from "@/components/layout/PageOpen";
 import Arrow from "@/components/ui/Arrow";
 
 const UPDATED = "20 December 2026";
@@ -28,7 +28,7 @@ const INDEX = [
   { id: "sharing", n: "06", label: "Service providers" },
   { id: "retention", n: "07", label: "Retention & security" },
   { id: "rights", n: "08", label: "Your rights" },
-  { id: "contact", n: "09", label: "Contact us" },
+  { id: "questions", n: "09", label: "Contact us" },
 ];
 
 export default function PrivacyPage() {
@@ -235,7 +235,7 @@ export default function PrivacyPage() {
               </div>
             </section>
 
-            <section id="contact" className="pv-sec" data-in="">
+            <section id="questions" className="pv-sec" data-in="">
               <div className="pv-sec-head">
                 <span className="pv-n">09</span>
                 <h3 className="pv-h">Changes &amp; contact</h3>

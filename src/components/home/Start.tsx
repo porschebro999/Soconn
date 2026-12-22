@@ -5,7 +5,7 @@
    and it is sent like the contact panel's form: /api/contact, or their own email app when sending is not set up. */
 import { useEffect, useRef, useState } from "react";
 import { CONTACT, PILLARS } from "@/lib/content";
-import { reveal } from "./motion";
+import { reveal } from "@/lib/motion";
 import Arrow from "@/components/ui/Arrow";
 
 const NEEDS = [

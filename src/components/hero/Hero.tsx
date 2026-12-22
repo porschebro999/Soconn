@@ -94,7 +94,7 @@ export default function Hero() {
           <div className="world-view">
             <div className="sky">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/hero/sky-blue.webp" data-sky="sky" alt="" fetchPriority="high" decoding="async" />
+              <img src="/sky/sky-day.webp" data-sky="sky" alt="" fetchPriority="high" decoding="async" />
             </div>
             <ShootingStars />
             <div className="petals" aria-hidden="true">
@@ -108,7 +108,7 @@ export default function Hero() {
           <div className="world-view world-front" aria-hidden="true">
             <div className="cloud-layer">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/hero/clouds-front-blue.webp" data-sky="clouds" alt="" decoding="async" />
+              <img src="/sky/clouds-day.webp" data-sky="clouds" alt="" decoding="async" />
             </div>
             <div className="petals">
               {PETALS_FRONT.map((p, i) => <span className="petal" key={i} data-flip={p.flip ? "" : undefined} style={petalStyle(p)} />)}

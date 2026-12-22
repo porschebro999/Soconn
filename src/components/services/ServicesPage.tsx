@@ -1,7 +1,7 @@
 "use client";
 
 /* /services (user asks 2026-12-15, after avivashishta.com/projects, measured on it at 1440 x 810):
-   1. opening: the card with Ahmedabad (the picture the transition lands in), "Services" huge, the line and the coordinates
+   1. opening: the card over the meadow, "Services" huge and the line
    2. What we do: the statement, lit word by word as it scrolls through
    3. the four pillars as the reference's case cards: each pins 96 px down, 18 px lower than the one before; as the next
       slides over, the one underneath eases back 5 % and dims. A card says only what a visitor needs (user ask
@@ -17,14 +17,12 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { gsap, ScrollTrigger, prefersReduced } from "@/lib/gsap";
 import { PILLARS, SERVICE_PAGE, type Pillar } from "@/lib/content";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
-import PageOpen from "@/components/PageOpen";
+import Footer from "@/components/layout/Footer";
+import Header from "@/components/layout/Header";
+import PageOpen from "@/components/layout/PageOpen";
 import Reach from "./Reach";
-import dynamic from "next/dynamic";
-// three.js is big: the meadow loads after the page, on the client only (the card shows its sky colour until then)
-const Meadow = dynamic(() => import("./Meadow"), { ssr: false });
-import { reveal } from "@/components/home/motion";
+import Meadow from "@/components/meadow/Meadow";
+import { reveal } from "@/lib/motion";
 import Arrow from "@/components/ui/Arrow";
 
 /* four free-licence photographs per pillar (Unsplash, picked 2026-12-15 for the mood of each pillar; user ask: no
@@ -78,13 +76,16 @@ export default function ServicesPage() {
 
     const offReveal = reveal(el);
     const cards = [...el.querySelectorAll<HTMLElement>(".svc")];
-    const big = matchMedia("(min-width: 1001px) and (prefers-reduced-motion: no-preference)");   // as services.css
+    const big = matchMedia("(prefers-reduced-motion: no-preference)");   // as services.css: the stack on every screen
 
     /* as the next card slides over one, it eases back 5 % and dims (the reference's --cover, 0 to 1) */
     let raf = 0;
     const cover = () => {
       raf = 0;
       cards.forEach((c, i) => {
+        // a card taller than the screen (phones) sticks once its bottom is in view, so all of it is seen before the next covers it
+        if (big.matches) c.style.top = `${Math.min(96 + i * 18, innerHeight - c.offsetHeight - 16)}px`;
+        else c.style.removeProperty("top");
         const n = cards[i + 1];
         if (!n || !big.matches) { c.style.removeProperty("--cover"); return; }
         const r = c.getBoundingClientRect(), start = r.top + c.offsetHeight + 14, stop = parseFloat(getComputedStyle(n).top);
@@ -120,7 +121,7 @@ export default function ServicesPage() {
       <Header />
 
       <main>
-        <PageOpen at="/services" title="Services" label="What we do" lede="Four connected pillars on one strategy, planned together and made in-house."
+        <PageOpen title="Services" label="What we do" lede="Four connected pillars on one strategy, planned together and made in-house."
           scene={<><Meadow /><span className="sc-open-shade" /></>} />
 
         <section className="svp-intro" aria-label="What the services are for">

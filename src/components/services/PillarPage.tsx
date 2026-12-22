@@ -10,10 +10,10 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PILLARS, PROJECTS, SOCIAL, STRATEGY, type Pillar, type Project } from "@/lib/content";
 import { useRise } from "@/lib/useRise";
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
-import PageOpen from "@/components/PageOpen";
-import { reveal, skyMotion } from "@/components/home/motion";
+import Footer from "@/components/layout/Footer";
+import Header from "@/components/layout/Header";
+import PageOpen from "@/components/layout/PageOpen";
+import { reveal, skyMotion } from "@/lib/motion";
 import Arrow from "@/components/ui/Arrow";
 
 export default function PillarPage({ pillar }: { pillar: Pillar }) {
@@ -39,8 +39,7 @@ export default function PillarPage({ pillar }: { pillar: Pillar }) {
 
       <main>
         {/* what it is */}
-        <PageOpen at="/services" title={pillar.title} label={`What we do / ${pillar.n}`} lede={pillar.headline}
-          place="Atal Bridge, Ahmedabad" coords="23.03° N · 72.58° E" />
+        <PageOpen title={pillar.title} label={`What we do / ${pillar.n}`} lede={pillar.headline} />
         <section className="pl-sec pl-what" aria-label="What it is">
           <p className="pl-k"><Link href="/services">[What we do]</Link></p>
           <p className="pl-big">{pillar.copy}</p>

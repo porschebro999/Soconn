@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import AboutPage from "@/components/about/AboutPage";
-import SmoothScroll from "@/components/SmoothScroll";
+import SmoothScroll from "@/components/layout/SmoothScroll";
 import "./about.css";
 
 export const metadata: Metadata = {

@@ -54,12 +54,12 @@ body.loading .hd::before{background-image:none}
 /* "Let's talk": an ink pill at the far right (after dzinrstudio.com), in the bar's own colour so it flips on a dark band */
 .hd-r{display:flex;align-items:center;gap:clamp(16px,2vw,28px)}
 .hd-talk{--world:#2F55FF;position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:.35em;height:40px;padding:0 18px;border-radius:999px;
-  background:var(--hd-c);color:var(--hd-pill)!important;font:500 var(--sc-t-button)/1 var(--sc-sans);letter-spacing:0;white-space:nowrap;
+  --base:var(--hd-c);color:var(--hd-pill)!important;font:500 var(--sc-t-button)/1 var(--sc-sans);letter-spacing:0;white-space:nowrap;
   /* the swell and the label timing are shared with every button (system.css) */
-  transition:background-color .3s,color .12s linear .3s,height .45s cubic-bezier(.22,1,.36,1),font-size .45s cubic-bezier(.22,1,.36,1),opacity .3s}
+  transition:--base .3s,color .12s linear .3s,height .45s cubic-bezier(.22,1,.36,1),font-size .45s cubic-bezier(.22,1,.36,1),opacity .3s,var(--fx-fill)}
 .hd-talk i{font-style:normal;display:inline-block;line-height:1;transform:translateY(-.06em);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
 .hd-talk:hover,.hd-talk:focus-visible{color:#fff!important;
-  transition:background-color .3s,color .2s linear .4s,height .45s cubic-bezier(.22,1,.36,1),font-size .45s cubic-bezier(.22,1,.36,1),opacity .3s}
+  transition:--base .3s,color .2s linear .4s,height .45s cubic-bezier(.22,1,.36,1),font-size .45s cubic-bezier(.22,1,.36,1),opacity .3s,var(--fx-fill)}
 .hd-talk:hover i,.hd-talk:focus-visible i{transform:translate(2px,calc(-.06em - 2px))}
 .hd{--hd-pill:#f3f3f1}
 .hd.hb{--hd-pill:#111}
@@ -68,34 +68,35 @@ body.loading .hd::before{background-image:none}
 @media (max-width:860px){
   .hd .hd-talk{display:none}
   .hd-talk-m{display:inline-flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:59;height:46px;padding:0 20px;
-    background:#111;color:#f3f3f1!important;text-decoration:none;box-shadow:0 14px 30px -14px rgba(0,0,0,.55);transition:opacity .6s ease .3s,background-color .3s}
-  body.loading .hd-talk-m,body.menu-open .hd-talk-m,body.talk-off .hd-talk-m{opacity:0;pointer-events:none;transition-delay:0s}
+    --base:#111;color:#f3f3f1!important;text-decoration:none;box-shadow:0 14px 30px -14px rgba(0,0,0,.55);transition:opacity .6s ease .3s,--base .3s,var(--fx-fill)}
+  body.loading .hd-talk-m,body.talk-off .hd-talk-m{opacity:0;pointer-events:none;transition-delay:0s}
   /* and while someone types (the phone's keyboard is up, and the pill would sit on the field) */
   body:has(:is(input,textarea,select):focus) .hd-talk-m{opacity:0;pointer-events:none;transition-delay:0s}
 }
-body.talk-dark .hd-talk-m{background:#f3f3f1;color:#111!important;--world:var(--sc-brand)}
+body.talk-dark .hd-talk-m{--base:#f3f3f1;color:#111!important;--world:var(--sc-brand)}
 body.talk-dark .hd-talk-m:is(:hover,:focus-visible,.is-tap){color:#fff!important}
 /* touch tablets held sideways keep the full bar, which slides away as the page scrolls down: the floating pill takes
    over while the bar is away, so Let's talk is always on screen (user ask 2026-12-18) */
 @media (min-width:861px) and (pointer:coarse){
   .hd-talk-m{display:inline-flex;position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:59;height:46px;padding:0 20px;
-    background:#111;color:#f3f3f1!important;text-decoration:none;box-shadow:0 14px 30px -14px rgba(0,0,0,.55);transition:opacity .4s ease,background-color .3s;
+    --base:#111;color:#f3f3f1!important;text-decoration:none;box-shadow:0 14px 30px -14px rgba(0,0,0,.55);transition:opacity .4s ease,--base .3s,var(--fx-fill);
     opacity:0;pointer-events:none}
   .hd.is-hidden ~ .hd-talk-m{opacity:1;pointer-events:auto}
-  body.loading .hd-talk-m,body.menu-open .hd-talk-m,body.talk-off .hd-talk-m,body:has(:is(input,textarea,select):focus) .hd-talk-m{opacity:0;pointer-events:none}
+  body.loading .hd-talk-m,body.talk-off .hd-talk-m,body:has(:is(input,textarea,select):focus) .hd-talk-m{opacity:0;pointer-events:none}
 }
 
 /* compact bar (after dzinrstudio.com): past the top it shrinks onto a band with a hairline; scrolling down hides it.
    The shrink is a scale of the two sides (wordmark from its left edge, links and button from the right) on the same
    0.5 s curve as the bar's height and band, so the text never re-lays out mid-way (user ask 2026-12-14: smoother) */
 .hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;opacity:0;pointer-events:none;transition:opacity .5s}
-.hd.is-mini{height:60px;padding-top:0}
+.hd.is-mini{height:52px;padding-top:0}
 .hd.is-mini::after{opacity:.1}
 .hd.is-hidden{transform:translateY(-101%)}
 .site-wordmark{transform-origin:0 60%;transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .hd-r{transform-origin:100% 50%;transition:transform .5s cubic-bezier(.22,1,.36,1)}
-.hd.is-mini .site-wordmark{transform:scale(.81)}
-.hd.is-mini .hd-r{transform:scale(.9)}
+/* user ask 2026-12-21: smaller once scrolled, about four fifths of the earlier compact bar */
+.hd.is-mini .site-wordmark{transform:scale(.66)}
+.hd.is-mini .hd-r{transform:scale(.74)}
 .hd.is-mini .hd-talk{font-size:var(--sc-t-body)} /* scaled with the bar it would read 12.6px: a touch up, still under the links (user ask 2026-12-16) */
 
 /* loading screen: the bar is hidden while the loader wordmark is on screen; it fades in as that wordmark
@@ -124,3 +125,14 @@ body.landing .wordmark-first{visibility:hidden}
 @media (prefers-reduced-motion:reduce){
   .hd,.hd *,.hd::before,.hd *::before{transition-duration:.01ms!important}
 }
+
+/* the game's name between the pages and Let's talk (user ask 2026-12-22); on hover its letters hop, one after another.
+   Phones have no room left in the bar: there it is in the footer */
+.hd-game{display:inline-flex;align-items:center;height:40px;padding:0 2px;color:var(--hd-c);font-size:17px;transition:color .3s,opacity .6s ease}
+.hd-game:hover,.hd-game:focus-visible,.hd-game[aria-current="page"]{color:var(--sc-brand)}
+.hd-game:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
+@keyframes gw-hop{0%,100%{translate:0 0}40%{translate:0 -.32em}}
+.hd-game:hover .gw>span,.fx-game:hover .gw>span{animation:gw-hop .42s cubic-bezier(.3,.7,.4,1) calc(var(--i) * 28ms)}
+body.loading .hd-game{opacity:0}
+@media (max-width:600px){ .hd .hd-game{display:none} }
+@media (prefers-reduced-motion:reduce){ .hd-game:hover .gw>span,.fx-game:hover .gw>span{animation:none} }

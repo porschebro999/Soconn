@@ -74,6 +74,7 @@ async function viaGoogle(v: Visit) {
 export async function POST(req: Request) {
   let data: Record<string, unknown>;
   try { data = await req.json(); } catch { return NextResponse.json({ error: "Bad request" }, { status: 400 }); }
+  if (!data || typeof data !== "object") return NextResponse.json({ error: "Bad request" }, { status: 400 }); // "null" is valid JSON
 
   if (data.kind === "call") {
     if (data.website) return NextResponse.json({ ok: true }); // a hidden field only bots fill in

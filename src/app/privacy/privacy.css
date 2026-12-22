@@ -17,8 +17,8 @@
 .pv-meta div{display:grid;grid-template-columns:116px minmax(0,1fr);gap:12px;align-items:baseline}
 .pv-meta dt{font:400 var(--sc-t-label)/1.5 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sc-dim)}
 .pv-meta dd{margin:0;font:400 var(--sc-t-body)/1.55 var(--sc-sans);letter-spacing:0}
-.pv-meta a,.pv-sec a{background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;transition:background-size .4s var(--sc-out)}
-.pv-meta a:hover,.pv-sec a:hover{background-size:0 1px;background-position:100% 100%}
+.pv-meta a,.pv-sec a:not(.sc-pill){background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;transition:background-size .4s var(--sc-out)}
+.pv-meta a:hover,.pv-sec a:not(.sc-pill):hover{background-size:0 1px;background-position:100% 100%}
 @media (max-width:1000px){ .pv-st,.pv-meta{grid-column:1 / -1} }
 
 /* 3. sticky mono index beside numbered sections */
@@ -45,7 +45,6 @@
 .pv-prose li::before{content:"";position:absolute;left:0;top:.72em;width:6px;height:1px;background:var(--sc-brand)}
 .pv-prose strong{font-weight:500;color:var(--sc-fg)}
 .pv-prose code{font:400 var(--sc-t-label)/1.4 var(--sc-mono);letter-spacing:.04em;padding:2px 6px;border-radius:6px;background:var(--sc-paper-deep);color:var(--sc-fg)}
-html[data-mode="dark"] .pv-prose code{background:#1c1c1e}
 
 /* subtle callout card for Google API Limited Use disclosure */
 .pv-note{margin-top:6px;padding:clamp(20px,2.2vw,28px);border:1px solid var(--sc-rule);border-radius:var(--sc-radius-card);background:var(--sc-card)}

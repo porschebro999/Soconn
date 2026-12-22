@@ -1,38 +1,22 @@
 /* =====================================================================
    Light / dark mode, the ink switch, the mode toggle and the contact pop-up.
-   html[data-mode] is set before first paint (see lib/theme.ts).
+   html[data-mode] is set before first paint (see lib/headScript.ts).
    ===================================================================== */
 html{--m-bg:var(--c-paper);--m-fg:var(--c-ink);--m-dim:#6b6b6b;--m-line:rgba(10,10,10,.14)}
-html[data-mode="dark"]{--m-bg:#000;--m-fg:var(--c-paper);--m-dim:#8f8f8f;--m-line:rgba(248,248,246,.16);color-scheme:dark}
-html[data-mode="dark"] body{background:#000}
 
 /* ink switch: the old page stays put, the new one is revealed through the ink clip-path (theme.ts) */
 html.vt-ink::view-transition-old(root),html.vt-ink::view-transition-new(root){animation:none;mix-blend-mode:normal}
 html.vt-ink::view-transition-group(root){animation-duration:1.6s}
 
 /* toggle */
-.mode-tg{display:inline-flex;align-items:center;gap:6px;background-color:transparent;border:0;padding:0;margin:0;cursor:pointer;color:inherit;
-  font:inherit;letter-spacing:inherit;text-transform:inherit;opacity:.96;transition:opacity .25s}
-.mode-tg svg{width:11px;height:11px;display:block;transition:transform .6s cubic-bezier(.77,0,.18,1)}
-.mode-tg[aria-pressed="true"] svg{transform:rotate(180deg)}
-.mode-tg:hover{opacity:1}
 
 /* contact pop-up */
-.cpop{position:relative;display:inline-block}
-.cpop-btn{background-color:transparent;border:0;padding:0;margin:0;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
 
 
 
 /* ---------- /services ---------- */
-html[data-mode="dark"] .svp{--svp-bg:#000;--svp-ink:var(--c-paper)}
-html[data-mode="dark"] body:has(.svp){background:#000}
-html[data-mode="dark"] .svp-list li,html[data-mode="dark"] .svp-list li:first-child,html[data-mode="dark"] .svp-static article{border-color:rgba(248,248,246,.22)}
-html[data-mode="dark"] .svp-head::before{background:linear-gradient(#000 0,rgba(0,0,0,.94) 60%,rgba(0,0,0,0))}
 
 /* ---------- /work ---------- */
-html[data-mode="dark"] .wk{--wk-bg:#000;--wk-fg:var(--c-paper);--wk-dim:rgba(248,248,246,.5);--wk-faint:rgba(248,248,246,.6);
-  --wk-panel:#0b0b0b;--wk-line:rgba(248,248,246,.08);--wk-veil:0,0,0}
-html[data-mode="dark"] body:has(.wk){background:#000}
 
 /* fallback switch (browsers without view transitions): ink of the new colour floods over the page */
 .mode-ink{position:fixed;inset:0;width:100%;height:100%;z-index:9999;pointer-events:none;transition:opacity .45s ease}
@@ -54,22 +38,21 @@ html[data-mode="dark"] body:has(.wk){background:#000}
 .b-pri:focus-visible,.b-sec:focus-visible,.btn:focus-visible,.mn-cta:focus-visible,.skip-intro:focus-visible{border-radius:var(--pill)}
 
 /* nav links: a 1px underline draws in from the left; the current page keeps a blue one */
-.hd-nav a,.hd-menu,.cpop-btn,.mode-tg-l,.svp-head nav a,.wk-nav a,.ft-row a,.ft-reach a,.ft-bottom a,.mn-foot a:not(.mn-cta){
+.hd-nav a,.wk-nav a,.ft-row a,.ft-reach a,.ft-bottom a{
   background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;
   transition:background-size var(--t-base) var(--ease-ui),color var(--t-fast),opacity var(--t-fast)}
-.hd-nav a:hover,.hd-menu:hover,.cpop-btn:hover,.cpop.is-open .cpop-btn,.mode-tg:hover .mode-tg-l,
-.svp-head nav a:hover,.wk-nav a:hover,.ft-row a:hover,.ft-reach a:hover,.ft-bottom a:hover,.mn-foot a:not(.mn-cta):hover{background-size:100% 1px}
-.hd-nav a[aria-current],.svp-head nav a[aria-current],.wk-nav a[aria-current]{
+.hd-nav a:hover,.wk-nav a:hover,.ft-row a:hover,.ft-reach a:hover,.ft-bottom a:hover{background-size:100% 1px}
+.hd-nav a[aria-current],.wk-nav a[aria-current]{
   background-image:linear-gradient(var(--ui-acc),var(--ui-acc));background-size:100% 1.5px}
 
 /* primary: solid pill · secondary: outlined pill */
 .b-pri,.b-sec,.btn,.mn-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--btn-h);padding:0 20px;
   border-radius:var(--pill);font:400 12px/1 var(--ui-font);letter-spacing:-.2px;text-transform:uppercase;white-space:nowrap;cursor:pointer}
 /* primary pills take the site's one button hover (system.css): a blue swell rises through them */
-.b-pri,.mn-cta{--world:#2F55FF;position:relative;isolation:isolate;overflow:hidden;background:var(--ui-ink);color:var(--ui-paper);border:1px solid var(--ui-ink);
-  transition:border-color .3s,color .12s linear .3s}
-.b-pri:hover,.mn-cta:hover{border-color:var(--world);color:#fff;transition:border-color .15s .06s,color .12s linear .06s}
-.b-sec{background:transparent;color:inherit;border:1px solid currentColor}
+.b-pri,.mn-cta{--world:#2F55FF;position:relative;isolation:isolate;overflow:hidden;--base:var(--ui-ink);color:var(--ui-paper);border:1px solid transparent;
+  transition:color .12s linear .3s,var(--fx-fill)}
+.b-pri:hover,.mn-cta:hover{color:#fff;transition:color .12s linear .06s,var(--fx-fill)}
+.b-sec{color:inherit;border:1px solid currentColor}
 
 
 /* tertiary: [bracketed] uppercase text; blue with an underline on hover */
@@ -79,21 +62,18 @@ html[data-mode="dark"] body:has(.wk){background:#000}
 .t-link:hover,.wk-vcs:hover,.svp-explore:hover{color:var(--ui-acc);background-size:100% 1px}
 
 /* headers: the same wordmark and uppercase nav on every page */
-.svp-head{text-transform:uppercase}
-.svp-head,.wk-nav{letter-spacing:-.2px}
+.wk-nav{letter-spacing:-.2px}
 .svp-logo,.wk-nav .wk-logo{font:700 12px/1 var(--ui-font);letter-spacing:-.04em;text-transform:uppercase}
 
 /* menu CTA sits on black: the primary pill flips to paper */
-.site-menu .mn-cta{background:var(--ui-paper);border-color:var(--ui-paper);color:var(--ui-ink)}
-.site-menu .mn-cta:hover{border-color:var(--world);color:#fff}
 
 /* ---------- touch targets (phones/tablets): at least 24px tall without changing the type ---------- */
 @media (pointer:coarse),(max-width:1023px){
-  .ft-row a,.ft-reach a,.ft-bottom a,.hd-mode,.hd-menu,.hd-logo,.wk-nav a,.wk-filters button,.svp-head nav a,.svp-head .mode-tg,.mn-foot a:not(.mn-cta){
+  .ft-row a,.ft-reach a,.ft-bottom a,.hd-logo,.wk-nav a,.wk-filters button{
     display:inline-flex;align-items:center;min-height:32px}
 }
 /* on dark surfaces the lighter blue reads better */
-html[data-mode="dark"] :focus-visible,.footer :focus-visible,.site-menu :focus-visible,.hero :focus-visible{outline-color:var(--c-accent)}
+.footer :focus-visible,.hero :focus-visible{outline-color:var(--c-accent)}
 
 /* ---------- contact panel (ContactPanel.tsx): full screen, ink on paper-white type, opens like the menu ---------- */
 .cp{position:fixed;inset:0;z-index:90;background:var(--c-ink);color:var(--c-paper);overflow-y:auto;overscroll-behavior:contain;
@@ -129,9 +109,9 @@ body.contact-open{overflow:hidden}
 .cp-f.has-err input{border-bottom-color:var(--c-accent-soft)}
 .cp-err{min-height:14px;color:var(--c-accent-soft);text-transform:none;font-size:13px;letter-spacing:0}
 .cp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3);margin-top:var(--s-2)}
-.cp .b-pri{background:var(--c-paper);color:var(--c-ink);border-color:var(--c-paper);height:56px;padding:0 28px;gap:12px}
+.cp .b-pri{--base:var(--c-paper);color:var(--c-ink);height:56px;padding:0 28px;gap:12px}
 .cp .b-pri:hover{color:#fff}
-.cp .b-pri[disabled]{opacity:.55;cursor:progress}
+.cp .b-pri[disabled]{opacity:.55;cursor:default}
 .cp .b-sec{color:var(--c-paper);border-color:rgba(248,248,246,.4)}
 .cp-fail{color:var(--c-accent-soft);text-transform:none;font-size:14px;line-height:1.4;letter-spacing:0}
 .cp-fail a{text-decoration:underline}
@@ -158,17 +138,12 @@ body.contact-open{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.cp,.cp.is-open{transition:visibility 0s}}
 /* every width: WCAG 2.2 target size (24px) for text links and small controls, same type and rhythm */
-.ft-row a,.ft-reach a,.ft-bottom a,.hd-nav a,.cpop-btn,.mode-tg,.hd-menu,.wk-nav a,.wk-filters button,.wk-vcs,.svp-head nav a,.wk-nav .wk-logo{
+.ft-row a,.ft-reach a,.ft-bottom a,.hd-nav a,.wk-nav a,.wk-filters button,.wk-vcs,.wk-nav .wk-logo{
   display:inline-flex;align-items:center;min-height:24px}
 
 /* ---------- footer: the hero's dusk sky closes the page; same Helvetica caps + bracket labels ---------- */
 .footer{position:relative;z-index:5;overflow:hidden;background:#0f0d2a;color:var(--c-paper);
   font:400 12px/1.3 var(--ui-font);letter-spacing:-.2px;text-transform:uppercase;padding:var(--s-16) 0 var(--s-3)}
-.ft-sky{position:absolute;inset:0}
-/* the photo is flipped so its glowing horizon meets the page above and the sky darkens into night below */
-.ft-sky::before{content:"";position:absolute;inset:0;background:url(/hero/sky.jpg) center 0/cover no-repeat;transform:scaleY(-1)}
-.ft-sky::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(15,13,42,0) 0,rgba(15,13,42,.2) 10%,rgba(15,13,42,.5) 25%,rgba(15,13,42,.78) 40%,rgba(15,13,42,.94) 62%,#0f0d2a 100%)}
 .ft-in{position:relative}
 .footer a{color:inherit;text-decoration:none}
 .ft-k{font:inherit;color:var(--c-muted-d);margin:0}
@@ -211,7 +186,6 @@ body.contact-open{overflow:hidden}
 
 /* services page: its black panel, without the colour sky */
 .svp .footer.svp-footer{background:transparent}
-.svp .svp-footer .ft-sky{display:none}
 .svp .svp-footer .ft-mark span{color:var(--svp-acc)}
 
 /* brand logo: script wordmark (public/brand/soconn-logo.png) used as a mask, so it takes the text colour in light and dark */
@@ -231,13 +205,6 @@ body.contact-open{overflow:hidden}
 .site-menu-btn::before{content:"";display:inline-block;width:5px;height:5px;margin:0 6px 1px 0;background:var(--c-accent);vertical-align:middle}
 .site-menu-btn:hover{opacity:1}
 /* the menu's own top bar: page headers hide while it is open */
-.mn-bar{position:absolute;z-index:3;inset:0 0 auto 0;height:34px;display:flex;align-items:center;justify-content:space-between;
-  padding:0 var(--edge);font:400 12px/1 var(--ui-font);letter-spacing:-.2px;text-transform:uppercase;color:var(--c-paper)}
-.mn-logo .brand-logo{height:18px}
-.mn-close{background:none;border:0;padding:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
-.mn-close::before{content:"";display:inline-block;width:5px;height:5px;margin:0 6px 1px 0;background:var(--c-accent);vertical-align:middle}
-body.menu-open .hd,body.menu-open .svp-head,body.menu-open .wk-head{visibility:hidden}
-@media (max-width:1023px){.mn-bar{height:44px;font-size:11px}}
 
 /* masked line rise (lib/useRise): shared by the homepage and the pillar pages */
 .hm-m{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em;margin-bottom:-.06em}
@@ -286,9 +253,6 @@ body.menu-open .hd,body.menu-open .svp-head,body.menu-open .wk-head{visibility:h
 }
 
 /* narrow phones (iPhone SE and similar): keep the inner-page header on one line, titles inside the screen */
-@media (max-width:400px){
-  .svp-head .svp-contact{display:none}
-}
 
 /* phones: the pillar title scales so its longest word ("AUTOMATION") always fits inside the screen */
 @media (max-width:600px){
@@ -305,3 +269,7 @@ body.menu-open .hd,body.menu-open .svp-head,body.menu-open .wk-head{visibility:h
   .cp-f{gap:4px}
   .cp-f input{height:46px;font-size:18px}
 }
+
+/* the game's name (GameWord): arcade face, bulged like a lens; the header and footer link to /play with it */
+.gw{display:inline-flex;align-items:center;font-family:var(--font-game),system-ui,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:1;white-space:nowrap}
+.gw>span{display:inline-block;transform:scaleY(calc(.7 + var(--b) * .62));transform-origin:50% 55%}

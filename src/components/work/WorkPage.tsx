@@ -11,24 +11,24 @@
    Everything in Soconn's own system (system.css): paper, ink, Instrument Serif, Geist, Geist Mono labels.
    "All" holds the websites; Forme 3D is out and Social media shows 0 for now (user ask 2026-12-18, second pass), and for
    now a project opens its live site in a new tab (the project pages below stay for later, and still open from ?p=).
-   The opening card holds the /services meadow (services/Meadow.tsx).
+   The opening card holds the /services meadow (components/meadow/MeadowEngine.tsx) (user ask 2026-12-21).
+   Since 2026-12-21 (user asks, after hertel.studio) on a computer the grid is WorkScatter, the projects
+   expanding out of one flicking frame into a floating scatter; phones and tablets keep the grid of cards (work.css shows
+   one or the other at 1100 px). The list stays as it was.
    Pictures: the home gallery's mockups plus Teddy, Studio Yellow Pataka and Smits (WORK_COVER), warmed up before the
    visitor reaches the page (WorkPreload, lib/workPics). */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
-import { preload } from "react-dom";
 import Link from "next/link";
 import Lenis from "lenis";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import Cursor from "@/components/Cursor";
-import CanvasReel from "@/components/ui/CanvasReel";
-import PageOpen from "@/components/PageOpen";
-import dynamic from "next/dynamic";
-// three.js is big: the stream loads after the page, on the client only (the card shows its sky colour until then)
-const Meadow = dynamic(() => import("@/components/services/Meadow"), { ssr: false });
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import Cursor from "@/components/ui/Cursor";
+import WorkScatter from "@/components/work/WorkScatter";
+import PageOpen from "@/components/layout/PageOpen";
+import Meadow from "@/components/meadow/Meadow";
 import Arrow from "@/components/ui/Arrow";
 import { gsap } from "@/lib/gsap";
-import { PROJECTS, GALLERY, SOCIAL, WORK_COVER, DISCIPLINES } from "@/lib/content";
+import { PROJECTS, GALLERY, WORK_COVER, DISCIPLINES } from "@/lib/content";
 import { coverSet, smallOf, GRID_SIZES, HERO_SIZES, SITE_H, warmWork } from "@/lib/workPics";
 
 type Kind = "websites" | "apps" | "automations" | "social";
@@ -45,7 +45,6 @@ const EMPTY: Partial<Record<Filter, string>> = {
 
 /* the order of the index: the upright Moi picture lands in a narrow place of the grid */
 const ORDER = ["niyant", "hifab", "teddy", "prashant", "pataka", "moi", "aurica", "smits", "terra"];
-const SOC_ORDER: string[] = []; // was hifab, teddy, moi, twf, niyant, mayank, sheetal, ccb, runbhumi: none shown for now
 const APPS: string[] = [];
 /* what each of the three new sites shows on its own first screen (the mockups the user sent) */
 const STORY: Record<string, string> = {
@@ -54,15 +53,14 @@ const STORY: Record<string, string> = {
   smits: "Bathware, shown the way it is bought: one line to open, Tile your dreams into reality, with the products and the catalogue downloads a click away.",
 };
 
-type Pic = { src: string; w: number; h: number; video?: string };
+type Pic = { src: string; w: number; h: number };
 type Item = {
   id: string; name: string; kind: string; place?: string; status: string; url: string; urlLabel: string;
-  services: string; about: string; cover: Pic | null; site: Pic | null; posts: Pic[]; kinds: Kind[]; soc: boolean;
+  services: string; about: string; cover: Pic | null; site: Pic | null; kinds: Kind[];
 };
 
 const label = (k: string) => DISCIPLINES.find((d) => d.key === k)?.label ?? k;
 const project = (id: string) => PROJECTS.find((p) => p.id === id)!;
-const plural = (n: number, w: string) => (n ? `${n} ${w}${n > 1 ? "s" : ""}` : "");
 
 const WORK: Item[] = ORDER.map(project).filter(Boolean).map((p) => {
   const app = APPS.includes(p.id);
@@ -80,19 +78,10 @@ const WORK: Item[] = ORDER.map(project).filter(Boolean).map((p) => {
     about,
     cover: shot ? { src: shot[0], w: shot[1], h: shot[2] } : null,
     site: SITE_H[p.id] ? { src: `/work/scroll/${p.id}.webp`, w: 728, h: SITE_H[p.id] } : null,
-    posts: [], kinds, soc: false,
+    kinds,
   };
 });
-const SOC: Item[] = SOC_ORDER.filter((id) => SOCIAL[id]).map((id) => {
-  const p = project(id), s = SOCIAL[id];
-  const reels = s.items.filter((m) => m.video).length;
-  return {
-    id, name: p.name, kind: p.category, place: p.place, status: "", url: "", urlLabel: "",
-    services: [plural(reels, "reel"), plural(s.items.length - reels, "post")].filter(Boolean).join(", "),
-    about: s.about, cover: s.cover, site: null, posts: s.items, kinds: ["social"], soc: true,
-  };
-});
-const listOf = (f: Filter) => (f === "social" ? SOC : f === "all" ? WORK : WORK.filter((it) => it.kinds.includes(f)));
+const listOf = (f: Filter) => (f === "all" ? WORK : WORK.filter((it) => it.kinds.includes(f)));
 const COUNTS = Object.fromEntries(FILTERS.map(([k]) => [k, listOf(k).length])) as Record<Filter, number>;
 const pad = (n: number) => String(n).padStart(2, "0");
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -100,12 +89,12 @@ type PageLenis = { start(): void; stop(): void; scrollTo(y: number, o?: object):
 const lenis = () => (window as unknown as { __lenis?: PageLenis | null }).__lenis ?? null;
 
 /* a project's picture, or the block that stands in for a product behind a sign-in */
-function Cover({ it, sizes = GRID_SIZES, high = false, alt = "" }: { it: Item; sizes?: string; high?: boolean; alt?: string }) {
+function Cover({ it, sizes = GRID_SIZES, high = false, lazy = false, alt = "" }: { it: Item; sizes?: string; high?: boolean; lazy?: boolean; alt?: string }) {
   if (!it.cover) return <span className="wk-private">Behind a sign-in</span>;
   const c = it.cover, set = coverSet(c.src, c.w, c.h);
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={set.src} srcSet={set.srcSet} sizes={set.srcSet ? sizes : undefined} width={c.w} height={c.h} alt={alt}
-    decoding="async" fetchPriority={high ? "high" : "auto"} draggable={false} />;
+    loading={lazy ? "lazy" : undefined} decoding="async" fetchPriority={high ? "high" : "auto"} draggable={false} />;
 }
 const ar = (it: Item) => (it.cover ? `${it.cover.w} / ${it.cover.h}` : "16 / 10");
 
@@ -128,12 +117,8 @@ export default function WorkPage() {
   const float = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
 
-  /* the first screen's pictures, asked for before anything else on the page */
-  for (const it of list.slice(0, 4)) {
-    if (!it.cover) continue;
-    const s = coverSet(it.cover.src, it.cover.w, it.cover.h);
-    preload(s.src, { as: "image", fetchPriority: "high", ...(s.srcSet ? { imageSrcSet: s.srcSet, imageSizes: GRID_SIZES } : {}) });
-  }
+  const flickOnce = useRef(true); // the scatter's opening flick plays once; changing the filter only expands it again
+  useEffect(() => { flickOnce.current = false; }, []);
 
   const setUrl = useCallback((id: string | null, f: Filter) => {
     const q = new URLSearchParams();
@@ -143,7 +128,7 @@ export default function WorkPage() {
     history.replaceState(null, "", s ? `/work?${s}` : "/work");
   }, []);
 
-  /* deep links: /work?f=social, /work?p=hifab, /work?f=social&p=twf; then the rest of the pictures, when idle */
+  /* deep links: /work?f=social, /work?p=hifab; then the rest of the pictures, when idle */
   useEffect(() => {
     document.body.classList.remove("loading");
     lenis()?.start();
@@ -151,7 +136,6 @@ export default function WorkPage() {
     let f = q.get("f") as Filter | null;
     if (!f || !FILTERS.some(([key]) => key === f)) f = "all";
     const id = q.get("p");
-    if (id && !listOf(f).some((it) => it.id === id) && SOC.some((it) => it.id === id)) f = "social";
     setFilter(f);
     if (id && listOf(f).some((it) => it.id === id)) setOpen({ id, from: null, how: "instant" });
     const deep = () => warmWork("deep");
@@ -245,7 +229,7 @@ export default function WorkPage() {
     const bg = root.querySelector<HTMLElement>(".wk-case-bg")!;
     const words = root.querySelectorAll<HTMLElement>(".wk-a");
     const lines = root.querySelectorAll<HTMLElement>(".wk-line > span");
-    index.current?.querySelector<HTMLElement>(`[data-id="${cur.id}"] .wk-frame`)?.classList.add("is-away");
+    spot(cur.id)?.classList.add("is-away");
     root.querySelector<HTMLElement>(".wk-back")?.focus({ preventScroll: true });
     const done = () => { busy.current = false; };
     if (h) gsap.set(h, { clearProps: "transform,opacity" });
@@ -312,7 +296,7 @@ export default function WorkPage() {
     const root = caseEl.current!, h = hero.current;
     if (reduced()) { finish(); return; }
     /* bring the project's place in the index into view under the case, then glide the picture back to it */
-    const card = view === "grid" ? index.current?.querySelector<HTMLElement>(`[data-id="${cur.id}"]`) : null;
+    const card = view === "grid" ? spot(cur.id) : null;
     if (card) {
       const r0 = card.getBoundingClientRect();
       if (r0.top < 90 || r0.bottom > innerHeight) {
@@ -321,7 +305,7 @@ export default function WorkPage() {
         scrollTo(0, y);
       }
     }
-    const to = card?.querySelector<HTMLElement>(".wk-frame")?.getBoundingClientRect();
+    const to = (card?.querySelector<HTMLElement>(".wk-frame") ?? card)?.getBoundingClientRect();
     const hr = h?.getBoundingClientRect();
     const tl = gsap.timeline({ onComplete: finish });
     tl.to(root.querySelectorAll(".wk-a, .wk-line > span, .wk-case-rest"), { opacity: 0, duration: 0.35, ease: "power2.in" }, 0);
@@ -348,6 +332,9 @@ export default function WorkPage() {
   const go = (it: Item, from: () => Element | null | undefined) => it.url
     ? { href: it.url, target: "_blank", rel: "noreferrer" }
     : { href: href(it), onClick: (e: MouseEvent) => openCase(it.id, from(), e) };
+  /* a project's picture in the grid that is showing: the scatter on a computer, the cards on phones and tablets */
+  const spot = (id: string) => [...(index.current?.querySelectorAll<HTMLElement>(`.wh-p[data-id="${id}"], .wk-card[data-id="${id}"] .wk-frame`) ?? [])]
+    .find((e) => e.offsetParent);
   /* places in the loose grid: wide left, narrow right and low, narrow left, wide right; the narrow ones move faster */
   const slot = (i: number) => (filter === "social" ? ["s0", "s1", "s2"][i % 3] : ["a", "b", "c", "d"][i % 4]);
   const speed = (s: string) => (s === "b" || s === "s1" ? -0.09 : s === "c" || s === "s2" ? -0.05 : 0);
@@ -358,8 +345,8 @@ export default function WorkPage() {
       <Header />
       <Cursor />
       <main className="wk" id="main" ref={index} aria-hidden={open ? true : undefined}>
-        <PageOpen at="/work" title="Work" label="Our work" lede="Websites we planned, designed and built in-house. Each one opens live."
-          scene={<><Meadow /><span className="sc-open-shade" /></>} />
+        <PageOpen title="Work" label="Our work" lede="Websites we planned, designed and built in-house. Each one opens live."
+          scene={<><Meadow backdrop="work" /><span className="sc-open-shade" /></>} />
 
         <div className="wk-bar">
           <div className="wk-filters" role="group" aria-label="Filter projects">
@@ -371,7 +358,10 @@ export default function WorkPage() {
           </div>
           <div className="wk-views" role="group" aria-label="Show as">
             {(["grid", "list"] as View[]).map((v) => (
-              <button key={v} type="button" className="wx-f" aria-pressed={view === v} onClick={() => pickView(v)}>{v === "grid" ? "Grid" : "List"}</button>
+              <button key={v} type="button" className="wx-f" aria-pressed={view === v} onClick={() => pickView(v)}>
+                {/* on a computer "grid" is the floating scatter, on phones and tablets the cards (work.css swaps the names at 1100 px) */}
+                {v === "grid" ? <><span className="wk-v-big">Scatter</span><span className="wk-v-small">Grid</span></> : "List"}
+              </button>
             ))}
           </div>
         </div>
@@ -382,24 +372,28 @@ export default function WorkPage() {
             <Link className="sc-pill" href="/contact">Tell us what you need <i aria-hidden="true"><Arrow /></i></Link>
           </div>
         ) : view === "grid" ? (
-          <div className={`wk-grid${filter === "social" ? " is-soc" : ""}`} key={`g-${filter}`}>
-            {list.map((it, i) => {
-              const s = slot(i);
-              return (
-                <a key={it.id} {...go(it, () => index.current?.querySelector(`[data-id="${it.id}"] .wk-frame`))}
-                  className={`wk-card s-${s}`} data-id={it.id} data-speed={speed(s)} data-cursor="View project">
-                  <span className="wk-frame" style={{ aspectRatio: ar(it) }}>
-                    <span className="wk-par"><Cover it={it} high={i < 4} /></span>
-                  </span>
-                  <span className="wk-cap">
-                    <span className="wk-n">{pad(i + 1)}</span>
-                    <span className="wk-name">{it.name}</span>
-                    <span className="wk-kind">{it.kind}{it.place ? `, ${it.place}` : ""}</span>
-                  </span>
-                </a>
-              );
-            })}
-          </div>
+          <>
+            <WorkScatter key={`h-${filter}`} items={list} flick={flickOnce.current}
+              linkOf={(it) => go(it as Item, () => spot(it.id))} />
+            <div className={`wk-grid${filter === "social" ? " is-soc" : ""}`} key={`g-${filter}`}>
+              {list.map((it, i) => {
+                const s = slot(i);
+                return (
+                  <a key={it.id} {...go(it, () => spot(it.id))}
+                    className={`wk-card s-${s}`} data-id={it.id} data-speed={speed(s)} data-cursor="View project">
+                    <span className="wk-frame" style={{ aspectRatio: ar(it) }}>
+                      <span className="wk-par"><Cover it={it} high={i < 2} lazy /></span>{/* lazy: hidden on a computer, it loads nothing */}
+                    </span>
+                    <span className="wk-cap">
+                      <span className="wk-n">{pad(i + 1)}</span>
+                      <span className="wk-name">{it.name}</span>
+                      <span className="wk-kind">{it.kind}{it.place ? `, ${it.place}` : ""}</span>
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </>
         ) : (
           <>
             <ol className="wk-list" key={`l-${filter}`} onPointerLeave={() => setHov(-1)}>
@@ -438,21 +432,21 @@ export default function WorkPage() {
               </div>
               <header className="wk-case-head">
                 <div>
-                  <p className="sc-label wk-a">[{cur.soc ? "Social media" : cur.services}]</p>
+                  <p className="sc-label wk-a">[{cur.services}]</p>
                   <h2 className="wk-case-title"><span className="wk-line"><span>{cur.name}</span></span></h2>
                 </div>
                 <dl className="wk-meta wk-a">
                   <div><dt>Client</dt><dd>{cur.kind}</dd></div>
                   {cur.place && <div><dt>Place</dt><dd>{cur.place}</dd></div>}
-                  <div><dt>{cur.soc ? "Made" : "Services"}</dt><dd>{cur.services}</dd></div>
+                  <div><dt>Services</dt><dd>{cur.services}</dd></div>
                   {cur.status && <div><dt>Status</dt><dd>{cur.status}</dd></div>}
                 </dl>
               </header>
 
-              <figure className={`wk-hero${cur.soc ? " is-soc" : ""}`} ref={hero}
+              <figure className="wk-hero" ref={hero}
                 style={{ aspectRatio: ar(cur), "--ar": cur.cover ? cur.cover.w / cur.cover.h : 1.6, backgroundImage: cur.cover ? `url(${smallOf(cur.cover.src)})` : undefined } as CSSProperties}>
                 {cur.cover
-                  ? <Cover it={cur} sizes={HERO_SIZES} high alt={`${cur.name}${cur.soc ? ", social post" : ", the site on screen"}`} />
+                  ? <Cover it={cur} sizes={HERO_SIZES} high alt={`${cur.name}, the site on screen`} />
                   : <span className="wk-private">Behind a sign-in</span>}
               </figure>
 
@@ -462,7 +456,7 @@ export default function WorkPage() {
                   <div>
                     <p className="wk-lead">{cur.about}</p>
                     {cur.url && <a className="sc-pill" href={cur.url} target="_blank" rel="noreferrer">Visit {cur.urlLabel} <i aria-hidden="true"><Arrow /></i></a>}
-                    {!cur.url && !cur.soc && <Link className="sc-pill" href="/contact">Ask for a walkthrough <i aria-hidden="true"><Arrow /></i></Link>}
+                    {!cur.url && <Link className="sc-pill" href="/contact">Ask for a walkthrough <i aria-hidden="true"><Arrow /></i></Link>}
                   </div>
                 </section>
 
@@ -482,19 +476,6 @@ export default function WorkPage() {
                         </div>
                       </div>
                     </div>
-                  </section>
-                )}
-
-                {cur.soc && (
-                  <section className="wk-posts" aria-label="The posts and reels">
-                    {cur.posts.map((m) => (
-                      <span key={m.src} className="wk-post" style={{ aspectRatio: `${m.w} / ${m.h}` }}>
-                        {m.video
-                          ? <CanvasReel src={m.video} poster={m.src} label={`${cur.name} reel`} />
-                          // eslint-disable-next-line @next/next/no-img-element
-                          : <img src={m.src} width={m.w} height={m.h} alt={`${cur.name}, social post`} loading="lazy" decoding="async" />}
-                      </span>
-                    ))}
                   </section>
                 )}
 

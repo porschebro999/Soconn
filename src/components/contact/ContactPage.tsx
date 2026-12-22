@@ -1,7 +1,7 @@
 "use client";
 
 /* /contact, on the shared page skeleton (DESIGN-RULES.md), with the booking card after dzinrstudio.com/contact:
-   1. opening: the card, "Let's talk" huge and the line, over the Cloud Ledge scene, its environment only, regraded to the /services day (components/ui/cloud-ledge-scene.tsx; user ask 2026-12-17)
+   1. opening: the card, "Let's talk" huge and the line, over the meadow of /services with a lake and its falls behind it (backdrop "contact" in components/meadow/MeadowEngine.tsx; user ask 2026-12-22)
    2. the statement beside the direct details (email, studio, calling hours; no phone numbers)
    3. one card in three panes, as on DZINR: the call itself (what it is, how long, how, which time zone, the three
       steps and the time chosen) beside the month (day tiles, the chosen one in ink with a dot) and the day's
@@ -13,6 +13,7 @@
    5. the shared footer, whose Let's talk bar here leads back to the card.
    Confirming sends the request to the studio through /api/contact, and the studio confirms the time by email.
    Where sending is not set up, the same message opens ready to send in Gmail. */
+import Meadow from "@/components/meadow/Meadow";
 import { useEffect, useRef, useState } from "react";
 import { CONTACT, PILLARS } from "@/lib/content";
 import {
@@ -20,12 +21,12 @@ import {
   todayKey, slotMs, timeLabel, endOf, dayLabel, callLabel, validate, gmailDraft, methodLabel, type Booking, type Errors,
 } from "@/lib/booking";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { reveal, skyMotion } from "@/components/home/motion";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import PageOpen from "@/components/PageOpen";
-import CloudLedgeScene from "@/components/ui/cloud-ledge-scene";
+import { reveal, skyMotion } from "@/lib/motion";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import PageOpen from "@/components/layout/PageOpen";
 import Arrow from "@/components/ui/Arrow";
+
 
 type Form = Omit<Booking, "day" | "time"> & { website: string };
 const EMPTY: Form = { name: "", email: "", organisation: "", code: "+91", phone: "", services: [], budget: {}, message: "", method: "meet", website: "" };
@@ -141,6 +142,7 @@ export default function ContactPage() {
   const [h24, setH24] = useState(false);
   const [faq, setFaq] = useState(-1);
   const card = useRef<HTMLElement>(null);
+  const back = useRef(false); // the form comes back after a send: its [data-in] arrival already ran once, so it shows at once
 
   useEffect(() => {
     const el = root.current!;
@@ -277,8 +279,8 @@ export default function ContactPage() {
     <div className="tk sc-page" ref={root}>
       <Header />
       <main id="main">
-        <PageOpen at="/contact" title={<>Let’s <i>talk</i></>} label="Contact" lede={`Book ${CALL.minutes} minutes with the studio and bring the brief. We read it before we speak.`}
-          scene={<CloudLedgeScene avoid=".sc-open-t" />} />
+        <PageOpen title={<>Let’s <i>talk</i></>} label="Contact" lede={`Book ${CALL.minutes} minutes with the studio and bring the brief. We read it before we speak.`}
+          scene={<><Meadow backdrop="contact" /><span className="sc-open-shade" /></>} />
 
         <section className="tk-intro" aria-labelledby="tk-st">
           <p className="sc-label tk-intro-k" data-in="">[Book a call]</p>
@@ -302,7 +304,7 @@ export default function ContactPage() {
                   : <>We will confirm the time by email at {result.email}
                   {result.method === "meet" ? ", with the Google Meet link" : `, then call you on ${result.code} ${result.phone}`}.</>} Your brief is with us, so we will have read it before we speak.
               </p>
-              <button type="button" className="tk-again" onClick={() => { setStatus("idle"); setResult(null); }}>Book another call</button>
+              <button type="button" className="tk-again" onClick={() => { back.current = true; setStatus("idle"); setResult(null); }}>Book another call</button>
             </div>
           ) : status === "fallback" && result ? (
             <div className="tk-card tk-done" role="status">
@@ -311,11 +313,11 @@ export default function ContactPage() {
               <p className="tk-done-p">We could not send it from this page just now, so it is written for you in Gmail. Open it and press send: it goes to {CONTACT.email}.</p>
               <div className="tk-done-row">
                 <a className="sc-pill" href={gmailDraft(result)} target="_blank" rel="noopener noreferrer">Open in Gmail <i aria-hidden="true"><Arrow /></i></a>
-                <button type="button" className="tk-again" onClick={() => setStatus("idle")}>Back to the form</button>
+                <button type="button" className="tk-again" onClick={() => { back.current = true; setStatus("idle"); }}>Back to the form</button>
               </div>
             </div>
           ) : (
-            <form className="tk-card tk-form" onSubmit={submit} noValidate data-in="">
+            <form className={`tk-card tk-form${back.current ? " is-in" : ""}`} onSubmit={submit} noValidate data-in="">
               {/* only bots fill this in */}
               <label className="tk-trap" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={(e) => set({ website: e.target.value })} /></label>
               {info}

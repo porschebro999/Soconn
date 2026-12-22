@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import WorkPage from "@/components/work/WorkPage";
-import SmoothScroll from "@/components/SmoothScroll";
+import SmoothScroll from "@/components/layout/SmoothScroll";
 import "./work.css";
 
 export const metadata: Metadata = {
