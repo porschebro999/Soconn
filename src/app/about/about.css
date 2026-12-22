@@ -116,6 +116,8 @@
 .ab-pass-in input:focus{border-color:var(--sc-brand)}
 .ab-pass-in input[aria-invalid=true]{border-color:var(--sc-marketing)}
 .ab-pass-in input::placeholder{color:#a1a1a6}
+.ab-pass-hint{font:400 var(--sc-t-small)/1.4 var(--sc-sans);color:var(--sc-marketing)}
+.ab-pass-hint:empty{position:absolute}   /* no message: it takes no room, so the button sits close under the field */
 .ab-pass-btns{display:flex;gap:8px}
 .ab-pass-btn{flex:1;display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:11px 14px;border:1px solid var(--sc-rule);border-radius:var(--sc-pill);
   font:500 var(--sc-t-button)/1 var(--sc-sans);color:var(--sc-fg);cursor:pointer}

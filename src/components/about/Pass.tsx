@@ -180,7 +180,7 @@ export default function Pass({ name, onName }: { name: string; onName: (v: strin
           <span className="sc-label">Your name on it</span>
           <input id="ab-pass-name" name="passName" type="text" value={name} maxLength={24} autoComplete="name" spellCheck={false} placeholder="Type it here"
             aria-invalid={!!name.trim() && !n} aria-describedby="ab-pass-hint" onChange={(e) => onName(e.target.value)} />
-          <span id="ab-pass-hint" className="ab-pass-hint" aria-live="polite">{name.trim() && !n ? NAME_HINT : "\u00a0"}</span>
+          <span id="ab-pass-hint" className="ab-pass-hint" aria-live="polite">{name.trim() && !n ? NAME_HINT : ""}</span>
         </label>
         <div className="ab-pass-btns">
           <button type="button" className="ab-pass-btn" onClick={() => setBack((b) => !b)} aria-pressed={back}>

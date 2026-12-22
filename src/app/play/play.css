@@ -32,7 +32,7 @@
   font:400 var(--sc-t-lead)/1.2 var(--sc-serif);color:var(--sc-fg)}
 .pg-name input:focus{border-color:var(--sc-brand)}
 .pg-name input[aria-invalid=true]{border-color:var(--sc-marketing)}
-.pg-name-hint,.ab-pass-hint{font:400 var(--sc-t-small)/1.4 var(--sc-sans);color:var(--sc-marketing);min-height:1.4em}
+.pg-name-hint{font:400 var(--sc-t-small)/1.4 var(--sc-sans);color:var(--sc-marketing);min-height:1.4em}
 .pg-name input::placeholder{color:#a1a1a6;font-style:italic}
 .pg-score{display:flex;align-items:baseline;gap:10px;font:400 var(--sc-t-display)/.85 var(--sc-serif);letter-spacing:-.04em}
 .pg-score b{font-weight:400}
