@@ -157,14 +157,15 @@ body.sky-on .loader{opacity:0;transform:translateY(-30px)}
 /* ---------- loader: skip intro, bottom-left: its left edge under the wordmark's S, its foot on the counter's baseline ---------- */
 .skip-intro{position:absolute;left:4.3vw;bottom:calc(var(--loader-b) + .18*var(--count));z-index:26;display:flex;align-items:center;gap:14px;color:var(--h-ink);
   opacity:0;transition:opacity .4s}
-.skip-intro.is-ready{opacity:1}
+.skip-intro.is-ready{opacity:.6}   /* quiet until it is pointed at; :where keeps the fade-out below stronger */
+.skip-intro.is-ready:where(:has(button:is(:hover,:focus-visible,.is-tap))){opacity:1}
 body.sky-on .skip-intro{opacity:0;pointer-events:none}
 body:not(.loading) .skip-intro{visibility:hidden}   /* at once, so Tab never lands on it */
 .skip-intro .sc-pill{--base:transparent;flex:none;justify-content:center;width:clamp(52px,4.6vw,72px);aspect-ratio:1;padding:0;border:1px solid var(--h-ink);
   font-size:clamp(20px,1.7vw,26px);color:var(--h-ink)}
 .skip-intro .sc-pill:is(:hover,:focus-visible,.is-tap){color:var(--on);border-color:var(--world)}
-.skip-intro .sc-arrow{width:1em;height:1em;vertical-align:0;stroke-width:1;transition:transform .5s var(--sc-spring)}
-.skip-intro .sc-pill:hover .sc-arrow{transform:translateX(3px)}
+.skip-intro .sc-arrow{width:1em;height:1em;vertical-align:0;stroke-width:1;transform:rotate(-30deg);transition:transform .5s var(--sc-spring)}
+.skip-intro .sc-pill:hover .sc-arrow{transform:rotate(-30deg) translateX(3px)}
 .skip-intro span{font:400 12px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;opacity:0;transform:translateX(-8px);
   transition:opacity .25s,transform .5s var(--out)}
 .skip-intro .sc-pill:is(:hover,:focus-visible)+span{opacity:1;transform:none}
