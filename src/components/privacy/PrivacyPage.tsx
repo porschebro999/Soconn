@@ -59,7 +59,7 @@ export default function PrivacyPage() {
         <PageOpen
           label="Legal"
           title={<>Privacy <i>policy</i></>}
-          lede="How Soconn Media handles the details you share when you visit soconn.in, send an enquiry, or book a call."
+          lede="How Soconn. handles the details you share when you visit soconn.in, send an enquiry, or book a call."
           place="Mumbai, India"
           coords="19.08° N · 72.91° E"
         />
@@ -97,7 +97,7 @@ export default function PrivacyPage() {
               </div>
               <div className="pv-prose">
                 <p>
-                  This Privacy Policy explains how <strong>Soconn Media</strong> (&ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;) collects, uses, and protects personal information when you visit <strong>{SITE}</strong>, send a project enquiry, or book a discovery call with our studio.
+                  This Privacy Policy explains how <strong>Soconn.</strong> (&ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;) collects, uses, and protects personal information when you visit <strong>{SITE}</strong>, send a project enquiry, or book a discovery call with our studio.
                 </p>
                 <p>
                   We believe in keeping data handling simple and transparent. We do not sell your personal information, run advertising trackers, or ask you to create an account to browse our website.
@@ -158,7 +158,7 @@ export default function PrivacyPage() {
                 <div className="pv-note">
                   <p className="pv-k">[Google API Limited Use]</p>
                   <p>
-                    Soconn Media&rsquo;s use and transfer of information received from Google APIs to any other app adheres to the{" "}
+                    Soconn&rsquo;s use and transfer of information received from Google APIs to any other app adheres to the{" "}
                     <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">
                       Google API Services User Data Policy
                     </a>
@@ -249,7 +249,7 @@ export default function PrivacyPage() {
                   <div className="pv-contact-row">
                     <div className="pv-contact-d">
                       <a href={CONTACT.mailto}>{CONTACT.email}</a>
-                      <span>Soconn Media · {CONTACT.address}</span>
+                      <span>Soconn. · {CONTACT.address}</span>
                     </div>
                     <Link className="sc-pill" href="/contact" data-world="brand">
                       Contact page <i aria-hidden="true"><Arrow /></i>

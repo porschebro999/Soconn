@@ -44,7 +44,7 @@ async function viaGoogle(v: Visit) {
   try {
     ({ meet } = await bookMeet({
       summary,
-      description: `${v.text}\n\nBooked from the Soconn Media website.`,
+      description: `${v.text}\n\nBooked from the Soconn. website.`,
       start: slotMs(v.day, v.time),
       end: slotMs(v.day, endOf(v.time)),
       guests: [v.email, ...(STUDIO() !== CONTACT.email ? [STUDIO()] : [])],
@@ -54,7 +54,7 @@ async function viaGoogle(v: Visit) {
   try {
     await sendGmail({
       to: STUDIO(), replyTo: v.email, subject: v.subject,
-      html: mailHtml(v.subject, `From the Soconn Media website. ${meet ? "It is in the calendar with a Meet link, and the visitor has the invite." : ""}`, [call, ...v.sections]),
+      html: mailHtml(v.subject, `From the Soconn. website. ${meet ? "It is in the calendar with a Meet link, and the visitor has the invite." : ""}`, [call, ...v.sections]),
       text: mailText(v.subject, [call, ...v.sections]),
     });
   } catch (e) {
@@ -91,7 +91,7 @@ export async function POST(req: Request) {
         ],
       });
     }
-    return resend(subject, `${textOf(d)}\n\nSent from the contact page of the Soconn Media website. Confirm the time by replying.`, d.email);
+    return resend(subject, `${textOf(d)}\n\nSent from the contact page of the Soconn. website. Confirm the time by replying.`, d.email);
   }
 
   const name = clean(data.name, 120), phone = clean(data.phone, 40), email = clean(data.email, 200);
@@ -112,5 +112,5 @@ export async function POST(req: Request) {
       ],
     });
   }
-  return resend(subject, `${text}\n\nSent from the contact form on the Soconn Media website.`, email);
+  return resend(subject, `${text}\n\nSent from the contact form on the Soconn. website.`, email);
 }

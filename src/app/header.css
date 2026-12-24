@@ -69,7 +69,7 @@ body.loading .hd::before{background-image:none}
   .hd .hd-talk{display:none}
   .hd-talk-m{display:inline-flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:59;height:46px;padding:0 20px;
     --base:#111;color:#f3f3f1!important;text-decoration:none;box-shadow:0 14px 30px -14px rgba(0,0,0,.55);transition:opacity .6s ease .3s,--base .3s,var(--fx-fill)}
-  body.loading .hd-talk-m,body.talk-off .hd-talk-m{opacity:0;pointer-events:none;transition-delay:0s}
+  body.loading .hd-talk-m,body.talk-off .hd-talk-m{opacity:0;pointer-events:none;transition-duration:.2s;transition-delay:0s}
   /* and while someone types (the phone's keyboard is up, and the pill would sit on the field) */
   body:has(:is(input,textarea,select):focus) .hd-talk-m{opacity:0;pointer-events:none;transition-delay:0s}
 }

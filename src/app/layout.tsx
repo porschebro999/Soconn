@@ -26,11 +26,11 @@ const serif = Instrument_Serif({
 const game = Bungee({ subsets: ["latin"], weight: "400", variable: "--font-game", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Soconn Media | Technology & digital growth studio, Mumbai",
+  title: "Soconn. | Technology & digital growth studio, Mumbai",
   description:
-    "Soconn Media is a technology and digital growth studio in Mumbai: websites, apps and software, AI and intelligent solutions, automation and systems, and digital experience and growth, planned together and built in-house.",
+    "Soconn. is a technology and digital growth studio in Mumbai: websites, apps and software, AI and intelligent solutions, automation and systems, and digital experience and growth, planned together and built in-house.",
   openGraph: {
-    title: "Soconn Media",
+    title: "Soconn.",
     description: "We build brands. Create demand. Engineer growth. Brand, marketing, digital and intelligent systems from Mumbai.",
     type: "website",
   },

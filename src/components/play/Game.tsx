@@ -1046,7 +1046,7 @@ export default function Game() {
               <Link className="pg-btn" href="/contact">Start a real project</Link>
             </div>
             <p className="pg-more">
-              <a className="sc-label" href="/about/soconn.vcf" download="Soconn Media.vcf">Save the studio’s number</a>
+              <a className="sc-label" href="/about/soconn.vcf" download="Soconn.vcf">Save the studio’s number</a>
               <Link className="sc-label" href="/about">Back to About</Link>
             </p>
           </div>

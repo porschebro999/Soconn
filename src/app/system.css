@@ -214,8 +214,9 @@
     0 18px 40px -18px rgba(10,30,10,.45)}
 .sc-open-lit .sc-open-side::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
   background:radial-gradient(120% 70% at 20% -10%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)}
-/* /work and /contact on narrow screens: the card lies in the shadow of the log or the rock, so its glass is paler */
-@media (max-width:1024px){:is(.wk,.tk) .sc-open-lit .sc-open-side{background:rgba(255,255,255,.5)}}
+/* /work and /contact on narrow screens: the card lies in the shadow of the log or the rock, so its glass is paler. Not on phones and tablets, where the
+   sun reaches it: the same green glass as /services (user ask 2026-12-24) */
+@media (max-width:1024px) and (hover:hover){:is(.wk,.tk) .sc-open-lit .sc-open-side{background:rgba(255,255,255,.5)}}
 .sc-open-lit .sc-open-lede{max-width:30ch}
 /* opening card kicker transition */
 .sc-open-in>.sc-open-k{transition:opacity .9s var(--sc-out),transform 1.1s var(--sc-out)}

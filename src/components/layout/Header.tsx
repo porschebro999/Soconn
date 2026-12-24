@@ -32,7 +32,7 @@ export default function Header() {
     const io = new IntersectionObserver((es) => {
       es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
       document.body.classList.toggle("talk-off", seen.size > 0);
-    }, { rootMargin: "0px 0px -90px 0px" });
+    }, { rootMargin: "0px 0px 80px 0px" }); // gone before the bar arrives, so the two never overlap
     els.forEach((el) => io.observe(el));
     // over the night footer the black pill would vanish: it turns paper where it sits on the footer
     const foot = document.querySelector("footer#contact");
@@ -52,9 +52,10 @@ export default function Header() {
       el.style.setProperty("--fx-y", `${e.clientY - r.top}px`);
     };
     /* touch has no hover (user ask 2026-12-18: the same animation on phones and tablets): a tap starts the fill from
-       the finger, and a link waits a moment before it goes, so the fill is seen first */
-    const tap = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") return;
+       the finger, and a link waits a moment before it goes, so the fill is seen first. Read from the click, which a
+       scroll that begins on a button never sends (user ask 2026-12-24) */
+    const tap = (e: MouseEvent) => {
+      if (!e.detail || !document.documentElement.classList.contains("touch")) return; // a mouse, the keyboard or a.click() below
       const el = (e.target as Element | null)?.closest?.<HTMLElement>(SEL);
       if (!el) return;
       const r = el.getBoundingClientRect();
@@ -64,6 +65,7 @@ export default function Header() {
       window.setTimeout(() => el.classList.remove("is-tap"), 1200);
     };
     const go = (e: MouseEvent) => {
+      tap(e);
       const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>("a.is-tap");
       if (!a || a.dataset.tapGo || a.target === "_blank" || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
@@ -73,11 +75,10 @@ export default function Header() {
     };
     document.addEventListener("pointerover", mark);
     document.addEventListener("pointerout", mark);
-    document.addEventListener("pointerdown", tap);
     document.addEventListener("click", go, true);
     return () => {
       document.removeEventListener("pointerover", mark); document.removeEventListener("pointerout", mark);
-      document.removeEventListener("pointerdown", tap); document.removeEventListener("click", go, true);
+      document.removeEventListener("click", go, true);
     };
   }, []);
 
@@ -155,7 +156,7 @@ export default function Header() {
     <>
       <header className="hd site-header" ref={head}>
         <div className="site-left">
-          <Link className="site-mark" href={path === "/" ? "#top" : "/"} aria-label={path === "/" ? "Soconn Media, back to top" : "Soconn Media, home"}>
+          <Link className="site-mark" href={path === "/" ? "#top" : "/"} aria-label={path === "/" ? "Soconn. Back to top" : "Soconn. Home"}>
             <span className="site-wordmark" aria-hidden="true">
               <span className="wordmark-name">
                 <span className="wordmark-first">Soconn</span>.

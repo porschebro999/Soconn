@@ -38,7 +38,7 @@ export default function Studio() {
       </div>
 
       <h2 id="st-title" className="st-txt" aria-label={TEXT}>
-        <span className="st-k sc-label" aria-hidden="true">[ Soconn Media ]</span>
+        <span className="st-k sc-label" aria-hidden="true">[ Soconn. ]</span>
         {TEXT.split(" ").map((w, i) => (
           <span className="st-w" key={i} aria-hidden="true">{w} </span>
         ))}

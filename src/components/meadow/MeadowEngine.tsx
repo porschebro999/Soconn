@@ -1799,6 +1799,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
     const ptr = { x: 0, y: 0, cx: 0, cy: 0, inside: false, moved: false, downX: 0, downY: 0, downT: 0, tap: false }
     const brush = { on: false, x: 0, z: 0, dist: 0, prevOk: false, px: 0, pz: 0, speed: 0, dir: new THREE.Vector2(1, 0) }
     let sunKey = ""
+    const sun = new THREE.Vector3()
     const ray = new THREE.Raycaster()
     const tmp = { v2: new THREE.Vector2(), a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3(), d: new THREE.Vector3(), q: new THREE.Quaternion(), v4: new THREE.Vector4() }
 
@@ -1820,7 +1821,8 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
         cloudU.uLit.value.set(S.cloudLit); cloudU.uShade.value.set(S.cloudShade)
         moteU.uMote.value.set(S.mote)
         const el = THREE.MathUtils.degToRad(clamp(S.elev + A.sunHeight, 3, 85)), az = THREE.MathUtils.degToRad(-24 + A.sunTurn)
-        U.uSunDir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize()
+        sun.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize()
+        U.uSunDir.value.copy(sun)
         const sk = `${el.toFixed(4)}|${az.toFixed(4)}|${A.shadows}`
         if (sk !== sunKey) { sunKey = sk; shadowDirty = true }
         shadowOn.value = A.shadows ? 1 : 0
@@ -1834,7 +1836,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
         compM.uniforms.uRays.value = clamp(c.look.rays, 0, 10) * 0.14 * (plate ? 0 : S.rays)   // a picture has its own
         compM.uniforms.uRayCol.value.set(S.sun)
         compM.uniforms.uGrain.value = clamp(c.look.grain, 0, 10) * 0.01
-        compM.uniforms.uVig.value = plate?.shade === "outline" ? 0 : clamp(c.look.vignette, 0, 10) * 0.1   // a bright open sky has no dark corners
+        compM.uniforms.uVig.value = plate?.shade === "outline" && !touch ? 0 : clamp(c.look.vignette, 0, 10) * 0.1   // a bright open sky has no dark corners; on touch the grass there is as deep as on /services (the picture is held steady by ungrade)
         compM.uniforms.uExpo.value = A.exposure * 1.1
         compM.uniforms.uSat.value = A.saturation
     }
@@ -1970,6 +1972,8 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
             plateU.uFit.value.set(w / PLATE_ZOOM, h / PLATE_ZOOM, (drift * plate.drift * (1 / CAM_D - 1 / 22)) / (2 * tanRef * plate.lens * PLATE_ASPECT), 0)
             plateU.uPar.value = (drift * plate.drift) / (2 * tanRef * plate.lens * PLATE_ASPECT)
             plateU.uPan.value = ((plate.focus ?? 0.5) - 0.5) * (1 - THREE.MathUtils.smoothstep(w, 0.4, 0.75))
+            // the light turns with the view as it slides, or the grass is seen against the sun: paler and yellower than on /services (user ask 2026-12-24)
+            U.uSunDir.value.copy(sun).applyAxisAngle(camera.up, -Math.atan(2 * plateU.uPan.value * tanRef * plate.lens * PLATE_ASPECT))
         }
         const px = G.x + hx * CAM_D - hz * sway, pz = G.z + hz * CAM_D + hx * sway
         const gy = world ? world.mainShape.top(px, pz) : 0

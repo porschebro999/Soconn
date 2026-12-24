@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = PILLARS.find((x) => x.slug === slug);
   if (!p) return {};
-  return { title: `${p.title} | Soconn Media`, description: `${p.headline} ${p.copy}` };
+  return { title: `${p.title} | Soconn.`, description: `${p.headline} ${p.copy}` };
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {

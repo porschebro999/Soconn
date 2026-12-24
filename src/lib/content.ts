@@ -5,7 +5,7 @@
 export const CONTACT = {
   email: "soconnmain@gmail.com",
   mailto:
-    "mailto:soconnmain@gmail.com?subject=New%20project%20enquiry%20%E2%80%94%20Soconn%20Media",
+    "mailto:soconnmain@gmail.com?subject=New%20project%20enquiry%20%E2%80%94%20Soconn.",
   address: "Ashar Titan, Ghatkopar, Mumbai",
   phones: ["7304671995", "8104978718"],
   // TODO: add real handles when supplied. Rendered as clearly marked placeholders until then.

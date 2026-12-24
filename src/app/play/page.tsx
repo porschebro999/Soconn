@@ -5,8 +5,8 @@ import Footer from "@/components/layout/Footer";
 import "./play.css";
 
 export const metadata: Metadata = {
-  title: "Super Soconn | Soconn Media",
-  description: "A game from Soconn Media: run to the flag through World 1-1 and on, stomp the bugs, grab the coins and the power-ups.",
+  title: "Super Soconn | Soconn.",
+  description: "A game from Soconn. Run to the flag through World 1-1 and on, stomp the bugs, grab the coins and the power-ups.",
 };
 
 export default function Page() {

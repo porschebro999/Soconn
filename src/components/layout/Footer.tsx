@@ -107,7 +107,7 @@ export default function Footer({ className = "", talkHref = "/contact" }: {
       </div>
 
       <div className="fx-bar">
-        <span>© {year} Soconn Media</span>
+        <span>© {year} Soconn.</span>
         <span>Technology · AI · Automation · Growth</span>
         <span className="fx-bar-links">
           <Link href="/privacy">Privacy Policy</Link>

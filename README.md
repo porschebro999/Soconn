@@ -1,6 +1,6 @@
-# Soconn Media website
+# Soconn website
 
-The studio site for Soconn Media: Next.js 15 (App Router), React 19, TypeScript, three.js for the meadow and hero
+The studio site for Soconn: Next.js 15 (App Router), React 19, TypeScript, three.js for the meadow and hero
 scenes, GSAP + Lenis for motion.
 
 ## Run it

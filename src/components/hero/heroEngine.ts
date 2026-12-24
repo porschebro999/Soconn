@@ -238,7 +238,7 @@ export function initHero(root: HTMLElement): () => void {
   }
 
   /* the loader wordmark ("Soconn.") shrinks onto the header's while the ring opens (0.9 s, slow in and out);
-     its full stop goes as the sky comes in, since the header's carries on with " Media." */
+     its full stop goes as the sky comes in, the header's own takes its place */
   const brand = root.querySelector<HTMLElement>(".loader-brand");
   function landBrand() {
     if (!brand) return;

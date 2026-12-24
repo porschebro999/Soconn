@@ -116,7 +116,7 @@ export default function AboutPage() {
             <Lit text="and stay with it after launch." />
           </p>
           <p className="sc-body ab-sub" data-in="">
-            Soconn Media is a technology studio in Ghatkopar, Mumbai. We work with growing businesses across interiors,
+            Soconn. is a technology studio in Ghatkopar, Mumbai. We work with growing businesses across interiors,
             food, eyewear, tiles and bathware, façade and glass engineering and materials sourcing.
           </p>
           <Link className="sc-link ab-sub-l" href="/services" data-in="">What we do<i aria-hidden="true"><Arrow /></i></Link>
