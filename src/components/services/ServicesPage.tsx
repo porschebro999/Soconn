@@ -81,13 +81,22 @@ export default function ServicesPage() {
     /* as the next card slides over one, it eases back 5 % and dims (the reference's --cover, 0 to 1) */
     let raf = 0, loose = false, wide = 0;
     /* one column: services.css keeps each card inside the screen; if one still cannot fit, none of them pin */
-    const column = matchMedia("(max-width:1000px)"), stack = el.querySelector<HTMLElement>(".svc-cases")!;
+    const column = matchMedia("(max-width:1000px)"), stack = el.querySelector<HTMLElement>(".svc-cases")!, head = el.querySelector<HTMLElement>(".svc-head")!;
     const fit = () => {
       if (loose && innerWidth === wide) return cover();   // only a phone's address bar sliding
       wide = innerWidth;
-      stack.removeAttribute("data-loose");
-      loose = column.matches && cards.some((c) => c.scrollHeight > c.clientHeight + 1);
+      const over = () => column.matches && cards.some((c) => c.scrollHeight > c.clientHeight + 1);
+      stack.style.removeProperty("--tall");
+      stack.removeAttribute("data-loose"); stack.removeAttribute("data-tight");
+      stack.toggleAttribute("data-tight", over());
+      loose = over();
       stack.toggleAttribute("data-loose", loose);
+      stack.style.setProperty("--tall", `${Math.max(...cards.map((c) => c.offsetHeight))}px`);
+      const last = cards[cards.length - 1], pin = parseFloat(getComputedStyle(last).top);
+      head.style.setProperty("--lift", "0px");
+      // how far past the heading the last card reaches while both are pinned: the heading holds on until that card goes
+      const lift = loose || !pin ? 0 : pin + last.offsetHeight - 18 - head.offsetHeight - 18;
+      for (const e of [head, stack]) e.style.setProperty("--lift", `${Math.max(0, lift)}px`);
       cover();
     };
     const cover = () => {

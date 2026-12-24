@@ -83,20 +83,30 @@ body:has(.svp){background:var(--sc-bg)}
   .svc{top:calc(var(--pin) + var(--i) * var(--step));max-height:calc(100svh - var(--pin) - 3 * var(--step) - 14px)}
   .svc-cases[data-loose] .svc{position:relative;top:auto;max-height:none}
 }
+/* phones: the heading pins too and the cards stack under it, all their services in view (user ask 2026-12-24). The room
+   comes from the frame: no window bar, the dots on the picture. --lift lets the heading leave with the last card
+   (ServicesPage). data-tight is for screens too short for both (small iPhones): there the heading scrolls away */
 @media (max-width:760px){
-  .svc-cases{--pin:58px;--step:10px}
-  .svc{gap:16px;padding:16px}
-  .svc-text{gap:12px;padding:2px 2px 0}
-  .svc-copy{line-height:1.5}
-  .svc-bar{padding:8px 12px}
+  .svc-cases{--pin:64px;--step:6px}
+  .svc{gap:14px;padding:16px;min-height:var(--tall,0px)}   /* as tall as the tallest, so none shows below the one on top; the picture takes the rest */
+  .svc-text{gap:10px;padding:0 2px}
+  .svc-copy{line-height:1.45}
+  .svc-chips{gap:5px 6px}
+  .svc-chips li{padding:3px 8px}
+  .svc-shots{flex:1 1 auto;gap:8px;min-height:120px}
+  .svc-browser{position:relative;flex:1 1 auto}
+  .svc-view{flex:1 1 auto}
+  .svc-bar{display:none}
+  .svc-cap{padding-left:2px;text-align:left}   /* clear of the floating Let's Talk */
+  .svc-dots{position:absolute;inset:auto 0 0;padding:10px;background:none}
+  .svc-dots button{background:rgba(255,255,255,.75)}
+  .svc-cases[data-tight]{--pin:12px;--step:4px}
 }
-/* most phones: the services in one row to swipe, which leaves the picture its size */
-@media (max-width:760px) and (max-height:780px){
-  .svc-chips{flex-wrap:nowrap;margin:0 -18px;padding:0 18px;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 18px calc(100% - 36px),transparent);mask:linear-gradient(90deg,transparent,#000 18px calc(100% - 36px),transparent)}
-  .svc-chips::-webkit-scrollbar{display:none}
-  .svc-chips li{flex:none}
+@media (max-width:760px) and (prefers-reduced-motion:no-preference){
+  .svc-head{position:sticky;top:18px;margin-bottom:calc(18px + var(--lift,0px))}
+  .svc-cases{position:relative;margin-top:calc(var(--lift,0px) * -1)}
+  .svc-head:has(+ :is([data-tight],[data-loose])){position:static}
 }
-@media (max-width:760px) and (max-height:600px){ .svc-cases{--step:6px} .svc-bar{display:none} .svc-shots{min-height:146px} .svc-text{gap:10px} }   /* the smallest phones */
 @media (max-width:760px){
   .svp-intro .sc-label,.svp-state{grid-column:1 / -1}
 }

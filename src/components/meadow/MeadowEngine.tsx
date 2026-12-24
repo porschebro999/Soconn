@@ -1629,7 +1629,8 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
     const keepAlpha = { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }
     const shadowOn = { value: 1 }
     const plateU = { uTex: { value: null as THREE.Texture | null }, uSway: { value: null as THREE.Texture | null }, uBack: { value: null as THREE.Texture | null }, uWet: { value: null as THREE.Texture | null }, uFit: { value: new THREE.Vector4(1, 1, 0, 0) }, uPar: { value: 0 }, uPan: { value: 0 }, uDim: { value: new THREE.Vector3(...(plate?.dim ?? [0, 0, 1])) }, uFeet: { value: (plate?.line ?? []).slice(0, 4).map((p) => new THREE.Vector2(p[0], p[1])) }, uVig: { value: 0.2 } }
-    const layered: Record<string, string> = { ...(plate?.back && { BACK: "" }), ...(plate?.wet && { WET: "" }), ...(plate && autoTier() === "low" && { CRISP: host.dataset.backdrop === "about" ? "2.2" : "1.4" }) }
+    const touch = autoTier() === "low"
+    const layered: Record<string, string> = { ...(plate?.back && { BACK: "" }), ...(plate?.wet && { WET: "" }), ...(plate && touch && { CRISP: host.dataset.backdrop === "about" ? "2.2" : "1.4" }) }
     let plateWait = plate ? 2 + (plate.back ? 1 : 0) + (plate.wet ? 1 : 0) : 0   // its pictures and wind map, still on their way
     const mats: Mats = {
         terrain: mk(TERRAIN_VS, TERRAIN_FS, { uShadowOn: shadowOn }),
@@ -1895,7 +1896,8 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
             shadowRT.depthTexture!.minFilter = THREE.NearestFilter; shadowRT.depthTexture!.magFilter = THREE.NearestFilter
         }
         U.uShadowTx.value = 1 / size
-        const sd = plate?.sun ? sunAt(plate.sun[0], plate.sun[1]) : U.uSunDir.value
+        // phones and tablets see only the shaded side of the lawn: a high sun there, so the shadow stays at the feet (user ask 2026-12-24)
+        const sd = plate?.sun ? sunAt(touch ? 50 : plate.sun[0], plate.sun[1]) : U.uSunDir.value
         sunCam.position.copy(sd).multiplyScalar(80)
         sunCam.up.set(0, 1, 0); if (Math.abs(sd.y) > 0.98) sunCam.up.set(0, 0, 1)
         sunCam.lookAt(0, 0, 0); sunCam.updateMatrixWorld(); sunCam.updateProjectionMatrix()
