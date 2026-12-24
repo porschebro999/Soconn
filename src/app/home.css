@@ -106,7 +106,7 @@
 .wc-act{display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin-top:34px}
 .wc-x{border:0;background:none;padding:6px 0;color:inherit;font:500 var(--sc-t-button)/1 var(--sc-sans);letter-spacing:0;cursor:pointer}
 .wc-x i{font-style:normal;margin-left:6px}
-.wc-x:hover{color:var(--sc-brand)}
+.wc-x:hover:not(:where(.touch *)){color:var(--sc-brand)}
 @media (max-width:900px){
   .wc{grid-template-columns:1fr;align-content:start;align-items:start;overflow-y:auto;padding:84px 20px 40px}
   .wc-img{max-height:46svh}
@@ -215,7 +215,7 @@
 .sf-chip,.sf-when{position:relative;isolation:isolate;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;color:#8e8e93;cursor:pointer;transition:color .3s}
 .sf-chip::before{content:"";position:absolute;inset:.2em -.08em .1em;z-index:-1;background:var(--world);transform:scaleX(0);transform-origin:100% 50%;
   transition:transform .45s var(--sc-out)}
-.sf-chip:hover,.sf-when:hover{color:#111}
+.sf-chip:hover:not(:where(.touch *)),.sf-when:hover:not(:where(.touch *)){color:#111}
 .sf-chip[aria-pressed="true"]{color:var(--on)}
 .sf-chip[aria-pressed="true"]::before{transform:none;transform-origin:0 50%}
 .sf-when[aria-pressed="true"]{color:#111;background:linear-gradient(#111,#111) 0 90%/100% 2px no-repeat}

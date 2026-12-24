@@ -94,13 +94,13 @@
 /* the drawn arrow (components/ui/Arrow): the text's colour, about a cap height, sitting on the line like the glyph did */
 .sc-arrow{display:inline-block;width:.72em;height:.72em;vertical-align:-.02em;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:square}
 .sc-link i{font-style:normal;display:inline-block;transform:translate(-4px,4px);transition:transform .5s var(--sc-spring) .05s}
-.sc-link:hover,.sc-link:focus-visible{background-size:0 1px;background-position:100% 100%}
-.sc-link:hover i,.sc-link:focus-visible i{transform:none}
+.sc-link:hover:not(:where(.touch *)),.sc-link:focus-visible{background-size:0 1px;background-position:100% 100%}
+.sc-link:hover:not(:where(.touch *)) i,.sc-link:focus-visible i{transform:none}
 /* pill: ink fill; hovering floods it with a world colour from the left */
 .sc-pill{--world:var(--sc-brand);--on:var(--sc-brand-on);position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:10px;
   padding:12px 18px;border-radius:var(--sc-pill);--base:var(--sc-ink);color:var(--sc-paper);
   font:500 var(--sc-t-button)/1.5 var(--sc-sans);letter-spacing:0;cursor:pointer;border:0}
-.sc-pill:hover,.sc-pill:focus-visible{color:var(--on)}
+.sc-pill:hover:not(:where(.touch *)),.sc-pill:focus-visible{color:var(--on)}
 /* ---------- one hover for every button ----------
    the world colour fills the button as a circle growing from wherever the pointer came in, and drains back to wherever
    it left (user ask 2026-12-14). Header.tsx writes the entry and exit points into --fx-x / --fx-y; a keyboard focus
@@ -113,21 +113,21 @@
    [class] puts this above the text links' underlines (.fx a, .wk-bar button). 150% = one and a half widths. */
 :is(.sc-pill,.fx-talk,.hd-talk,.b-pri,.mn-cta,.b-sec,.pg-btn,.ab-pass-btn,.fm-sound,.wx-f)[class]{--fx-fill:--fx-p 1.2s cubic-bezier(.45,0,.25,1);
   background:radial-gradient(circle farthest-corner at var(--fx-x,50%) var(--fx-y,100%),var(--world) calc(var(--fx-p) - 1px),var(--base) var(--fx-p)) border-box}
-:is(.sc-pill,.fx-talk,.hd-talk,.b-pri,.mn-cta,.b-sec,.pg-btn,.ab-pass-btn,.fm-sound,.wx-f):is(:hover,:focus-visible){--fx-p:150%;--fx-fill:--fx-p 1.4s cubic-bezier(.45,0,.25,1)}
+:is(.sc-pill,.fx-talk,.hd-talk,.b-pri,.mn-cta,.b-sec,.pg-btn,.ab-pass-btn,.fm-sound,.wx-f):is(:hover:not(:where(.touch *)),:focus-visible){--fx-p:150%;--fx-fill:--fx-p 1.4s cubic-bezier(.45,0,.25,1)}
 .sc-pill[class],.fx .fx-talk{transition:color .2s linear .55s,var(--fx-fill)}
-.sc-pill:hover,.sc-pill:focus-visible,.fx .fx-talk:hover,.fx .fx-talk:focus-visible{transition:color .2s linear .4s,var(--fx-fill)}
+.sc-pill:hover:not(:where(.touch *)),.sc-pill:focus-visible,.fx .fx-talk:hover:not(:where(.touch *)),.fx .fx-talk:focus-visible{transition:color .2s linear .4s,var(--fx-fill)}
 /* the outline and secondary buttons (user ask 2026-12-17: every button hovers as the home page's do): the same brand
    circle, the label turning white as it reaches the middle */
 :is(.b-sec,.pg-btn,.ab-pass-btn,.fm-sound,.wx-f){--world:var(--sc-brand);position:relative;isolation:isolate;overflow:hidden}
 :is(.b-sec,.pg-btn,.ab-pass-btn,.fm-sound,.wx-f)[class]{transition:color .2s linear .55s,border-color .2s linear .55s,var(--fx-fill)}
-:is(.b-sec,.pg-btn,.ab-pass-btn,.fm-sound,.wx-f):is(:hover,:focus-visible){color:#fff;border-color:var(--world);transition:color .2s linear .4s,border-color .2s linear .4s,var(--fx-fill)}
+:is(.b-sec,.pg-btn,.ab-pass-btn,.fm-sound,.wx-f):is(:hover:not(:where(.touch *)),:focus-visible){color:#fff;border-color:var(--world);transition:color .2s linear .4s,border-color .2s linear .4s,var(--fx-fill)}
 /* a tap on a touch screen plays the same fill, a little quicker (Header.tsx adds .is-tap from the finger's point) */
 :is(.sc-pill,.fx-talk,.hd-talk,.b-pri,.mn-cta,.b-sec,.pg-btn,.ab-pass-btn,.fm-sound,.wx-f).is-tap{--fx-p:150%;--fx-fill:--fx-p .9s cubic-bezier(.45,0,.25,1)}
 .sc-pill.is-tap{color:var(--on);transition:color .2s linear .25s,var(--fx-fill)}
 :is(.fx-talk,.hd-talk).is-tap{color:#fff!important;transition:color .2s linear .25s,var(--fx-fill)}
 :is(.b-sec,.pg-btn,.ab-pass-btn,.fm-sound,.wx-f).is-tap{color:#fff;border-color:var(--world);transition:color .2s linear .25s,border-color .2s linear .25s,var(--fx-fill)}
 .sc-pill i{font-style:normal;display:inline-block;transition:transform .5s var(--sc-spring)}
-.sc-pill:hover i{transform:translate(3px,-3px)}
+.sc-pill:hover:not(:where(.touch *)) i{transform:translate(3px,-3px)}
 
 /* ---------- world colours as attributes: [data-world] sets --world / --on ---------- */
 [data-world="brand"]{--world:var(--sc-brand);--on:var(--sc-brand-on)}
@@ -237,26 +237,26 @@
 .fx .fx-talk{--world:var(--sc-brand);--on:var(--sc-brand-on);position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;
   width:100%;height:64px;margin-top:10px;border-radius:var(--sc-pill);--base:var(--fx-fg);color:var(--sc-ink);
   font:500 var(--sc-t-cta)/1 var(--sc-sans);letter-spacing:0;}
-.fx .fx-talk:hover,.fx .fx-talk:focus-visible{color:var(--on)}
+.fx .fx-talk:hover:not(:where(.touch *)),.fx .fx-talk:focus-visible{color:var(--on)}
 /* the header button's arrow, set and moving the same way (header.css .hd-talk i) */
 .fx-talk i{display:inline-block;margin-left:.2em;font-style:normal;line-height:1;transform:translateY(-.06em);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
-.fx-talk:is(:hover,:focus-visible) i{transform:translate(2px,calc(-.06em - 2px))}
+.fx-talk:is(:hover:not(:where(.touch *)),:focus-visible) i{transform:translate(2px,calc(-.06em - 2px))}
 .fx-new{margin:14px 0 0;display:grid;gap:6px}
 .fx-new a{justify-self:start;font:400 var(--sc-t-body)/1.55 var(--sc-sans);letter-spacing:0;
   background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s var(--sc-out)}
-.fx-new a:hover{background-size:100% 1px}
+.fx-new a:hover:not(:where(.touch *)){background-size:100% 1px}
 .fx-side{grid-column:8 / -1;display:grid;gap:clamp(36px,4vw,64px)}
 .fx-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px var(--sc-gutter)}
 .fx-cols ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px;font:400 var(--sc-t-body)/1.55 var(--sc-sans);letter-spacing:0;}
 .fx-cols a{transition:color .3s}
-.fx-cols a:hover{color:var(--sc-sky-low)}
+.fx-cols a:hover:not(:where(.touch *)){color:var(--sc-sky-low)}
 .fx-cols i{font-style:normal}
 .fx-studio p{margin:0;font:400 var(--sc-t-small)/1.6 var(--sc-sans);letter-spacing:0;}
 .fx-studio a{display:block}
 .fx-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin-top:clamp(56px,6vw,96px);padding:16px 0;
   border-top:1px solid var(--fx-rule);font:400 var(--sc-t-label)/1.5 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fx-dim)}
 .fx-bar a{transition:color .3s}
-.fx-bar a:hover{color:var(--fx-fg)}
+.fx-bar a:hover:not(:where(.touch *)){color:var(--fx-fg)}
 .fx-bar i{font-style:normal}
 .fx-bar-links{display:flex;flex-wrap:wrap;gap:10px 24px}
 /* the name: the whole width, whole (no letter cut by the page's edge), in the painted sky's blues */
@@ -276,7 +276,7 @@
   /* Let's talk rises in with the rest, and keeps the one button hover's label timing (the rise rule above would
      otherwise replace it, and the label turned white before the blue reached it) */
   .fx .fx-talk.fx-rise{transition:opacity .9s var(--sc-out) .16s,transform 1.1s var(--sc-out) .16s,color .12s linear .3s,var(--fx-fill)}
-  .fx .fx-talk.fx-rise:is(:hover,:focus-visible){transition:opacity .9s var(--sc-out),transform 1.1s var(--sc-out),color .12s linear .06s,var(--fx-fill)}
+  .fx .fx-talk.fx-rise:is(:hover:not(:where(.touch *)),:focus-visible){transition:opacity .9s var(--sc-out),transform 1.1s var(--sc-out),color .12s linear .06s,var(--fx-fill)}
 }
 @media (max-width:1000px){ .fx-close,.fx-side{grid-column:1 / -1} .fx-side{max-width:640px} }
 @media (max-width:600px){

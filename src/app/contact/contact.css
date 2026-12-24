@@ -19,7 +19,7 @@
 .tk-direct dt{font:400 var(--sc-t-label)/1.5 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sc-dim)}
 .tk-direct dd{margin:0;font:400 var(--sc-t-body)/1.55 var(--sc-sans);letter-spacing:0;}
 .tk-direct a{background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;transition:background-size .4s var(--sc-out)}
-.tk-direct a:hover{background-size:0 1px;background-position:100% 100%}
+.tk-direct a:hover:not(:where(.touch *)){background-size:0 1px;background-position:100% 100%}
 @media (max-width:1000px){ .tk-st,.tk-direct{grid-column:1 / -1} }
 
 /* 3. the card */
@@ -47,7 +47,7 @@
 .tk-steps .is-on button{color:var(--sc-fg)}
 .tk-steps .is-on span{background:var(--sc-fg);border-color:var(--sc-fg);color:var(--sc-bg)}
 .tk-steps .is-done span{background:var(--sc-brand);border-color:var(--sc-brand);color:#fff}
-.tk-steps li:not(.is-on) button:hover{color:var(--sc-fg)}
+.tk-steps li:not(.is-on) button:hover:not(:where(.touch *)){color:var(--sc-fg)}
 .tk-chosen{margin-top:auto;align-self:stretch;display:grid;gap:4px;padding:16px 18px;border-radius:var(--sc-radius-card);background:var(--sc-paper-deep);
   font:400 var(--sc-t-small)/1.6 var(--sc-sans);letter-spacing:0;}
 .tk-chosen p{margin:0}
@@ -67,7 +67,7 @@
 .tk-cal-nav{display:flex;gap:6px}
 .tk-cal-nav button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:0;background:none;color:inherit;
   font:400 30px/1 var(--sc-serif);cursor:pointer;transition:background-color .3s}
-.tk-cal-nav button:hover{background:var(--sc-paper-deep)}
+.tk-cal-nav button:hover:not(:where(.touch *)){background:var(--sc-paper-deep)}
 .tk-cal-grid{display:grid;gap:6px}
 .tk-cal-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .tk-cal-wd{padding-bottom:8px;text-align:center;font:400 var(--sc-t-label)/1.5 var(--sc-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--sc-dim)}
@@ -75,9 +75,9 @@
 .tk-cal-day{position:relative;aspect-ratio:1;max-height:76px;width:100%;border:0;border-radius:12px;cursor:pointer;
   font:400 var(--sc-t-small)/1 var(--sc-sans);letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--sc-fg);background:var(--sc-paper-deep);
   transition:background-color .25s,color .25s,transform .4s var(--sc-spring)}
-.tk-cal-day:hover:not(:disabled){background:color-mix(in srgb,var(--sc-fg) 16%,var(--sc-paper-deep))}
+.tk-cal-day:hover:not(:where(.touch *)):not(:disabled){background:color-mix(in srgb,var(--sc-fg) 16%,var(--sc-paper-deep))}
 .tk-cal-day:active:not(:disabled){transform:scale(.94)}
-.tk-cal-day.is-on,.tk-cal-day.is-on:hover:not(:disabled){background:var(--sc-fg);color:var(--sc-bg)}
+.tk-cal-day.is-on,.tk-cal-day.is-on:hover:not(:where(.touch *)):not(:disabled){background:var(--sc-fg);color:var(--sc-bg)}
 .tk-cal-day.is-on::after{content:"";position:absolute;left:50%;bottom:16%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--sc-bg)}
 .tk-cal-day:disabled{background:transparent;color:color-mix(in srgb,var(--sc-dim) 60%,transparent);cursor:default}
 .tk-cal-day.is-today:not(.is-on)::after{content:"";position:absolute;left:50%;bottom:16%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--sc-brand)}
@@ -91,7 +91,7 @@
   background:none;color:inherit;cursor:pointer;font:500 var(--sc-t-button)/1 var(--sc-sans);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap;
   transition:background-color .25s,color .25s,border-color .25s;animation:tk-in .5s var(--sc-out) both;animation-delay:calc(var(--i) * 30ms)}
 .tk-slot em{font:400 var(--sc-t-label)/1 var(--sc-mono);letter-spacing:.1em;font-style:normal;text-transform:uppercase;color:var(--sc-dim);white-space:nowrap}
-.tk-slot:hover{border-color:var(--sc-fg)}
+.tk-slot:hover:not(:where(.touch *)){border-color:var(--sc-fg)}
 .tk-slot.is-on{background:var(--sc-brand);border-color:var(--sc-brand);color:#fff}
 .tk-slot.is-on em{color:rgba(255,255,255,.8)}
 .tk-note{margin:14px 0 0;font:400 var(--sc-t-small)/1.6 var(--sc-sans);letter-spacing:0;color:var(--sc-dim)}
@@ -112,7 +112,7 @@
   border-radius:12px;border:1px solid var(--sc-rule);background:none;color:inherit;cursor:pointer;font:500 var(--sc-t-button)/1 var(--sc-sans);letter-spacing:0;
   transition:color .35s,border-color .35s}
 .tk-chip::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--world);transform:scaleY(0);transform-origin:50% 100%;transition:transform .45s var(--sc-out)}
-.tk-chip:hover{border-color:var(--sc-fg)}
+.tk-chip:hover:not(:where(.touch *)){border-color:var(--sc-fg)}
 .tk-chip.is-on{color:var(--on);border-color:var(--world)}
 .tk-chip.is-on::before{transform:none}
 .tk-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:22px 32px}
@@ -135,11 +135,11 @@
 .tk-back,.tk-again{padding:0 0 2px;border:0;border-bottom:1px solid currentColor;background:none;color:inherit;cursor:pointer;font:400 var(--sc-t-nav)/1 var(--sc-serif);letter-spacing:-.02em;}
 .tk-chosen .tk-again{font-size:inherit;color:var(--sc-fg)}
 .tk-back{border-bottom-color:transparent;transition:border-color .3s}
-.tk-back:hover{border-bottom-color:currentColor}
+.tk-back:hover:not(:where(.touch *)){border-bottom-color:currentColor}
 .tk .sc-pill:disabled{opacity:.35;cursor:not-allowed}
 .tk .sc-pill:disabled{--fx-p:0%}
 .tk a.sc-pill{color:var(--sc-paper)}
-.tk a.sc-pill:hover,.tk a.sc-pill:focus-visible{color:var(--on)}
+.tk a.sc-pill:hover:not(:where(.touch *)),.tk a.sc-pill:focus-visible{color:var(--on)}
 
 /* after sending */
 .tk-done{display:grid;justify-items:start;gap:16px;padding:clamp(36px,5vw,72px)}
@@ -161,7 +161,7 @@
   transition:transform .5s var(--sc-out)}
 .tk-faq-list button i::after{transform:rotate(90deg)}
 .tk-faq-list [data-open] button i::after{transform:rotate(0)}
-.tk-faq-list button:hover span{color:var(--sc-brand)}
+.tk-faq-list button:hover:not(:where(.touch *)) span{color:var(--sc-brand)}
 .tk-faq-list button span{transition:color .3s}
 .tk-faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--sc-out)}
 .tk-faq-a>div{overflow:hidden}

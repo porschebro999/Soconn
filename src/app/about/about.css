@@ -90,7 +90,7 @@
 .ab-qr:focus-visible{outline:2px solid var(--sc-brand);outline-offset:3px}
 @media (prefers-reduced-motion:no-preference){
   .ab-pass.is-in .ab-qr i{animation:ab-scan 1.3s ease-in-out 1.5s 2 alternate}
-  .ab-qr:hover i{animation:ab-scan 1.3s ease-in-out infinite alternate}
+  .ab-qr:hover:not(:where(.touch *)) i{animation:ab-scan 1.3s ease-in-out infinite alternate}
 }
 @keyframes ab-scan{from{opacity:1;top:0}to{opacity:1;top:calc(100% - 2px)}}
 .ab-qr-t{display:grid;gap:6px;font:400 var(--sc-t-small)/1.35 var(--sc-sans);color:var(--sc-ink-soft)}
@@ -122,7 +122,7 @@
 .ab-pass-btn{flex:1;display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:11px 14px;border:1px solid var(--sc-rule);border-radius:var(--sc-pill);
   font:500 var(--sc-t-button)/1 var(--sc-sans);color:var(--sc-fg);cursor:pointer}
 .ab-pass-btn i{font-style:normal;display:inline-block;transition:transform .6s var(--sc-out)}
-.ab-pass-btn:first-child:hover i{transform:rotate(180deg)}
+.ab-pass-btn:first-child:hover:not(:where(.touch *)) i{transform:rotate(180deg)}
 .ab-pass-play{--base:var(--sc-ink);border-color:transparent;color:var(--sc-paper)}
 .ab-pass-btn:focus-visible{outline:2px solid var(--sc-brand);outline-offset:3px}
 @media (prefers-reduced-motion:no-preference){

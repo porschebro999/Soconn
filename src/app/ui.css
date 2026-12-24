@@ -41,7 +41,7 @@ html.vt-ink::view-transition-group(root){animation-duration:1.6s}
 .hd-nav a,.wk-nav a,.ft-row a,.ft-reach a,.ft-bottom a{
   background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;
   transition:background-size var(--t-base) var(--ease-ui),color var(--t-fast),opacity var(--t-fast)}
-.hd-nav a:hover,.wk-nav a:hover,.ft-row a:hover,.ft-reach a:hover,.ft-bottom a:hover{background-size:100% 1px}
+.hd-nav a:hover:not(:where(.touch *)),.wk-nav a:hover:not(:where(.touch *)),.ft-row a:hover:not(:where(.touch *)),.ft-reach a:hover:not(:where(.touch *)),.ft-bottom a:hover:not(:where(.touch *)){background-size:100% 1px}
 .hd-nav a[aria-current],.wk-nav a[aria-current]{
   background-image:linear-gradient(var(--ui-acc),var(--ui-acc));background-size:100% 1.5px}
 
@@ -51,7 +51,7 @@ html.vt-ink::view-transition-group(root){animation-duration:1.6s}
 /* primary pills take the site's one button hover (system.css): a blue swell rises through them */
 .b-pri,.mn-cta{--world:#2F55FF;position:relative;isolation:isolate;overflow:hidden;--base:var(--ui-ink);color:var(--ui-paper);border:1px solid transparent;
   transition:color .12s linear .3s,var(--fx-fill)}
-.b-pri:hover,.mn-cta:hover{color:#fff;transition:color .12s linear .06s,var(--fx-fill)}
+.b-pri:hover:not(:where(.touch *)),.mn-cta:hover:not(:where(.touch *)){color:#fff;transition:color .12s linear .06s,var(--fx-fill)}
 .b-sec{color:inherit;border:1px solid currentColor}
 
 
@@ -59,7 +59,7 @@ html.vt-ink::view-transition-group(root){animation-duration:1.6s}
 .t-link,.wk-vcs,.wk-bar a,.wk-bar button,.svp-explore{
   background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;
   transition:background-size var(--t-base) var(--ease-ui),color var(--t-fast)}
-.t-link:hover,.wk-vcs:hover,.svp-explore:hover{color:var(--ui-acc);background-size:100% 1px}
+.t-link:hover:not(:where(.touch *)),.wk-vcs:hover:not(:where(.touch *)),.svp-explore:hover:not(:where(.touch *)){color:var(--ui-acc);background-size:100% 1px}
 
 /* headers: the same wordmark and uppercase nav on every page */
 .wk-nav{letter-spacing:-.2px}
@@ -87,7 +87,7 @@ body.contact-open{overflow:hidden}
 .cp-k{color:var(--c-muted-d)}
 .cp-close{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:inherit;text-transform:uppercase;letter-spacing:-.2px}
 .cp-close span{font-size:18px;line-height:1;transition:transform var(--t-base) var(--ease-ui)}
-.cp-close:hover{color:var(--c-accent)}.cp-close:hover span{transform:rotate(90deg)}
+.cp-close:hover:not(:where(.touch *)){color:var(--c-accent)}.cp-close:hover:not(:where(.touch *)) span{transform:rotate(90deg)}
 
 .cp-grid{flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--s-2);align-content:center;padding-top:var(--s-6)}
 .cp-main{grid-column:1 / span 7}
@@ -103,14 +103,14 @@ body.contact-open{overflow:hidden}
   color:var(--c-paper);font:400 clamp(20px,2vw,28px)/1 var(--ui-font);letter-spacing:-.02em;text-transform:none;padding:0;
   transition:border-color var(--t-fast) ease}
 .cp-f input::placeholder{color:rgba(248,248,246,.3)}
-.cp-f input:hover{border-bottom-color:rgba(248,248,246,.6)}
+.cp-f input:hover:not(:where(.touch *)){border-bottom-color:rgba(248,248,246,.6)}
 .cp-f input:focus{outline:none;border-bottom:2px solid var(--c-accent)}
 .cp-f input:focus-visible{outline:none}
 .cp-f.has-err input{border-bottom-color:var(--c-accent-soft)}
 .cp-err{min-height:14px;color:var(--c-accent-soft);text-transform:none;font-size:13px;letter-spacing:0}
 .cp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3);margin-top:var(--s-2)}
 .cp .b-pri{--base:var(--c-paper);color:var(--c-ink);height:56px;padding:0 28px;gap:12px}
-.cp .b-pri:hover{color:#fff}
+.cp .b-pri:hover:not(:where(.touch *)){color:#fff}
 .cp .b-pri[disabled]{opacity:.55;cursor:default}
 .cp .b-sec{color:var(--c-paper);border-color:rgba(248,248,246,.4)}
 .cp-fail{color:var(--c-accent-soft);text-transform:none;font-size:14px;line-height:1.4;letter-spacing:0}
@@ -123,7 +123,7 @@ body.contact-open{overflow:hidden}
 .cp-blk{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .cp-big{font:400 clamp(18px,1.6vw,24px)/1.2 var(--ui-font);letter-spacing:-.02em;text-transform:none;
   background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size var(--t-base) var(--ease-ui),color var(--t-fast)}
-.cp-big:hover{color:var(--c-accent);background-size:100% 1px}
+.cp-big:hover:not(:where(.touch *)){color:var(--c-accent);background-size:100% 1px}
 .cp :focus-visible{outline-color:var(--c-accent)}
 
 @media (max-width:1023px){
@@ -158,7 +158,7 @@ body.contact-open{overflow:hidden}
 .ft-reach .ft-k{color:var(--c-paper)} /* sits on the lighter part of the sky */
 .ft-reach ul{list-style:none;margin:var(--s-2) 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px;color:rgba(248,248,246,.75)}
 .ft-reach .ft-big-link{font-size:clamp(18px,1.6vw,24px);line-height:1.2;letter-spacing:-.02em;text-transform:none;color:var(--c-paper)}
-.ft-reach a:hover,.ft-row a:hover,.ft-bottom a:hover{color:var(--c-accent)}
+.ft-reach a:hover:not(:where(.touch *)),.ft-row a:hover:not(:where(.touch *)),.ft-bottom a:hover:not(:where(.touch *)){color:var(--c-accent)}
 
 .ft-index{margin-top:var(--s-12);border-top:1px solid var(--c-line-d)}
 .ft-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--s-2);align-items:baseline;
@@ -203,7 +203,7 @@ body.contact-open{overflow:hidden}
 .site-menu-btn{background-color:transparent;border:0;padding:0;margin:0;cursor:pointer;color:inherit;
   font:inherit;letter-spacing:inherit;text-transform:inherit;opacity:.96;white-space:nowrap}
 .site-menu-btn::before{content:"";display:inline-block;width:5px;height:5px;margin:0 6px 1px 0;background:var(--c-accent);vertical-align:middle}
-.site-menu-btn:hover{opacity:1}
+.site-menu-btn:hover:not(:where(.touch *)){opacity:1}
 /* the menu's own top bar: page headers hide while it is open */
 
 /* masked line rise (lib/useRise): shared by the homepage and the pillar pages */
@@ -222,7 +222,7 @@ body.contact-open{overflow:hidden}
 .cp-chips{display:flex;flex-wrap:wrap;gap:8px}
 .cp-chip{height:36px;padding:0 14px;border:1px solid rgba(248,248,246,.28);border-radius:var(--pill);color:var(--c-paper);
   font:400 12px/1 var(--ui-font);letter-spacing:-.2px;text-transform:uppercase;transition:background var(--t-fast),border-color var(--t-fast),color var(--t-fast)}
-.cp-chip:hover{border-color:var(--c-paper)}
+.cp-chip:hover:not(:where(.touch *)){border-color:var(--c-paper)}
 .cp-chip[aria-pressed="true"]{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-paper)}
 .cp-chip:focus-visible{border-radius:var(--pill)}
 .cp-f textarea{appearance:none;width:100%;min-height:72px;resize:vertical;background:transparent;border:0;border-bottom:1px solid rgba(248,248,246,.28);border-radius:0;

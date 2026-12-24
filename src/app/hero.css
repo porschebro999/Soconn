@@ -127,10 +127,10 @@ body.ready .underline{transform:none}
   opacity:0;transition:opacity .5s ease calc(1s + var(--k) * 80ms),color .35s}
 body.ready .choice sup{opacity:1}
 /* hovering (or tapping on touch) a choice dims the rest of the sentence and fills that choice with its colour */
-.sentence:has(.choice:hover,.choice:focus-visible,.choice.is-tap) .wm>span{opacity:.28;transition-delay:0s}
-.sentence .choice:is(:hover,:focus-visible,.is-tap) .wm>span{opacity:1;color:var(--on)}
-.choice:is(:hover,:focus-visible,.is-tap) .marker{transform:none}
-.choice:is(:hover,:focus-visible,.is-tap) sup{color:var(--on);transition-delay:0s}
+.sentence:has(.choice:hover:not(:where(.touch *)),.choice:focus-visible,.choice.is-tap) .wm>span{opacity:.28;transition-delay:0s}
+.sentence .choice:is(:hover:not(:where(.touch *)),:focus-visible,.is-tap) .wm>span{opacity:1;color:var(--on)}
+.choice:is(:hover:not(:where(.touch *)),:focus-visible,.is-tap) .marker{transform:none}
+.choice:is(:hover:not(:where(.touch *)),:focus-visible,.is-tap) sup{color:var(--on);transition-delay:0s}
 .choice:focus-visible{outline:none}
 .choice:focus-visible .underline{height:max(4px,.09em)}
 
@@ -158,17 +158,17 @@ body.sky-on .loader{opacity:0;transform:translateY(-30px)}
 .skip-intro{position:absolute;left:4.3vw;bottom:calc(var(--loader-b) + .18*var(--count));z-index:26;display:flex;align-items:center;gap:14px;color:var(--h-ink);
   opacity:0;transition:opacity .4s}
 .skip-intro.is-ready{opacity:.3}   /* quiet until it is pointed at; :where keeps the fade-out below stronger */
-.skip-intro.is-ready:where(:has(button:is(:hover,:focus-visible,.is-tap))){opacity:1}
+.skip-intro.is-ready:where(:has(button:is(:hover:not(:where(.touch *)),:focus-visible,.is-tap))){opacity:1}
 body.sky-on .skip-intro{opacity:0;pointer-events:none}
 body:not(.loading) .skip-intro{visibility:hidden}   /* at once, so Tab never lands on it */
 .skip-intro .sc-pill{--base:transparent;flex:none;justify-content:center;width:clamp(52px,4.6vw,72px);aspect-ratio:1;padding:0;border:1px solid var(--h-ink);
   font-size:clamp(20px,1.7vw,26px);color:var(--h-ink)}
-.skip-intro .sc-pill:is(:hover,:focus-visible,.is-tap){color:var(--on);border-color:var(--world)}
+.skip-intro .sc-pill:is(:hover:not(:where(.touch *)),:focus-visible,.is-tap){color:var(--on);border-color:var(--world)}
 .skip-intro .sc-arrow{width:1em;height:1em;vertical-align:0;stroke-width:1;transform:rotate(-30deg);transition:transform .5s var(--sc-spring)}
-.skip-intro .sc-pill:hover .sc-arrow{transform:rotate(-30deg) translateX(3px)}
+.skip-intro .sc-pill:hover:not(:where(.touch *)) .sc-arrow{transform:rotate(-30deg) translateX(3px)}
 .skip-intro span{font:400 12px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;opacity:0;transform:translateX(-8px);
   transition:opacity .25s,transform .5s var(--out)}
-.skip-intro .sc-pill:is(:hover,:focus-visible)+span{opacity:1;transform:none}
+.skip-intro .sc-pill:is(:hover:not(:where(.touch *)),:focus-visible)+span{opacity:1;transform:none}
 @media (hover:none){.skip-intro span{opacity:1;transform:none}}   /* nothing to hover with: the words always show */
 
 /* ---------- loader: the wordmark rolls in letter by letter, top-left ---------- */

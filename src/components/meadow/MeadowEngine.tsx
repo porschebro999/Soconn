@@ -62,7 +62,8 @@ const BLOOMS: Record<BloomSet, string[]> = {
 const SOIL = "#2a2014", LITTER = "#6b5a34", BARK = "#5b5247", MOSS = "#3d5a1a", STEM = "#3f6a22"
 
 const TIERS = {
-    low: { grass: 35000, leaf: 0.5, msaa: 0, dpr: 1, shadow: 512, budget: 1.0e6 },
+    // phones and tablets: drawn at their own sharpness and all in focus (user ask 2026-12-24: not blurred at all)
+    low: { grass: 35000, leaf: 0.5, msaa: 0, dpr: 2.5, shadow: 1024, budget: 3.0e6 },
     medium: { grass: 55000, leaf: 0.65, msaa: 2, dpr: 1.25, shadow: 1024, budget: 1.8e6 },
     high: { grass: 75000, leaf: 0.75, msaa: 2, dpr: 1.5, shadow: 1024, budget: 2.4e6 },
 }
@@ -79,7 +80,7 @@ const DEFAULT_POINTER = { brush: 5, spring: 5, swarm: true }
 const DEFAULT_WIND = 5
 const DEFAULT_ADVANCED = {
     fov: 38, focusAt: 5, sunHeight: 0, sunTurn: 0, exposure: 1, saturation: 1.05, haze: 1,
-    shadows: true, quality: "auto" as Quality, pixelRatio: 1.5, seed: 27,
+    shadows: true, quality: "auto" as Quality, pixelRatio: 3, seed: 27,
 }
 
 export interface LifelikeMeadowProps {
@@ -998,6 +999,14 @@ void main(){
 #endif
   vec4 cut = texture2D(uTex, uv);
   vec3 pic = cut.rgb;
+#ifdef CRISP   // touch screens show the picture larger than it is: the detail lost in that is put back
+  vec2 px = CRISP / vec2(textureSize(uTex, 0));
+  vec4 n = texture2D(uTex, uv + vec2(0.0, px.y)), s = texture2D(uTex, uv - vec2(0.0, px.y)), e = texture2D(uTex, uv + vec2(px.x, 0.0)), w = texture2D(uTex, uv - vec2(px.x, 0.0));
+  vec3 lo = min(pic, min(min(n.rgb, s.rgb), min(e.rgb, w.rgb))), hi = max(pic, max(max(n.rgb, s.rgb), max(e.rgb, w.rgb)));
+  // not along a cut edge (alpha), not in plain sky, and never far past the colours around it, so no halos
+  vec3 rg = hi - lo;
+  pic = clamp(pic + (pic - (n.rgb + s.rgb + e.rgb + w.rgb) * 0.25) * 1.8 * smoothstep(0.03, 0.09, max(rg.r, max(rg.g, rg.b))) * min(min(n.a, s.a), min(e.a, w.a)), lo - 0.05, hi + 0.05);
+#endif
 #ifdef WET
   // the falls: the water slides down in two copies, each fading out before it has gone far, threads of foam running faster
   float fa = fract(uWT * 0.9), fb = fract(uWT * 0.9 + 0.5);
@@ -1620,7 +1629,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
     const keepAlpha = { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }
     const shadowOn = { value: 1 }
     const plateU = { uTex: { value: null as THREE.Texture | null }, uSway: { value: null as THREE.Texture | null }, uBack: { value: null as THREE.Texture | null }, uWet: { value: null as THREE.Texture | null }, uFit: { value: new THREE.Vector4(1, 1, 0, 0) }, uPar: { value: 0 }, uPan: { value: 0 }, uDim: { value: new THREE.Vector3(...(plate?.dim ?? [0, 0, 1])) }, uFeet: { value: (plate?.line ?? []).slice(0, 4).map((p) => new THREE.Vector2(p[0], p[1])) }, uVig: { value: 0.2 } }
-    const layered: Record<string, string> = { ...(plate?.back && { BACK: "" }), ...(plate?.wet && { WET: "" }) }
+    const layered: Record<string, string> = { ...(plate?.back && { BACK: "" }), ...(plate?.wet && { WET: "" }), ...(plate && autoTier() === "low" && { CRISP: host.dataset.backdrop === "about" ? "2.2" : "1.4" }) }
     let plateWait = plate ? 2 + (plate.back ? 1 : 0) + (plate.wet ? 1 : 0) : 0   // its pictures and wind map, still on their way
     const mats: Mats = {
         terrain: mk(TERRAIN_VS, TERRAIN_FS, { uShadowOn: shadowOn }),
@@ -1785,7 +1794,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
     let cssW = 1, cssH = 1, shown = 1, res = 1, bufW = 0, bufH = 0, rtW = 0, rtH = 0
     let visible = true, inView = true, raf = 0, lastDraw = 0, dead = false, lost = false
     let clock = 0, windT = 0, launched = false
-    let ema = FRAME_MS, slow = 0, quick = 0
+    let ema = FRAME_MS, slow = 0, quick = 0, was = 0, capped = false
     const ptr = { x: 0, y: 0, cx: 0, cy: 0, inside: false, moved: false, downX: 0, downY: 0, downT: 0, tap: false }
     const brush = { on: false, x: 0, z: 0, dist: 0, prevOk: false, px: 0, pz: 0, speed: 0, dir: new THREE.Vector2(1, 0) }
     let sunKey = ""
@@ -1816,7 +1825,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
         shadowOn.value = A.shadows ? 1 : 0
         const w = clamp(c.wind, 0, 10)
         U.uWind.value = w * 0.075; U.uWindK.value = w / 10
-        const fk = clamp(c.look.focus, 0, 10) / 5
+        const fk = autoTier() === "low" ? 0 : clamp(c.look.focus, 0, 10) / 5
         cocM.uniforms.uFocus.value = clamp(A.focusAt, 0.5, 40)
         cocM.uniforms.uK.value = 5 * fk
         compM.uniforms.uDof.value = fk > 0 ? 1 : 0
@@ -1906,7 +1915,7 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
 
     const sizeTargets = () => {
         const T = TIERS[tier]
-        const dprCap = Math.min(get().advanced.pixelRatio, T.dpr, 2)
+        const dprCap = Math.min(get().advanced.pixelRatio, T.dpr)
         let k = Math.min(window.devicePixelRatio || 1, dprCap) * clamp(shown, 1, 2)
         if (cssW * cssH * k * k > T.budget) k = Math.max(1, Math.sqrt(T.budget / (cssW * cssH)))
         const w = Math.max(2, Math.round(cssW * k)), h = Math.max(2, Math.round(cssH * k))
@@ -2193,7 +2202,14 @@ function startEngine(host: HTMLDivElement, canvas: HTMLCanvasElement, get: () =>
         // Resolution ladder: lower the scene target when frames run long, win it back when quick.
         if (!reduced && gap < 200) {
             ema += (gap - ema) * 0.08
-            if (ema > 21) { if (++slow > 30 && res > 0.6) { res = Math.max(0.6, res - 0.1); slow = 0; ema = FRAME_MS } } else slow = 0
+            if (ema > 21 && !capped) {
+                if (++slow > 30 && res > 0.6) {
+                    // two steps down and no quicker: the phone itself holds the frame rate (Low Power Mode), so stay sharp
+                    if (tier === "low" && res < 0.85 && was && ema > was * 0.9) { res = 1; capped = true }
+                    else { if (res === 1) was = ema; res = Math.max(0.6, res - 0.1) }
+                    slow = 0; ema = FRAME_MS
+                }
+            } else slow = 0
             if (ema < 17.6) { if (++quick > 120 && res < 1) { res = Math.min(1, res + 0.05); quick = 0 } } else quick = 0
         }
     }

@@ -79,15 +79,25 @@ export default function ServicesPage() {
     const big = matchMedia("(prefers-reduced-motion: no-preference)");   // as services.css: the stack on every screen
 
     /* as the next card slides over one, it eases back 5 % and dims (the reference's --cover, 0 to 1) */
-    let raf = 0;
+    let raf = 0, loose = false, wide = 0;
+    /* one column: services.css keeps each card inside the screen; if one still cannot fit, none of them pin */
+    const column = matchMedia("(max-width:1000px)"), stack = el.querySelector<HTMLElement>(".svc-cases")!;
+    const fit = () => {
+      if (loose && innerWidth === wide) return cover();   // only a phone's address bar sliding
+      wide = innerWidth;
+      stack.removeAttribute("data-loose");
+      loose = column.matches && cards.some((c) => c.scrollHeight > c.clientHeight + 1);
+      stack.toggleAttribute("data-loose", loose);
+      cover();
+    };
     const cover = () => {
       raf = 0;
       cards.forEach((c, i) => {
-        // a card taller than the screen (phones) sticks once its bottom is in view, so all of it is seen before the next covers it
-        if (big.matches) c.style.top = `${Math.min(96 + i * 18, innerHeight - c.offsetHeight - 16)}px`;
+        // a card taller than the window sticks once its bottom is in view, so all of it is seen before the next covers it
+        if (big.matches && !column.matches) c.style.top = `${Math.min(96 + i * 18, innerHeight - c.offsetHeight - 16)}px`;
         else c.style.removeProperty("top");
         const n = cards[i + 1];
-        if (!n || !big.matches) { c.style.removeProperty("--cover"); return; }
+        if (!n || !big.matches || loose) { c.style.removeProperty("--cover"); return; }
         const r = c.getBoundingClientRect(), start = r.top + c.offsetHeight + 14, stop = parseFloat(getComputedStyle(n).top);
         const t = n.getBoundingClientRect().top;
         c.style.setProperty("--cover", Math.min(1, Math.max(0, (start - t) / (start - stop))).toFixed(3));
@@ -95,8 +105,8 @@ export default function ServicesPage() {
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(cover); };
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    cover();
+    window.addEventListener("resize", fit);
+    fit();
 
     const ctx = gsap.context(() => {
       if (prefersReduced()) return;
@@ -107,11 +117,11 @@ export default function ServicesPage() {
         scrollTrigger: { trigger: ".svc-head", start: "top 85%", once: true } });
     }, el);
 
-    const refresh = () => { cover(); ScrollTrigger.refresh(); };
+    const refresh = () => { fit(); ScrollTrigger.refresh(); };
     window.addEventListener("load", refresh);
     document.fonts?.ready.then(refresh);
     return () => {
-      window.removeEventListener("load", refresh); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll);
+      window.removeEventListener("load", refresh); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", fit);
       cancelAnimationFrame(raf); offReveal(); ctx.revert();
     };
   }, []);

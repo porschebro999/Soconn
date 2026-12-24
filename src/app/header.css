@@ -35,8 +35,8 @@ body.loading .hd::before{background-image:none}
 .wordmark-first{display:inline-block;line-height:.95}
 .wordmark-last{transition:opacity .6s ease}
 .wordmark-line{position:absolute;top:0;left:0;opacity:0;transform:translateY(145%)}
-.site-mark:hover .wordmark-name:not(.wordmark-line),.site-mark:focus-visible .wordmark-name:not(.wordmark-line){opacity:0;transform:translateY(-105%)}
-.site-mark:hover .wordmark-line,.site-mark:focus-visible .wordmark-line{opacity:1;transform:none}
+.site-mark:hover:not(:where(.touch *)) .wordmark-name:not(.wordmark-line),.site-mark:focus-visible .wordmark-name:not(.wordmark-line){opacity:0;transform:translateY(-105%)}
+.site-mark:hover:not(:where(.touch *)) .wordmark-line,.site-mark:focus-visible .wordmark-line{opacity:1;transform:none}
 
 .world-nav{display:flex;align-items:baseline;font:400 26px/1 var(--serif);letter-spacing:-.02em}
 .world-option{display:inline-flex;align-items:baseline}
@@ -46,10 +46,10 @@ body.loading .hd::before{background-image:none}
 .world-link{background:linear-gradient(var(--world),var(--world)) 0 calc(100% - 2px)/0 3px no-repeat}
 .world-link::before{content:"";position:absolute;inset:.14em -.12em .06em;z-index:-1;background:var(--world,var(--hd-c));
   transform:scaleX(0);transform-origin:100% 50%;transition:transform .5s cubic-bezier(.22,1,.36,1)}
-.world-link:hover::before,.world-link:focus-visible::before{transform:none;transform-origin:0 50%}
-.world-link:hover,.world-link:focus-visible{color:var(--world-on)}
+.world-link:hover:not(:where(.touch *))::before,.world-link:focus-visible::before{transform:none;transform-origin:0 50%}
+.world-link:hover:not(:where(.touch *)),.world-link:focus-visible{color:var(--world-on)}
 .world-link[aria-current="page"]{color:var(--hd-c);background-size:100% 3px}
-.world-link[aria-current="page"]:hover{color:var(--world-on)}
+.world-link[aria-current="page"]:hover:not(:where(.touch *)){color:var(--world-on)}
 
 /* "Let's talk": an ink pill at the far right (after dzinrstudio.com), in the bar's own colour so it flips on a dark band */
 .hd-r{display:flex;align-items:center;gap:clamp(16px,2vw,28px)}
@@ -58,9 +58,9 @@ body.loading .hd::before{background-image:none}
   /* the swell and the label timing are shared with every button (system.css) */
   transition:--base .3s,color .12s linear .3s,height .45s cubic-bezier(.22,1,.36,1),font-size .45s cubic-bezier(.22,1,.36,1),opacity .3s,var(--fx-fill)}
 .hd-talk i{font-style:normal;display:inline-block;line-height:1;transform:translateY(-.06em);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
-.hd-talk:hover,.hd-talk:focus-visible{color:#fff!important;
+.hd-talk:hover:not(:where(.touch *)),.hd-talk:focus-visible{color:#fff!important;
   transition:--base .3s,color .2s linear .4s,height .45s cubic-bezier(.22,1,.36,1),font-size .45s cubic-bezier(.22,1,.36,1),opacity .3s,var(--fx-fill)}
-.hd-talk:hover i,.hd-talk:focus-visible i{transform:translate(2px,calc(-.06em - 2px))}
+.hd-talk:hover:not(:where(.touch *)) i,.hd-talk:focus-visible i{transform:translate(2px,calc(-.06em - 2px))}
 .hd{--hd-pill:#f3f3f1}
 .hd.hb{--hd-pill:#111}
 .hd.hb.on-light{--hd-pill:#f3f3f1}
@@ -74,7 +74,7 @@ body.loading .hd::before{background-image:none}
   body:has(:is(input,textarea,select):focus) .hd-talk-m{opacity:0;pointer-events:none;transition-delay:0s}
 }
 body.talk-dark .hd-talk-m{--base:#f3f3f1;color:#111!important;--world:var(--sc-brand)}
-body.talk-dark .hd-talk-m:is(:hover,:focus-visible,.is-tap){color:#fff!important}
+body.talk-dark .hd-talk-m:is(:hover:not(:where(.touch *)),:focus-visible,.is-tap){color:#fff!important}
 /* touch tablets held sideways keep the full bar, which slides away as the page scrolls down: the floating pill takes
    over while the bar is away, so Let's talk is always on screen (user ask 2026-12-18) */
 @media (min-width:861px) and (pointer:coarse){
@@ -129,10 +129,10 @@ body.landing .wordmark-first{visibility:hidden}
 /* the game's name between the pages and Let's talk (user ask 2026-12-22); on hover its letters hop, one after another.
    Phones have no room left in the bar: there it is in the footer */
 .hd-game{display:inline-flex;align-items:center;height:40px;padding:0 2px;color:var(--hd-c);font-size:17px;transition:color .3s,opacity .6s ease}
-.hd-game:hover,.hd-game:focus-visible,.hd-game[aria-current="page"]{color:var(--sc-brand)}
+.hd-game:hover:not(:where(.touch *)),.hd-game:focus-visible,.hd-game[aria-current="page"]{color:var(--sc-brand)}
 .hd-game:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
 @keyframes gw-hop{0%,100%{translate:0 0}40%{translate:0 -.32em}}
-.hd-game:hover .gw>span,.fx-game:hover .gw>span{animation:gw-hop .42s cubic-bezier(.3,.7,.4,1) calc(var(--i) * 28ms)}
+.hd-game:hover:not(:where(.touch *)) .gw>span,.fx-game:hover:not(:where(.touch *)) .gw>span{animation:gw-hop .42s cubic-bezier(.3,.7,.4,1) calc(var(--i) * 28ms)}
 body.loading .hd-game{opacity:0}
 @media (max-width:600px){ .hd .hd-game{display:none} }
-@media (prefers-reduced-motion:reduce){ .hd-game:hover .gw>span,.fx-game:hover .gw>span{animation:none} }
+@media (prefers-reduced-motion:reduce){ .hd-game:hover:not(:where(.touch *)) .gw>span,.fx-game:hover:not(:where(.touch *)) .gw>span{animation:none} }
